@@ -1,4 +1,4 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { randomUUID } from "node:crypto";
 
 const TYPES: Record<string, string> = {
@@ -59,4 +59,33 @@ export async function savePrescription(
   );
 
   return { name: key };
+}
+
+export async function getPrescription(
+  name: string,
+): Promise<{ body: Uint8Array; contentType: string } | null> {
+  const bucket = process.env.R2_BUCKET;
+  if (!bucket) return null;
+
+  const key = name.startsWith("prescriptions/") ? name : `prescriptions/${name}`;
+  const ext = key.split(".").pop()?.toLowerCase() ?? "";
+  const fallbackType = CONTENT_TYPES[ext] ?? "application/octet-stream";
+
+  try {
+    const res = await getR2Client().send(
+      new GetObjectCommand({
+        Bucket: bucket,
+        Key: key,
+      }),
+    );
+    if (!res.Body) return null;
+
+    const body = await res.Body.transformToByteArray();
+    return {
+      body,
+      contentType: res.ContentType ?? fallbackType,
+    };
+  } catch {
+    return null;
+  }
 }

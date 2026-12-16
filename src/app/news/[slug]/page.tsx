@@ -30,43 +30,41 @@ export default async function PostPage({ params }: Params) {
   const paragraphs = post.body.split(/\n\s*\n/).filter(Boolean);
 
   return (
-    <article className="container-page max-w-3xl py-10">
-      <Link href="/news" className="text-sm text-muted hover:text-brand">← News &amp; offers</Link>
+    <article className="wrap wrap--narrow page">
+      <Link href="/news" className="back-link">Back to news &amp; offers</Link>
 
-      <div className="mt-4 flex items-center gap-3">
-        <span className={`badge ${post.kind === "PROMO" ? "bg-accent text-ink" : "bg-brand-soft text-brand"}`}>
+      <div className="post-meta">
+        <span className={`tag ${post.kind === "PROMO" ? "tag--accent" : ""}`}>
           {post.kind === "PROMO" ? "Offer" : "News"}
         </span>
-        <span className="text-sm text-muted">{fmtDate(post.publishedAt)}</span>
+        <span>{fmtDate(post.publishedAt)}</span>
       </div>
 
-      <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">{post.title}</h1>
-      {post.summary && <p className="mt-3 text-lg text-muted">{post.summary}</p>}
+      <h1 className="post-title">{post.title}</h1>
+      {post.summary && <p className="post-lead">{post.summary}</p>}
       {post.kind === "PROMO" && post.endsAt && (
-        <p className="mt-3 inline-block rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">
-          Valid until {fmtDate(post.endsAt)}
-        </p>
+        <p className="post-valid">Valid until {fmtDate(post.endsAt)}</p>
       )}
 
       {post.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.imageUrl} alt="" className="card mt-8 w-full object-cover" />
+        <img src={post.imageUrl} alt="" className="post-image" />
       )}
 
-      <div className="mt-8 space-y-4 leading-relaxed">
+      <div className="post-body stack">
         {paragraphs.map((para, i) => (
-          <p key={i} className="whitespace-pre-line">{para}</p>
+          <p key={i}>{para}</p>
         ))}
       </div>
 
       {href && (
-        <div className="mt-8">
+        <div className="post-cta">
           {external ? (
-            <a href={href} target="_blank" rel="noopener" className="btn btn-primary !px-7 !py-3">
+            <a href={href} target="_blank" rel="noopener" className="btn btn--primary btn--large">
               {post.ctaLabel || "Learn more"}
             </a>
           ) : (
-            <Link href={href} className="btn btn-primary !px-7 !py-3">
+            <Link href={href} className="btn btn--primary btn--large">
               {post.ctaLabel || "Learn more"}
             </Link>
           )}

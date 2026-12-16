@@ -55,12 +55,12 @@ export async function sendOrderEmail(
     <div style="font-family:system-ui,sans-serif;max-width:520px;margin:auto">
       <h2>${esc(headline)}</h2>
       <p>Hi ${esc(order.customerName)}, here is your order <b>${order.reference}</b>.</p>
-      <table width="100%" cellpadding="6" style="border-top:1px solid #ddd">${rows}
+      <table width="100%" cellpadding="6" style="border-top:1px solid rgb(221,221,221)">${rows}
         <tr><td>Delivery</td><td align="right">${formatMoney(order.deliveryMinor)}</td></tr>
         <tr><td><b>Total</b></td><td align="right"><b>${formatMoney(order.totalMinor)}</b></td></tr>
       </table>
       <p><a href="${url}">Track your order</a></p>
-      <p style="color:#666">${esc(config.name)} · ${esc(config.phone)}</p>
+      <p style="color:rgb(102,102,102)">${esc(config.name)} · ${esc(config.phone)}</p>
     </div>`;
   await sendMail(order.email, `${headline} – ${order.reference}`, html);
   if (process.env.NOTIFY_EMAIL) {

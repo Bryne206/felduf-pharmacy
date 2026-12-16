@@ -8,7 +8,7 @@ import { earliestExpiry, stockOf } from "@/lib/stock";
 import ProductImage from "@/components/ProductImage";
 import ProductCard from "@/components/ProductCard";
 import AddToCart from "@/components/AddToCart";
-import { WhatsAppIcon } from "@/components/Icons";
+import Icon from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
@@ -66,97 +66,87 @@ export default async function ProductPage({ params }: Params) {
   };
 
   return (
-    <div className="container-page py-10">
+    <div className="wrap page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <nav className="text-sm text-muted">
-        <Link href="/shop" className="hover:text-brand">Shop</Link> /{" "}
-        <Link href={`/shop?category=${product.category.slug}`} className="hover:text-brand">
-          {product.category.name}
-        </Link>
+      <nav className="breadcrumb">
+        <Link href="/shop">Shop</Link> /{" "}
+        <Link href={`/shop?category=${product.category.slug}`}>{product.category.name}</Link>
       </nav>
 
-      <div className="mt-5 grid gap-6 md:mt-6 md:grid-cols-2 md:gap-10">
-        <div className="card aspect-[4/3] overflow-hidden sm:aspect-square">
+      <div className="product-layout">
+        <div className="product-gallery">
           <ProductImage src={product.imageUrl} alt={product.name} kind={product.kind} />
         </div>
 
-        <div>
-          {product.brand && (
-            <p className="text-sm font-medium uppercase tracking-wide text-muted">{product.brand}</p>
-          )}
-          <h1 className="mt-1 text-2xl font-semibold sm:text-4xl">{product.name}</h1>
-          <p className="mt-2 text-sm text-muted">
+        <div className="product-info">
+          {product.brand && <p className="product-brand">{product.brand}</p>}
+          <h1>{product.name}</h1>
+          <p className="product-meta">
             {[product.strength, product.packSize].filter(Boolean).join(" · ")}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            {product.requiresPrescription && (
-              <span className="badge bg-ink text-white">Prescription required</span>
-            )}
+          <div className="product-tags">
+            {product.requiresPrescription && <span className="tag tag--dark">Prescription required</span>}
             {product.warrantyMonths ? (
-              <span className="badge bg-brand-soft text-brand">
-                {product.warrantyMonths}-month warranty
-              </span>
+              <span className="tag">{product.warrantyMonths}-month warranty</span>
             ) : null}
             {!product.quoteOnly && (
-              <span className={`badge ${stock > 0 ? "bg-brand-soft text-brand" : "bg-red-50 text-red-700"}`}>
+              <span className={`tag ${stock > 0 ? "tag--ok" : "tag--danger"}`}>
                 {stock > 0 ? (stock <= 5 ? `Only ${stock} left` : "In stock") : "Out of stock"}
               </span>
             )}
           </div>
 
-          <p className="mt-6 text-3xl font-bold text-brand">
+          <p className="product-price">
             {product.quoteOnly ? "Price on request" : formatMoney(product.priceMinor)}
             {product.compareAtMinor && !product.quoteOnly ? (
-              <span className="ml-3 text-base font-normal text-muted line-through">
-                {formatMoney(product.compareAtMinor)}
-              </span>
+              <s>{formatMoney(product.compareAtMinor)}</s>
             ) : null}
           </p>
 
-          <div className="mt-6 space-y-3">
+          <div className="product-actions">
             {!product.quoteOnly && <AddToCart productId={product.id} stock={stock} />}
-            <div className="flex flex-wrap gap-3">
+            <div className="product-actions__row">
               <Link
                 href={`/quote?product=${product.slug}`}
-                className={`btn ${product.quoteOnly ? "btn-primary" : "btn-ghost"}`}
+                className={`btn ${product.quoteOnly ? "btn--primary" : "btn--ghost"}`}
               >
                 Request a quote / bulk order
               </Link>
-              <a href={whatsappLink(waText)} target="_blank" rel="noopener" className="btn btn-whatsapp">
-                <WhatsAppIcon className="h-4 w-4" /> Chat on WhatsApp
+              <a href={whatsappLink(waText)} target="_blank" rel="noopener" className="btn btn--whatsapp">
+                <Icon name="whatsapp" className="icon icon--light" /> Chat on WhatsApp
               </a>
             </div>
           </div>
 
           {product.requiresPrescription && (
-            <p className="mt-5 rounded-xl bg-brand-soft p-4 text-sm text-brand-dark">
+            <p className="notice">
               This medicine needs a valid prescription. You&apos;ll upload it at
               checkout and our pharmacist will confirm it before dispatch.
             </p>
           )}
 
           {expiry && (
-            <p className="mt-4 text-sm text-muted">
+            <p className="product-expiry">
               Earliest expiry in stock: {expiry.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}
             </p>
           )}
 
           {product.description && (
-            <div className="mt-8">
-              <h2 className="text-xl font-semibold">About this product</h2>
-              <p className="mt-2 whitespace-pre-line leading-relaxed text-muted">{product.description}</p>
+            <div className="product-section">
+              <h2>About this product</h2>
+              <p>{product.description}</p>
             </div>
           )}
 
           {specs.length > 0 && (
-            <div className="mt-8">
-              <h2 className="text-xl font-semibold">Specifications</h2>
-              <dl className="card mt-3 divide-y divide-line text-sm">
+            <div className="product-section">
+              <h2>Specifications</h2>
+              <dl className="spec-list">
                 {specs.map(([k, v]) => (
-                  <div key={k} className="grid grid-cols-3 gap-4 px-4 py-3">
-                    <dt className="font-medium">{k}</dt>
-                    <dd className="col-span-2 text-muted">{String(v)}</dd>
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{String(v)}</dd>
                   </div>
                 ))}
               </dl>
@@ -166,9 +156,9 @@ export default async function ProductPage({ params }: Params) {
       </div>
 
       {related.length > 0 && (
-        <section className="mt-16">
-          <h2 className="text-2xl font-semibold">You may also need</h2>
-          <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <section className="related">
+          <h2>You may also need</h2>
+          <div className="product-grid product-grid--4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} />
             ))}

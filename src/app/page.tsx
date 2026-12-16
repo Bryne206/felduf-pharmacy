@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { config } from "@/lib/config";
 import { stockOf } from "@/lib/stock";
 import { livePostWhere } from "@/lib/posts";
 import PostCard from "@/components/PostCard";
 import ProductCard from "@/components/ProductCard";
-import { EquipmentIcon, PillIcon, ShieldIcon, TruckIcon, PhoneIcon } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
@@ -38,130 +38,120 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-slate-600 h-190 text-white">
-        {/* Background Image */}
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/hero-pharmacy.webp')" }}
-        />
-
-        {/* Dark/Gradient Overlay for Readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/40" />
-
-        {/* Hero Content (kept above the overlay with relative z-10) */}
-        <div className="relative z-10 px-6 py-16 md:px-12 md:py-24 max-w-2xl">
-          <p className="text-sm font-medium text-sky-300">
-            Felduf · Licensed pharmacy · Pay online · We deliver
-          </p>
-          <h1 className="mt-7 mb-8 text-4xl font-bold tracking-tight sm:text-5xl">
-            Medicines and medical equipment, delivered to your door.
-          </h1>
-          <p className="mt-4 text-base text-slate-400">
-            Order everyday medicines or equip your clinic. Pay securely with mobile money or card, and we bring it to you.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            {/* Keep your existing Shop now & Request a quote links here */}
+      {/* Hero: swap the photo by replacing public/images/hero-pharmacy.webp */}
+      <section className="hero">
+        <div className="wrap hero__grid">
+          <div>
+            <p className="hero__eyebrow">Felduf · Licensed pharmacy · Pay online · We deliver</p>
+            <h1>Medicines and medical equipment, delivered to your door.</h1>
+            <p className="hero__lead">
+              Order everyday medicines or equip your clinic. Pay securely with mobile money or
+              card, and we bring it to you.
+            </p>
+            <div className="hero__actions">
+              <Link href="/shop" className="btn btn--primary btn--large">Shop now</Link>
+              <Link href="/quote" className="btn btn--ghost btn--large">Request a quote</Link>
+            </div>
+            <p className="hero__contact">Questions? Call us on {config.phone}.</p>
+          </div>
+          <div className="hero__photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/hero-pharmacy.webp" alt="" />
           </div>
         </div>
       </section>
 
-      {/* Trust */}
-      <section className="container-page grid gap-3 py-4 sm:grid-cols-3 sm:gap-4">
-        {[
-          { Icon: ShieldIcon, t: "Genuine products", d: "Sourced from licensed suppliers, with batch and expiry tracking." },
-          { Icon: TruckIcon, t: "Delivered to you", d: "Simple delivery fees by area, free above a set order value." },
-          { Icon: PhoneIcon, t: "Real people to talk to", d: "Call or WhatsApp us for advice, bulk orders and hospital quotes." },
-        ].map(({ Icon, t, d }) => (
-          <div key={t} className="card flex gap-3 p-4 sm:gap-4 sm:p-5">
-            <Icon className="h-8 w-8 shrink-0 text-brand" />
-            <div>
-              <p className="font-semibold">{t}</p>
-              <p className="mt-1 text-sm text-muted">{d}</p>
-            </div>
+      {/* Three facts */}
+      <section className="wrap">
+        <div className="facts section">
+          <div className="fact">
+            <h3>Genuine products</h3>
+            <p>Sourced from licensed suppliers, with batch and expiry tracking.</p>
           </div>
-        ))}
+          <div className="fact">
+            <h3>Delivered to you</h3>
+            <p>Simple delivery fees by area, free above a set order value.</p>
+          </div>
+          <div className="fact">
+            <h3>Real people to talk to</h3>
+            <p>Call or WhatsApp us for advice, bulk orders and hospital quotes.</p>
+          </div>
+        </div>
       </section>
 
       {/* Categories */}
       {categories.length > 0 && (
-        <section className="container-page py-10 sm:py-14">
-          <h2 className="text-2xl font-semibold sm:text-3xl">Shop by category</h2>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {categories.map((c) => (
-              <Link
-                key={c.id}
-                href={`/shop?category=${c.slug}`}
-                className="btn btn-ghost"
-              >
-                {c.name}
-              </Link>
-            ))}
+        <section className="section section--tint">
+          <div className="wrap">
+            <div className="section-head">
+              <h2>Shop by category</h2>
+            </div>
+            <div className="category-grid">
+              {categories.map((c) => (
+                <Link key={c.id} href={`/shop?category=${c.slug}`} className="category-link">
+                  {c.name}
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* Featured */}
-      <section className="container-page pb-6">
-        <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-semibold sm:text-3xl">New arrivals</h2>
-          <Link href="/shop" className="text-sm font-semibold text-brand hover:underline">
-            View all →
-          </Link>
+      <section className="section wrap">
+        <div className="section-head">
+          <h2>New arrivals</h2>
+          <Link href="/shop" className="text-link">View all</Link>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-4">
+        <div className="product-grid product-grid--4">
           {featured.map((p) => (
             <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} />
           ))}
         </div>
         {featured.length === 0 && (
-          <p className="mt-6 text-muted">No products yet. Add some in the admin area.</p>
+          <p className="muted">No products yet. Add some in the admin area.</p>
         )}
       </section>
 
       {/* News & offers */}
       {posts.length > 0 && (
-        <section className="container-page pt-10 sm:pt-14">
-          <div className="flex items-end justify-between">
-            <h2 className="text-2xl font-semibold sm:text-3xl">News &amp; offers</h2>
-            <Link href="/news" className="text-sm font-semibold text-brand hover:underline">
-              See all →
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((p) => (
-              <PostCard key={p.id} post={p} />
-            ))}
+        <section className="section section--tint">
+          <div className="wrap">
+            <div className="section-head">
+              <h2>News &amp; offers</h2>
+              <Link href="/news" className="text-link">See all</Link>
+            </div>
+            <div className="post-grid">
+              {posts.map((p) => (
+                <PostCard key={p.id} post={p} />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       {/* Hospital CTA */}
-      <section className="container-page py-10 sm:py-14">
-        <div className="overflow-hidden rounded-3xl bg-felduf-gradient p-6 text-white text-sign-shadow sm:p-12">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold sm:text-4xl">Equipping a clinic or hospital?</h2>
-            <p className="mt-4 text-white/70">
-              Tell us what you need , beds, patient monitors, oxygen
-              concentrators and more. We reply with a quote, usually the same day.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/quote" className="btn bg-white text-ink hover:bg-brand-soft">Request a quote</Link>
-            </div>
-          </div>
+      <section className="section wrap">
+        <div className="band">
+          <h2>Equipping a clinic or hospital?</h2>
+          <p>
+            Tell us what you need: beds, patient monitors, oxygen concentrators and more.
+            We reply with a quote, usually the same day.
+          </p>
+          <Link href="/quote" className="btn btn--light btn--large">Request a quote</Link>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="container-page pb-6">
-        <h2 className="text-center text-2xl font-semibold sm:text-3xl">How it works</h2>
-        <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+      <section className="wrap" style={{ paddingBottom: "1rem" }}>
+        <div className="section-head">
+          <h2>How it works</h2>
+        </div>
+        <ol className="steps">
           {["Choose your items", "Pay online or on delivery", "We deliver to your door"].map((t, i) => (
-            <li key={t} className="card flex items-center gap-4 p-4 text-left sm:block sm:p-6 sm:text-center">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft font-display text-lg font-semibold text-brand sm:mx-auto">
-                {i + 1}
-              </span>
-              <p className="font-semibold sm:mt-3">{t}</p>
+            <li key={t} className="step">
+              <p className="step__num">{i + 1}</p>
+              <h3>{t}</h3>
             </li>
           ))}
         </ol>

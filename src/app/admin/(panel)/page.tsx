@@ -12,13 +12,13 @@ const LABELS: Record<OrderStatus, string> = {
   CANCELLED: "Cancelled",
 };
 
-const COLORS: Record<OrderStatus, string> = {
-  PENDING_PAYMENT: "bg-amber-100 text-amber-800",
-  PAID: "bg-brand-soft text-brand",
-  PROCESSING: "bg-blue-100 text-blue-800",
-  OUT_FOR_DELIVERY: "bg-purple-100 text-purple-800",
-  DELIVERED: "bg-green-100 text-green-800",
-  CANCELLED: "bg-red-100 text-red-700",
+const TAGS: Record<OrderStatus, string> = {
+  PENDING_PAYMENT: "tag--warn",
+  PAID: "",
+  PROCESSING: "",
+  OUT_FOR_DELIVERY: "tag--accent",
+  DELIVERED: "tag--ok",
+  CANCELLED: "tag--danger",
 };
 
 export default async function AdminOrders({
@@ -57,24 +57,24 @@ export default async function AdminOrders({
   );
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap gap-2">
-        <Link href="/admin" className={`badge ${!filter ? "bg-ink text-white" : "bg-card border border-line"} !px-4 !py-1.5`}>
+    <div className="admin-stack-lg">
+      <div className="filter-tabs">
+        <Link href="/admin" className={`filter-tab${!filter ? " is-active" : ""}`}>
           All
         </Link>
         {(Object.keys(LABELS) as OrderStatus[]).map((s) => (
           <Link
             key={s}
             href={`/admin?status=${s}`}
-            className={`badge !px-4 !py-1.5 ${filter === s ? "bg-ink text-white" : "border border-line bg-card"}`}
+            className={`filter-tab${filter === s ? " is-active" : ""}`}
           >
             {LABELS[s]} ({countOf(s)})
           </Link>
         ))}
       </div>
 
-      <div className="card overflow-hidden">
-        <table className="table-admin table-stack w-full">
+      <div className="box box--flush">
+        <table className="table table--stack">
           <thead>
             <tr><th>Order</th><th>Customer</th><th>Area</th><th>Total</th><th>Payment</th><th>Status</th></tr>
           </thead>
@@ -82,50 +82,50 @@ export default async function AdminOrders({
             {orders.map((o) => (
               <tr key={o.id}>
                 <td data-label="">
-                  <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand hover:underline">{o.reference}</Link>
-                  <div className="text-xs text-muted">{o.createdAt.toLocaleString("en-GB")}</div>
+                  <Link href={`/admin/orders/${o.id}`} className="cell-title">{o.reference}</Link>
+                  <div className="cell-sub">{o.createdAt.toLocaleString("en-GB")}</div>
                 </td>
-                <td data-label="Customer"><div>{o.customerName}<div className="text-xs text-muted">{o.phone}</div></div></td>
+                <td data-label="Customer"><div>{o.customerName}<div className="cell-sub">{o.phone}</div></div></td>
                 <td data-label="Area">{o.zone.name}</td>
-                <td data-label="Total" className="font-medium">{formatMoney(o.totalMinor)}</td>
+                <td data-label="Total"><strong>{formatMoney(o.totalMinor)}</strong></td>
                 <td data-label="Payment">
                   <div>
-                  <span className={`badge ${o.paymentStatus === "PAID" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
-                    {o.paymentStatus === "PAID" ? "Paid" : "Unpaid"}
-                  </span>
-                  <div className="text-xs text-muted">{o.paymentMethod.replaceAll("_", " ").toLowerCase()}</div>
+                    <span className={`tag ${o.paymentStatus === "PAID" ? "tag--ok" : "tag--warn"}`}>
+                      {o.paymentStatus === "PAID" ? "Paid" : "Unpaid"}
+                    </span>
+                    <div className="cell-sub">{o.paymentMethod.replaceAll("_", " ").toLowerCase()}</div>
                   </div>
                 </td>
-                <td data-label="Status"><span className={`badge ${COLORS[o.status]}`}>{LABELS[o.status]}</span></td>
+                <td data-label="Status"><span className={`tag ${TAGS[o.status]}`}>{LABELS[o.status]}</span></td>
               </tr>
             ))}
             {orders.length === 0 && (
-              <tr><td data-label="" colSpan={6} className="py-10 text-center text-muted">No orders yet.</td></tr>
+              <tr><td data-label="" colSpan={6} className="is-empty">No orders yet.</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
       {(low.length > 0 || expiring.length > 0) && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="admin-cols admin-cols--2">
           {low.length > 0 && (
-            <div className="card p-5">
-              <h2 className="text-lg font-semibold">Low or out of stock</h2>
-              <ul className="mt-3 space-y-1 text-sm">
+            <div className="box">
+              <h2 className="box__title">Low or out of stock</h2>
+              <ul className="list-plain small" style={{ marginTop: "0.75rem" }}>
                 {low.slice(0, 10).map((p) => (
-                  <li key={p.id}><Link href={`/admin/products/${p.id}`} className="hover:text-brand hover:underline">{p.name}</Link></li>
+                  <li key={p.id}><Link href={`/admin/products/${p.id}`}>{p.name}</Link></li>
                 ))}
               </ul>
             </div>
           )}
           {expiring.length > 0 && (
-            <div className="card p-5">
-              <h2 className="text-lg font-semibold">Expiring within 90 days</h2>
-              <ul className="mt-3 space-y-1 text-sm">
+            <div className="box">
+              <h2 className="box__title">Expiring within 90 days</h2>
+              <ul className="list-plain small" style={{ marginTop: "0.75rem" }}>
                 {expiring.slice(0, 10).map(({ p, b }) => (
                   <li key={b.id}>
-                    <Link href={`/admin/products/${p.id}`} className="hover:text-brand hover:underline">{p.name}</Link>{" "}
-                    <span className="text-muted">batch {b.batchNo} · {b.expiryDate!.toLocaleDateString("en-GB")} · {b.quantity} left</span>
+                    <Link href={`/admin/products/${p.id}`}>{p.name}</Link>{" "}
+                    <span className="muted">batch {b.batchNo} · {b.expiryDate!.toLocaleDateString("en-GB")} · {b.quantity} left</span>
                   </li>
                 ))}
               </ul>

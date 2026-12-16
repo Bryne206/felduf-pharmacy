@@ -96,20 +96,22 @@ export default async function ShopPage({
     kind === "MEDICINE" ? "Medicines" : kind === "EQUIPMENT" ? "Hospital equipment" : "All products";
 
   return (
-    <div className="container-page py-10">
-      <h1 className="text-3xl font-semibold sm:text-4xl">{heading}</h1>
-      <p className="mt-1 text-sm text-muted">{total} products</p>
+    <div className="wrap page">
+      <div className="page-head" style={{ marginBottom: 0 }}>
+        <h1>{heading}</h1>
+        <p className="small">{total} products</p>
+      </div>
 
-      <div className="mt-6 grid gap-5 lg:mt-8 lg:grid-cols-[260px_1fr] lg:gap-8">
+      <div className="shop-layout">
         {/* Filters: a plain GET form, so it works without JavaScript */}
         <aside>
           <FilterToggle activeCount={[sp.q, sp.category, sp.brand, sp.strength, sp.pack, sp.sort].filter(Boolean).length}>
-            <form action="/shop" className="card space-y-4 p-4 sm:p-5">
-              <div>
+            <form action="/shop" className="box filters">
+              <div className="field">
                 <label className="label" htmlFor="q">Search</label>
                 <input id="q" name="q" defaultValue={sp.q} placeholder="Name or brand" className="input" />
               </div>
-              <div>
+              <div className="field">
                 <label className="label" htmlFor="kind">Type</label>
                 <select id="kind" name="kind" defaultValue={kind ?? ""} className="input">
                   <option value="">All</option>
@@ -117,7 +119,7 @@ export default async function ShopPage({
                   <option value="EQUIPMENT">Equipment</option>
                 </select>
               </div>
-              <div>
+              <div className="field">
                 <label className="label" htmlFor="category">Category</label>
                 <select id="category" name="category" defaultValue={sp.category ?? ""} className="input">
                   <option value="">All</option>
@@ -127,7 +129,7 @@ export default async function ShopPage({
                 </select>
               </div>
               {brands.length > 0 && (
-                <div>
+                <div className="field">
                   <label className="label" htmlFor="brand">Brand</label>
                   <select id="brand" name="brand" defaultValue={sp.brand ?? ""} className="input">
                     <option value="">All</option>
@@ -138,7 +140,7 @@ export default async function ShopPage({
                 </div>
               )}
               {strengths.length > 0 && (
-                <div>
+                <div className="field">
                   <label className="label" htmlFor="strength">Strength</label>
                   <select id="strength" name="strength" defaultValue={sp.strength ?? ""} className="input">
                     <option value="">All</option>
@@ -149,7 +151,7 @@ export default async function ShopPage({
                 </div>
               )}
               {packs.length > 0 && (
-                <div>
+                <div className="field">
                   <label className="label" htmlFor="pack">Pack size</label>
                   <select id="pack" name="pack" defaultValue={sp.pack ?? ""} className="input">
                     <option value="">All</option>
@@ -159,7 +161,7 @@ export default async function ShopPage({
                   </select>
                 </div>
               )}
-              <div>
+              <div className="field">
                 <label className="label" htmlFor="sort">Sort by</label>
                 <select id="sort" name="sort" defaultValue={sp.sort ?? ""} className="input">
                   <option value="">Newest</option>
@@ -168,9 +170,9 @@ export default async function ShopPage({
                   <option value="name">Name</option>
                 </select>
               </div>
-              <div className="flex gap-2">
-                <button className="btn btn-primary flex-1">Apply</button>
-                <Link href="/shop" className="btn btn-ghost">Reset</Link>
+              <div className="filters__buttons">
+                <button className="btn btn--primary">Apply</button>
+                <Link href="/shop" className="btn btn--ghost">Reset</Link>
               </div>
             </form>
           </FilterToggle>
@@ -178,14 +180,14 @@ export default async function ShopPage({
 
         <section>
           {products.length === 0 ? (
-            <div className="card p-10 text-center text-muted">
+            <div className="box empty-state">
               No products match your filters.{" "}
-              <Link href="/quote" className="font-semibold text-brand underline">
+              <Link href="/quote" className="text-link">
                 Can&apos;t find something? Ask us.
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+            <div className="product-grid product-grid--3">
               {products.map((p) => (
                 <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} />
               ))}
@@ -193,10 +195,10 @@ export default async function ShopPage({
           )}
 
           {pages > 1 && (
-            <nav className="mt-8 flex items-center justify-center gap-3 text-sm" aria-label="Pagination">
-              {page > 1 && <Link className="btn btn-ghost" href={link({ page: String(page - 1) })}>← Previous</Link>}
-              <span className="text-muted">Page {page} of {pages}</span>
-              {page < pages && <Link className="btn btn-ghost" href={link({ page: String(page + 1) })}>Next →</Link>}
+            <nav className="pagination" aria-label="Pagination">
+              {page > 1 && <Link className="btn btn--ghost" href={link({ page: String(page - 1) })}>Previous</Link>}
+              <span>Page {page} of {pages}</span>
+              {page < pages && <Link className="btn btn--ghost" href={link({ page: String(page + 1) })}>Next</Link>}
             </nav>
           )}
         </section>

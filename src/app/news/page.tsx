@@ -26,16 +26,16 @@ export default async function NewsPage({
   ];
 
   return (
-    <div className="container-page py-10">
-      <h1 className="text-3xl font-semibold sm:text-4xl">News &amp; offers</h1>
-      <p className="mt-2 text-muted">Promotions, new stock and updates from our pharmacy.</p>
+    <div className="wrap page">
+      <h1>News &amp; offers</h1>
+      <p className="muted" style={{ marginTop: "0.5rem" }}>Promotions, new stock and updates from our pharmacy.</p>
 
-      <div className="mt-6 flex gap-2">
+      <div className="tabs">
         {tabs.map((t) => (
           <Link
             key={t.label}
             href={t.href}
-            className={`btn ${t.active ? "btn-primary" : "btn-ghost"} !py-1.5`}
+            className={`filter-tab${t.active ? " is-active" : ""}`}
           >
             {t.label}
           </Link>
@@ -43,9 +43,9 @@ export default async function NewsPage({
       </div>
 
       {posts.length === 0 ? (
-        <div className="card mt-8 p-10 text-center text-muted">Nothing here yet. Please check back soon.</div>
+        <div className="box empty-state" style={{ marginTop: "2rem" }}>Nothing here yet. Please check back soon.</div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="post-grid" style={{ marginTop: "2rem" }}>
           {posts.map((p) => (
             <PostCard key={p.id} post={p} />
           ))}

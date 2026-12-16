@@ -53,29 +53,29 @@ export default function CheckoutForm({
   const selected = methods.some((m) => m.value === method) ? method : methods[0]?.value;
 
   return (
-    <form action={action} className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[1fr_360px] lg:gap-8">
-      <div className="space-y-8">
-        <section className="card space-y-4 p-4 sm:p-6">
-          <h2 className="text-xl font-semibold">Your details</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+    <form action={action} className="checkout-layout">
+      <div className="checkout-main">
+        <section className="box">
+          <h2>Your details</h2>
+          <div className="form-grid form-grid--2">
+            <div className="field">
               <label className="label" htmlFor="name">Full name</label>
               <input id="name" name="name" required autoComplete="name" className="input" />
             </div>
-            <div>
+            <div className="field">
               <label className="label" htmlFor="phone">Phone (for delivery)</label>
               <input id="phone" name="phone" type="tel" required autoComplete="tel" className="input" placeholder="024 000 0000" />
             </div>
-          </div>
-          <div>
-            <label className="label" htmlFor="email">Email (for your receipt)</label>
-            <input id="email" name="email" type="email" required autoComplete="email" className="input" />
+            <div className="field span-2">
+              <label className="label" htmlFor="email">Email (for your receipt)</label>
+              <input id="email" name="email" type="email" required autoComplete="email" className="input" />
+            </div>
           </div>
         </section>
 
-        <section className="card space-y-4 p-4 sm:p-6">
-          <h2 className="text-xl font-semibold">Delivery</h2>
-          <div>
+        <section className="box">
+          <h2>Delivery</h2>
+          <div className="field">
             <label className="label" htmlFor="zoneId">Delivery area</label>
             <select
               id="zoneId"
@@ -91,46 +91,48 @@ export default function CheckoutForm({
               ))}
             </select>
             {zone?.freeOverMinor != null && (
-              <p className="mt-1.5 text-xs text-muted">
+              <p className="hint">
                 {subtotalMinor >= zone.freeOverMinor
                   ? "Free delivery applied to this order."
                   : `Free delivery on orders over ${formatMoney(zone.freeOverMinor)}.`}
               </p>
             )}
           </div>
-          <div>
+          <div className="field">
             <label className="label" htmlFor="address">Address and landmark</label>
             <textarea id="address" name="address" rows={3} required className="input" placeholder="House number, street, nearest landmark" />
           </div>
-          <div>
+          <div className="field">
             <label className="label" htmlFor="notes">Notes (optional)</label>
             <input id="notes" name="notes" className="input" maxLength={500} />
           </div>
         </section>
 
         {needsPrescription && (
-          <section className="card space-y-3 p-4 sm:p-6">
-            <h2 className="text-xl font-semibold">Prescription</h2>
-            <p className="text-sm text-muted">
+          <section className="box">
+            <h2>Prescription</h2>
+            <p className="muted small">
               Your cart has prescription-only medicine. Upload a clear photo or
               PDF of your prescription (max 5 MB). Our pharmacist will check it
               before dispatch.
             </p>
-            <input name="prescription" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required className="input" />
+            <div className="field">
+              <input name="prescription" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required className="input" />
+            </div>
           </section>
         )}
 
-        <section className="card space-y-3 p-4 sm:p-6">
-          <h2 className="text-xl font-semibold">Payment</h2>
+        <section className="box">
+          <h2>Payment</h2>
           {methods.length === 0 && (
-            <p className="text-sm text-red-600">
+            <p className="notice notice--danger">
               No payment method is available for this order. Please contact us.
             </p>
           )}
           {methods.map((m) => (
             <label
               key={m.value}
-              className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition ${selected === m.value ? "border-brand bg-brand-soft/50" : "border-line"}`}
+              className={`option${selected === m.value ? " is-selected" : ""}`}
             >
               <input
                 type="radio"
@@ -138,48 +140,47 @@ export default function CheckoutForm({
                 value={m.value}
                 checked={selected === m.value}
                 onChange={() => setMethod(m.value)}
-                className="mt-1 accent-brand"
               />
               <span>
-                <span className="block font-semibold">{m.title}</span>
-                <span className="block text-sm text-muted">{m.note}</span>
+                <strong>{m.title}</strong>
+                <span>{m.note}</span>
               </span>
             </label>
           ))}
         </section>
       </div>
 
-      <aside className="card h-fit space-y-4 p-4 sm:p-6 lg:sticky lg:top-24">
-        <h2 className="text-xl font-semibold">Order summary</h2>
-        <ul className="space-y-2 text-sm">
+      <aside className="box summary">
+        <h2>Order summary</h2>
+        <ul className="rows">
           {lines.map((l) => (
-            <li key={l.name} className="flex justify-between gap-3">
+            <li key={l.name}>
               <span>{l.name} × {l.qty}</span>
-              <span className="font-medium">{formatMoney(l.lineMinor)}</span>
+              <span>{formatMoney(l.lineMinor)}</span>
             </li>
           ))}
         </ul>
-        <dl className="space-y-2 border-t border-line pt-4 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted">Subtotal</dt>
+        <dl className="rows">
+          <div>
+            <dt className="muted">Subtotal</dt>
             <dd>{formatMoney(subtotalMinor)}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-muted">Delivery</dt>
+          <div>
+            <dt className="muted">Delivery</dt>
             <dd>{delivery === 0 ? "Free" : formatMoney(delivery)}</dd>
           </div>
-          <div className="flex justify-between border-t border-line pt-3 text-lg font-bold">
+          <div className="rows__total">
             <dt>Total</dt>
-            <dd className="text-brand">{formatMoney(total)}</dd>
+            <dd>{formatMoney(total)}</dd>
           </div>
         </dl>
 
         {state.error && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          <p role="alert" className="notice notice--danger" style={{ marginTop: "1rem" }}>
             {state.error}
           </p>
         )}
-        <button className="btn btn-primary w-full !py-3" disabled={pending || methods.length === 0}>
+        <button className="btn btn--primary btn--large btn--block" disabled={pending || methods.length === 0}>
           {pending ? "Placing order…" : selected === "PAYSTACK" ? "Pay now" : "Place order"}
         </button>
       </aside>

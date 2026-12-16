@@ -1,8 +1,6 @@
-import { EquipmentIcon, PillIcon } from "./Icons";
-
-// Shows the product photo if `imageUrl` is set, otherwise a tidy placeholder.
-// To swap images later: put files in /public/products and set imageUrl to
-// "/products/your-file.jpg" (or any full https:// URL) in the admin.
+// Shows the product photo if `imageUrl` is set, otherwise a plain placeholder.
+// To swap images later: put files in /public/images and set imageUrl to
+// "/images/your-file.webp" (or any full https:// URL) in the admin.
 export default function ProductImage({
   src,
   alt,
@@ -17,22 +15,17 @@ export default function ProductImage({
   if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        className={`h-full w-full object-cover ${className}`}
-      />
+      <img src={src} alt={alt} loading="lazy" className={`product-image ${className}`.trim()} />
     );
   }
-  const Icon = kind === "MEDICINE" ? PillIcon : EquipmentIcon;
   return (
     <div
       role="img"
       aria-label={alt}
-      className={`grid h-full w-full place-items-center bg-gradient-to-br from-brand-soft to-paper text-brand/60 ${className}`}
+      className={`product-image product-image--empty ${className}`.trim()}
     >
-      <Icon className="h-1/3 w-1/3" />
+      <strong>{kind === "MEDICINE" ? "Medicine" : "Equipment"}</strong>
+      <span>Photo coming soon</span>
     </div>
   );
 }

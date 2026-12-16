@@ -1,0 +1,94 @@
+/* ==========================================================================
+   ADMIN AREA
+   Uses the same buttons, forms, tags and tables as the store (components.css).
+   ========================================================================== */
+
+.admin { padding-top: 1.5rem; padding-bottom: 4rem; }
+
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.admin-nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.admin-nav a {
+  padding: 0.75rem 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.admin-nav a:hover { border-bottom-color: var(--brand); color: var(--brand); }
+
+.admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
+.admin-head p { margin-top: 0.25rem; font-size: 0.9375rem; color: var(--muted); }
+.admin-stack > * + * { margin-top: 1.5rem; }
+.admin-stack-lg > * + * { margin-top: 2rem; }
+
+/* Status filter row on the orders page */
+.filter-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.filter-tab {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.filter-tab:hover { border-color: var(--brand); color: var(--brand); }
+.filter-tab.is-active { border-color: var(--navy); background: var(--navy); color: var(--surface); }
+
+.admin-cols { display: grid; gap: 1.5rem; }
+.admin-cols--2 { grid-template-columns: 1fr; }
+@media (min-width: 48rem) {
+  .admin-cols--2 { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 64rem) {
+  .admin-cols--side { grid-template-columns: 1fr 21rem; }
+}
+
+.list-plain li + li { margin-top: 0.375rem; }
+.list-plain a:hover { color: var(--brand); text-decoration: underline; }
+.box h2.box__title { font-size: 1.125rem; }
+
+.checks { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+
+/* Batches: five-column add form */
+.batch-form { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+@media (min-width: 40rem) {
+  .batch-form { grid-template-columns: repeat(5, 1fr); }
+}
+
+/* Delivery zones: one editable row each */
+.zone-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.zone-form { display: grid; flex: 1; align-items: center; gap: 0.75rem; grid-template-columns: 1fr 1fr; min-width: 0; }
+.zone-form > :first-child { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  .zone-form { grid-template-columns: 2fr 1fr 1fr 5rem auto auto; }
+  .zone-form > :first-child { grid-column: auto; }
+}
+.zone-add { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.zone-add h2 { margin-bottom: 0.75rem; font-size: 1.0625rem; }
+
+/* Quote requests */
+.quote-card { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.quote-card__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.quote-card__form { display: flex; gap: 0.5rem; }
+.quote-card__body { margin-top: 0.75rem; font-size: 0.9375rem; }
+.quote-card__body p + p { margin-top: 0.5rem; }
+.quote-card .btn { margin-top: 0.875rem; }
+
+.delete-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+
+/* Login */
+.login { max-width: 26rem; margin: 0 auto; padding-top: 4rem; padding-bottom: 4rem; }
+.login .box h1 { font-size: 1.75rem; }
+.login .field { margin-top: 1.25rem; }
+.login .btn { margin-top: 1.25rem; }
+.login .notice { margin-top: 1rem; }

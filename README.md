@@ -3,7 +3,7 @@
 
 An online shop for medicines and hospital equipment: customers pay, you deliver.
 
-**Stack:** Next.js (App Router, TypeScript) · PostgreSQL + Prisma · Tailwind CSS · Paystack (mobile money + cards) · Nodemailer (email)
+**Stack:** Next.js (App Router, TypeScript) · PostgreSQL + Prisma · plain CSS · Paystack (mobile money + cards) · Nodemailer (email)
 
 Storefront and admin are one app, so there is one thing to host and maintain.
 
@@ -40,10 +40,13 @@ Admin: http://localhost:3000/admin (password = `ADMIN_PASSWORD` in `.env`).
 
 ## Swapping images and design
 
-* **Colours and the Felduf gradient:** edit the block at the top of `tailwind.config.ts`. They are normal hex codes like `#1F6AD2`. Save and the whole site follows. The logo files in `public/brand` use the same colours.
-* **Fonts:** `src/app/layout.tsx` (Fraunces for headings, DM Sans for text).
-* **Images:** put files in `public/products/` and set the product's *Image URL* in the admin to `/products/your-file.jpg` (or any `https://` URL). Without an image a neutral placeholder is shown.
-* **Homepage:** `src/app/page.tsx`. **Logo/name:** `NEXT_PUBLIC_STORE_NAME` and `src/components/Header.tsx`.
+* **Colours:** the block at the top of `src/app/globals.css`. Each colour is written as `rgb(red, green, blue)`; change the numbers and the whole site follows.
+* **Corner roundness:** `--radius` in the same block (3px now).
+* **Fonts:** `src/app/layout.tsx` (Source Serif 4 for headings, Source Sans 3 for text).
+* **Where each style lives:** `globals.css` (variables, page layout), `src/styles/components.css` (buttons, forms, tags, tables, header, footer), `src/styles/store.css` (customer pages), `src/styles/admin.css` (admin).
+* **Icons:** plain files in `public/icons/`. Download an icon (SVG), save it over `cart.svg` or `whatsapp.svg`, same name. To use one elsewhere: add `myicon.svg` to that folder and write `<Icon name="myicon" />`.
+* **Product images:** put files in `public/images/` and set the product's *Image URL* in the admin to `/images/your-file.webp` (or any `https://` URL). Without an image a plain placeholder is shown.
+* **Homepage:** `src/app/page.tsx`; the hero photo is `public/images/hero-pharmacy.webp`. **Logo/name:** `NEXT_PUBLIC_STORE_NAME` and `src/components/Header.tsx`.
 
 ## Paystack setup
 

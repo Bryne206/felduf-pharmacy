@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { addToCart } from "@/app/actions";
-import { CartIcon } from "./Icons";
 
 export default function AddToCart({
   productId,
@@ -19,7 +18,7 @@ export default function AddToCart({
 
   if (stock <= 0) {
     return (
-      <button className="btn btn-ghost w-full" disabled>
+      <button className="btn btn--ghost btn--block" disabled>
         Out of stock
       </button>
     );
@@ -27,22 +26,18 @@ export default function AddToCart({
 
   return (
     <div>
-      <div className="flex items-center gap-3">
-        <div className="flex items-center rounded-full border border-line bg-card">
+      <div className="add-to-cart">
+        <div className="stepper">
           <button
             type="button"
-            className="h-10 w-10 text-lg"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
             aria-label="Decrease quantity"
           >
             −
           </button>
-          <span className="w-8 text-center text-sm font-semibold" aria-live="polite">
-            {qty}
-          </span>
+          <output aria-live="polite">{qty}</output>
           <button
             type="button"
-            className="h-10 w-10 text-lg"
             onClick={() => setQty((q) => Math.min(stock, q + 1))}
             aria-label="Increase quantity"
           >
@@ -52,7 +47,7 @@ export default function AddToCart({
         <button
           type="button"
           disabled={pending}
-          className="btn btn-primary flex-1"
+          className="btn btn--primary"
           onClick={() =>
             start(async () => {
               const res = await addToCart(productId, qty);
@@ -65,15 +60,14 @@ export default function AddToCart({
             })
           }
         >
-          <CartIcon className="h-4 w-4" />
           {pending ? "Adding…" : "Add to cart"}
         </button>
       </div>
       {message && (
-        <p className={`mt-2 text-sm ${message.ok ? "text-brand" : "text-red-600"}`} role="status">
+        <p className={`notice ${message.ok ? "notice--ok" : "notice--danger"}`} role="status">
           {message.text}{" "}
           {message.ok && (
-            <a href="/cart" className="font-semibold underline">
+            <a href="/cart" className="text-link">
               View cart
             </a>
           )}

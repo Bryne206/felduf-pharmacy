@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 // Phones: a "Filters" button opens and closes the filter panel, so products come first.
-// Desktop (lg and up): the panel is always visible and the button is hidden.
+// Desktop (1024px and up): the panel is always visible and the button is hidden (see store.css).
 export default function FilterToggle({
   activeCount,
   children,
@@ -13,22 +13,20 @@ export default function FilterToggle({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div>
+    <div className="filter-toggle">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="btn btn-ghost w-full justify-between lg:hidden"
+        className="filter-toggle__button"
       >
         <span>
           Filters &amp; sort
-          {activeCount > 0 && (
-            <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs text-white">{activeCount}</span>
-          )}
+          {activeCount > 0 && <span className="filter-toggle__count">{activeCount}</span>}
         </span>
         <span aria-hidden>{open ? "−" : "+"}</span>
       </button>
-      <div className={`${open ? "mt-3 block" : "hidden"} lg:mt-0 lg:block`}>{children}</div>
+      <div className={`filter-toggle__panel${open ? " is-open" : ""}`}>{children}</div>
     </div>
   );
 }

@@ -19,12 +19,12 @@ export default async function CheckoutPage() {
   });
 
   return (
-    <div className="container-page py-10">
-      <h1 className="text-3xl font-semibold sm:text-4xl">Checkout</h1>
+    <div className="wrap page">
+      <h1>Checkout</h1>
       {zones.length === 0 ? (
-        <p className="mt-6 text-muted">
+        <p className="muted" style={{ marginTop: "1.5rem" }}>
           Delivery areas haven&apos;t been set up yet. Please{" "}
-          <Link href="/quote" className="underline">contact us</Link> to order.
+          <Link href="/quote" className="text-link">contact us</Link> to order.
         </p>
       ) : (
         <CheckoutForm

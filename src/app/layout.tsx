@@ -1,18 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import "../styles/components.css";
+import "../styles/store.css";
+import "../styles/admin.css";
 import { config } from "@/lib/config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import AnnouncementBar from "@/components/AnnouncementBar";
 
-const display = Fraunces({
+// Fonts: a serif for headings and a plain sans for everything else.
+// To change them, swap the two names here and keep the "variable" lines.
+const display = Source_Serif_4({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
 });
-const body = DM_Sans({
+const body = Source_Sans_3({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
@@ -29,16 +34,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1F6AD2",
+  themeColor: "rgb(31, 106, 210)",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="flex min-h-screen flex-col">
+      <body>
         <AnnouncementBar />
         <Header />
-        <main className="flex-1">{children}</main>
+        <main>{children}</main>
         <Footer />
         <WhatsAppFloat />
       </body>

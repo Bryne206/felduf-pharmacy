@@ -10,13 +10,13 @@ export default async function AdminProducts() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-semibold">Products</h1>
-        <Link href="/admin/products/new" className="btn btn-primary">+ Add product</Link>
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1>Products</h1>
+        <Link href="/admin/products/new" className="btn btn--primary">Add product</Link>
       </div>
-      <div className="card overflow-hidden">
-        <table className="table-admin table-stack w-full">
+      <div className="box box--flush">
+        <table className="table table--stack">
           <thead>
             <tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th></tr>
           </thead>
@@ -26,25 +26,25 @@ export default async function AdminProducts() {
               return (
                 <tr key={p.id}>
                   <td data-label="">
-                    <Link href={`/admin/products/${p.id}`} className="font-semibold text-brand hover:underline">{p.name}</Link>
-                    <div className="text-xs text-muted">{[p.brand, p.strength, p.packSize].filter(Boolean).join(" · ")}</div>
+                    <Link href={`/admin/products/${p.id}`} className="cell-title">{p.name}</Link>
+                    <div className="cell-sub">{[p.brand, p.strength, p.packSize].filter(Boolean).join(" · ")}</div>
                   </td>
                   <td data-label="Category">{p.category.name}</td>
                   <td data-label="Price">{p.quoteOnly ? "Quote only" : formatMoney(p.priceMinor)}</td>
-                  <td data-label="Stock" className={!p.quoteOnly && stock <= 5 ? "font-semibold text-red-600" : ""}>{p.quoteOnly ? "—" : stock}</td>
+                  <td data-label="Stock" className={!p.quoteOnly && stock <= 5 ? "is-low" : ""}>{p.quoteOnly ? "—" : stock}</td>
                   <td data-label="Status">
                     <span>
-                    <span className={`badge ${p.published ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}`}>
-                      {p.published ? "Published" : "Hidden"}
-                    </span>
-                    {p.requiresPrescription && <span className="badge ml-1 bg-ink text-white">Rx</span>}
+                      <span className={`tag ${p.published ? "tag--ok" : "tag--muted"}`}>
+                        {p.published ? "Published" : "Hidden"}
+                      </span>
+                      {p.requiresPrescription && <span className="tag tag--dark" style={{ marginLeft: "0.25rem" }}>Rx</span>}
                     </span>
                   </td>
                 </tr>
               );
             })}
             {products.length === 0 && (
-              <tr><td data-label="" colSpan={5} className="py-10 text-center text-muted">No products yet.</td></tr>
+              <tr><td data-label="" colSpan={5} className="is-empty">No products yet.</td></tr>
             )}
           </tbody>
         </table>

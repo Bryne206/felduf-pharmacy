@@ -20,18 +20,16 @@ export default async function AnnouncementBar() {
   const external = href.startsWith("http");
 
   return (
-    <div className="bg-felduf-gradient text-white">
-      <div className="container-page flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 py-2 text-center text-sm">
-        <span className="font-semibold">{post.title}</span>
-        {post.summary && <span className="hidden text-white/85 md:inline">{post.summary}</span>}
+    <div className="announce">
+      <div className="wrap announce__inner">
+        <strong>{post.title}</strong>
+        {post.summary && <span className="announce__text">{post.summary}</span>}
         {external ? (
-          <a href={href} target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
-            {label} →
+          <a href={href} target="_blank" rel="noopener">
+            {label}
           </a>
         ) : (
-          <Link href={href} className="font-semibold underline underline-offset-2">
-            {label} →
-          </Link>
+          <Link href={href}>{label}</Link>
         )}
       </div>
     </div>

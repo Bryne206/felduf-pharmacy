@@ -38,10 +38,11 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero: swap the photo by replacing public/images/hero-pharmacy.webp */}
       <section className="hero">
-        <div className="wrap hero__grid">
-          <div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/hero-pharmacy.webp" alt="" className="hero__bg" />
+        <div className="wrap hero__content">
+          <div className="hero__text">
             <p className="hero__eyebrow">Felduf · Licensed pharmacy · Pay online · We deliver</p>
             <h1>Medicines and medical equipment, delivered to your door.</h1>
             <p className="hero__lead">
@@ -53,10 +54,6 @@ export default async function HomePage() {
               <Link href="/quote" className="btn btn--ghost btn--large">Request a quote</Link>
             </div>
             <p className="hero__contact">Questions? Call us on {config.phone}.</p>
-          </div>
-          <div className="hero__photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/hero-pharmacy.webp" alt="" />
           </div>
         </div>
       </section>

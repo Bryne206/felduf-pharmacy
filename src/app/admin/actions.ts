@@ -53,7 +53,9 @@ export async function updateOrderStatus(orderId: string, formData: FormData) {
       data: { status },
       include: { items: true },
     });
-    if (status === "OUT_FOR_DELIVERY") {
+    if (status === "PROCESSING") {
+      await sendOrderEmail(order, "Your order is being prepared");
+    } else if (status === "OUT_FOR_DELIVERY") {
       await sendOrderEmail(order, "Your order is on its way");
     } else if (status === "DELIVERED") {
       await sendOrderEmail(order, "Your order was delivered");

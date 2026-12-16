@@ -3,46 +3,45 @@ import { config, whatsappLink } from "@/lib/config";
 
 export default function Footer() {
   return (
-    <footer className="mt-20 border-t border-line bg-ink text-white/80">
-      <div className="container-page grid grid-cols-2 gap-8 py-10 md:grid-cols-4 md:gap-10 md:py-12">
-        <div className="col-span-2">
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-white">
-              <img src="/brand/felduf-mark.svg" alt="" className="h-8 w-8 object-contain" />
+    <footer className="site-footer">
+      <div className="wrap site-footer__grid">
+        <div className="site-footer__about">
+          <div className="site-footer__brand">
+            <span className="site-footer__logo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/felduf-mark.svg" alt="" />
             </span>
-            <p className="font-display text-xl font-semibold text-white">{config.name}</p>
+            <p className="site-footer__name">{config.name}</p>
           </div>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed">
+          <p>
             Genuine medicines and hospital equipment, paid for securely and
             delivered to your door.
           </p>
         </div>
-        <div className="text-sm">
-          <p className="mb-3 font-semibold text-white">Shop</p>
-          <ul className="space-y-2">
-            <li><Link href="/shop?kind=MEDICINE" className="hover:text-white">Medicines</Link></li>
-            <li><Link href="/shop?kind=EQUIPMENT" className="hover:text-white">Hospital equipment</Link></li>
-            <li><Link href="/quote" className="hover:text-white">Bulk &amp; hospital orders</Link></li>
-            <li><Link href="/news" className="hover:text-white">News &amp; offers</Link></li>
-            <li><Link href="/track" className="hover:text-white">Track your order</Link></li>
+        <div>
+          <h3>Shop</h3>
+          <ul>
+            <li><Link href="/shop?kind=MEDICINE">Medicines</Link></li>
+            <li><Link href="/shop?kind=EQUIPMENT">Hospital equipment</Link></li>
+            <li><Link href="/quote">Bulk &amp; hospital orders</Link></li>
+            <li><Link href="/news">News &amp; offers</Link></li>
           </ul>
         </div>
-        <div className="text-sm">
-          <p className="mb-3 font-semibold text-white">Contact</p>
-          <ul className="space-y-2">
+        <div>
+          <h3>Contact</h3>
+          <ul>
             <li>{config.phone}</li>
             <li>{config.email}</li>
             <li>{config.address}</li>
             <li>
-              <a href={whatsappLink("Hello, I have a question.")} className="hover:text-white" target="_blank" rel="noopener">
+              <a href={whatsappLink("Hello, I have a question.")} target="_blank" rel="noopener">
                 Chat on WhatsApp
               </a>
             </li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 px-4 py-5 pb-24 text-center text-xs text-white/50 md:pb-5">
+      <div className="site-footer__legal">
         © {new Date().getFullYear()} {config.name}. Prescription-only medicines are
         dispensed against a valid prescription.
       </div>

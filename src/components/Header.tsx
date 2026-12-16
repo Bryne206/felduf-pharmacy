@@ -8,6 +8,7 @@ const links = [
   { href: "/shop?kind=EQUIPMENT", label: "Equipment" },
   { href: "/news", label: "News & offers" },
   { href: "/quote", label: "Request a quote" },
+  { href: "/track", label: "Track order" },
 ];
 
 export default async function Header() {

@@ -25,6 +25,7 @@ export default function Footer() {
             <li><Link href="/shop?kind=EQUIPMENT" className="hover:text-white">Hospital equipment</Link></li>
             <li><Link href="/quote" className="hover:text-white">Bulk &amp; hospital orders</Link></li>
             <li><Link href="/news" className="hover:text-white">News &amp; offers</Link></li>
+            <li><Link href="/track" className="hover:text-white">Track your order</Link></li>
           </ul>
         </div>
         <div className="text-sm">

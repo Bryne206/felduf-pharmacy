@@ -72,6 +72,12 @@ export default async function OrderPage({
           : "Keep this page handy to track your order status."}
       </p>
 
+      <p className="mt-6 rounded-xl bg-brand-soft p-4 text-sm text-brand">
+        Save this page&apos;s link. You can also find your order any time under{" "}
+        <Link href="/track" className="underline">Track order</Link> with your reference
+        and phone number. We email you at each step.
+      </p>
+
       {payment === "failed" && (
         <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           We couldn&apos;t start the online payment. Your order is saved —

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
+import { config } from "@/lib/config";
 import { confirmPayment, updateOrderStatus } from "../../../actions";
 
 const STATUSES = [
@@ -26,6 +27,18 @@ export default async function AdminOrderPage({
   if (!order) notFound();
 
   const customerChat = `https://wa.me/${order.phone.replace(/\D/g, "").replace(/^0/, "233")}?text=${encodeURIComponent(`Hello ${order.customerName}, about your order ${order.reference}…`)}`;
+
+  const statusText: Record<string, string> = {
+    PENDING_PAYMENT: "we have received your order and are waiting for payment",
+    PAID: "we have received your payment, thank you",
+    PROCESSING: "your order is being prepared",
+    OUT_FOR_DELIVERY: "your order is on its way to you",
+    DELIVERED: "your order has been delivered. Thank you for shopping with us",
+    CANCELLED: "your order has been cancelled",
+  };
+  const statusChat = `https://wa.me/${order.phone.replace(/\D/g, "").replace(/^0/, "233")}?text=${encodeURIComponent(
+    `Hello ${order.customerName}, update on your order ${order.reference}: ${statusText[order.status]}. Track it here: ${config.siteUrl}/order/${order.reference}`,
+  )}`;
 
   return (
     <div className="space-y-6">
@@ -57,7 +70,10 @@ export default async function AdminOrderPage({
               <dt className="text-muted">Address</dt><dd className="col-span-2 whitespace-pre-line">{order.address}</dd>
               {order.notes && (<><dt className="text-muted">Notes</dt><dd className="col-span-2">{order.notes}</dd></>)}
             </dl>
-            <a href={customerChat} target="_blank" rel="noopener" className="btn btn-whatsapp mt-4">Message on WhatsApp</a>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href={statusChat} target="_blank" rel="noopener" className="btn btn-whatsapp">Send status update on WhatsApp</a>
+              <a href={customerChat} target="_blank" rel="noopener" className="btn btn-ghost">Message customer</a>
+            </div>
           </div>
 
           {order.prescriptionFile && (

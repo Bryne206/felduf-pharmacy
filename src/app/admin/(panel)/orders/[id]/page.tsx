@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
+import { config } from "@/lib/config";
 import { confirmPayment, updateOrderStatus } from "../../../actions";
 
 const STATUSES = [
@@ -27,47 +28,62 @@ export default async function AdminOrderPage({
 
   const customerChat = `https://wa.me/${order.phone.replace(/\D/g, "").replace(/^0/, "233")}?text=${encodeURIComponent(`Hello ${order.customerName}, about your order ${order.reference}…`)}`;
 
-  return (
-    <div className="admin-stack">
-      <Link href="/admin" className="back-link">All orders</Link>
-      <h1>{order.reference}</h1>
+  const statusText: Record<string, string> = {
+    PENDING_PAYMENT: "we have received your order and are waiting for payment",
+    PAID: "we have received your payment, thank you",
+    PROCESSING: "your order is being prepared",
+    OUT_FOR_DELIVERY: "your order is on its way to you",
+    DELIVERED: "your order has been delivered. Thank you for shopping with us",
+    CANCELLED: "your order has been cancelled",
+  };
+  const statusChat = `https://wa.me/${order.phone.replace(/\D/g, "").replace(/^0/, "233")}?text=${encodeURIComponent(
+    `Hello ${order.customerName}, update on your order ${order.reference}: ${statusText[order.status]}. Track it here: ${config.siteUrl}/order/${order.reference}`,
+  )}`;
 
-      <div className="admin-cols admin-cols--side">
-        <div className="admin-stack">
-          <div className="box">
-            <h2>Items</h2>
-            <ul className="rows" style={{ marginTop: "0.5rem" }}>
+  return (
+    <div className="space-y-6">
+      <Link href="/admin" className="text-sm text-muted hover:text-brand">← All orders</Link>
+      <h1 className="text-3xl font-semibold">{order.reference}</h1>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-6">
+          <div className="card p-6">
+            <h2 className="text-xl font-semibold">Items</h2>
+            <ul className="mt-3 divide-y divide-line text-sm">
               {order.items.map((i) => (
-                <li key={i.id}>
+                <li key={i.id} className="flex justify-between py-2">
                   <span>{i.name} × {i.quantity}</span>
                   <span>{formatMoney(i.unitPriceMinor * i.quantity)}</span>
                 </li>
               ))}
-              <li className="muted"><span>Delivery ({order.zone.name})</span><span>{formatMoney(order.deliveryMinor)}</span></li>
-              <li className="rows__total"><span>Total</span><span>{formatMoney(order.totalMinor)}</span></li>
+              <li className="flex justify-between py-2 text-muted"><span>Delivery ({order.zone.name})</span><span>{formatMoney(order.deliveryMinor)}</span></li>
+              <li className="flex justify-between py-2 text-lg font-bold"><span>Total</span><span>{formatMoney(order.totalMinor)}</span></li>
             </ul>
           </div>
 
-          <div className="box">
-            <h2>Customer</h2>
-            <dl className="kv">
-              <dt>Name</dt><dd>{order.customerName}</dd>
-              <dt>Phone</dt><dd>{order.phone}</dd>
-              <dt>Email</dt><dd>{order.email}</dd>
-              <dt>Address</dt><dd style={{ whiteSpace: "pre-line" }}>{order.address}</dd>
-              {order.notes && (<><dt>Notes</dt><dd>{order.notes}</dd></>)}
+          <div className="card p-6 text-sm">
+            <h2 className="text-xl font-semibold">Customer</h2>
+            <dl className="mt-3 grid grid-cols-3 gap-y-2">
+              <dt className="text-muted">Name</dt><dd className="col-span-2">{order.customerName}</dd>
+              <dt className="text-muted">Phone</dt><dd className="col-span-2">{order.phone}</dd>
+              <dt className="text-muted">Email</dt><dd className="col-span-2">{order.email}</dd>
+              <dt className="text-muted">Address</dt><dd className="col-span-2 whitespace-pre-line">{order.address}</dd>
+              {order.notes && (<><dt className="text-muted">Notes</dt><dd className="col-span-2">{order.notes}</dd></>)}
             </dl>
-            <a href={customerChat} target="_blank" rel="noopener" className="btn btn--whatsapp" style={{ marginTop: "1rem" }}>Message on WhatsApp</a>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href={statusChat} target="_blank" rel="noopener" className="btn btn-whatsapp">Send status update on WhatsApp</a>
+              <a href={customerChat} target="_blank" rel="noopener" className="btn btn-ghost">Message customer</a>
+            </div>
           </div>
 
           {order.prescriptionFile && (
-            <div className="box">
-              <h2>Prescription</h2>
+            <div className="card p-6">
+              <h2 className="text-xl font-semibold">Prescription</h2>
               <a
                 href={`/admin/files/${order.prescriptionFile}`}
                 target="_blank"
                 rel="noopener"
-                className="btn btn--ghost"
+                className="btn btn-ghost mt-3"
               >
                 Open uploaded prescription
               </a>
@@ -75,27 +91,25 @@ export default async function AdminOrderPage({
           )}
         </div>
 
-        <aside className="admin-stack">
-          <form action={updateOrderStatus.bind(null, order.id)} className="box">
-            <h2>Status</h2>
-            <div className="field">
-              <select name="status" defaultValue={order.status} className="input">
-                {STATUSES.map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
-              </select>
-            </div>
-            <button className="btn btn--primary btn--block" style={{ marginTop: "0.75rem" }}>Update status</button>
-            <p className="hint">Customers get an email when you mark an order out for delivery or delivered.</p>
+        <aside className="space-y-6">
+          <form action={updateOrderStatus.bind(null, order.id)} className="card space-y-3 p-6">
+            <h2 className="text-xl font-semibold">Status</h2>
+            <select name="status" defaultValue={order.status} className="input">
+              {STATUSES.map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
+            </select>
+            <button className="btn btn-primary w-full">Update status</button>
+            <p className="text-xs text-muted">Customers get an email when you mark an order out for delivery or delivered.</p>
           </form>
 
-          <div className="box">
-            <h2>Payment</h2>
-            <p className="small">
+          <div className="card space-y-3 p-6 text-sm">
+            <h2 className="text-xl font-semibold">Payment</h2>
+            <p>
               {order.paymentMethod.replaceAll("_", " ").toLowerCase()} ·{" "}
               <b>{order.paymentStatus === "PAID" ? "Paid" : "Unpaid"}</b>
             </p>
             {order.paymentStatus === "UNPAID" && order.status !== "CANCELLED" && (
-              <form action={confirmPayment.bind(null, order.id)} style={{ marginTop: "0.75rem" }}>
-                <button className="btn btn--ghost btn--block">Mark as paid</button>
+              <form action={confirmPayment.bind(null, order.id)}>
+                <button className="btn btn-ghost w-full">Mark as paid</button>
               </form>
             )}
           </div>

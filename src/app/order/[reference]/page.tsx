@@ -52,32 +52,38 @@ export default async function OrderPage({
     steps.findIndex((s) => s.key === effectiveStatusKey),
   );
 
-  const progressClass =
-    order.paymentMethod === "PAY_ON_DELIVERY" ? "progress--3" : "progress--5";
+  const gridColsClass =
+    order.paymentMethod === "PAY_ON_DELIVERY" ? "sm:grid-cols-3" : "sm:grid-cols-5";
 
   return (
-    <div className="wrap wrap--narrow page">
-      <p className="muted small">Order {order.reference}</p>
-      <h1 style={{ marginTop: "0.25rem" }}>
+    <div className="container-page max-w-3xl py-8 sm:py-12">
+      <p className="text-sm text-muted">Order {order.reference}</p>
+      <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">
         {cancelled
           ? "Order cancelled"
           : isPaid
             ? "Thank you — payment received"
             : "Thank you — we've got your order"}
       </h1>
-      <p className="muted" style={{ marginTop: "0.5rem" }}>
-        Order recorded for <strong style={{ color: "var(--ink)" }}>{order.email}</strong>.{" "}
+      <p className="mt-2 text-muted">
+        Order recorded for <span className="font-medium text-foreground">{order.email}</span>.{" "}
         {order.paymentMethod === "BANK_TRANSFER" && !isPaid
           ? "Complete your transfer and send your receipt on WhatsApp so we can mark it as Paid."
           : "Keep this page handy to track your order status."}
       </p>
 
+      <p className="mt-6 rounded-xl bg-brand-soft p-4 text-sm text-brand">
+        Save this page&apos;s link. You can also find your order any time under{" "}
+        <Link href="/track" className="underline">Track order</Link> with your reference
+        and phone number. We email you at each step.
+      </p>
+
       {payment === "failed" && (
-        <p className="notice notice--danger order-note">
+        <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           We couldn&apos;t start the online payment. Your order is saved —
           please{" "}
           <a
-            className="text-link"
+            className="underline"
             href={whatsappLink(`Hello, I need help paying for order ${order.reference}.`)}
           >
             message us on WhatsApp
@@ -87,19 +93,19 @@ export default async function OrderPage({
       )}
 
       {order.paymentMethod === "BANK_TRANSFER" && !isPaid && !cancelled && (
-        <div className="box order-box">
-          <h2>Pay by bank transfer</h2>
-          <p className="muted small" style={{ marginTop: "0.25rem" }}>
+        <div className="card mt-6 space-y-1 p-6">
+          <h2 className="text-xl font-semibold">Pay by bank transfer</h2>
+          <p className="text-sm text-muted">
             Transfer {formatMoney(order.totalMinor)} using the reference{" "}
             <b>{order.reference}</b>, then send us the receipt on WhatsApp.
           </p>
-          <dl className="kv" style={{ marginTop: "1rem" }}>
-            <dt>Bank</dt>
-            <dd>{config.bank.name}</dd>
-            <dt>Account name</dt>
-            <dd>{config.bank.accountName}</dd>
-            <dt>Account no.</dt>
-            <dd>{config.bank.accountNumber}</dd>
+          <dl className="mt-3 grid grid-cols-3 gap-y-1 text-sm">
+            <dt className="text-muted">Bank</dt>
+            <dd className="col-span-2 font-medium">{config.bank.name}</dd>
+            <dt className="text-muted">Account name</dt>
+            <dd className="col-span-2 font-medium">{config.bank.accountName}</dd>
+            <dt className="text-muted">Account no.</dt>
+            <dd className="col-span-2 font-medium">{config.bank.accountNumber}</dd>
           </dl>
           <a
             href={whatsappLink(
@@ -107,7 +113,7 @@ export default async function OrderPage({
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn--whatsapp"
+            className="btn btn-whatsapp mt-4"
           >
             Send receipt on WhatsApp
           </a>
@@ -115,39 +121,45 @@ export default async function OrderPage({
       )}
 
       {!cancelled && (
-        <ol className={`progress ${progressClass}`}>
+        <ol className={`mt-8 grid grid-cols-2 gap-3 ${gridColsClass}`}>
           {steps.map((s, i) => (
-            <li key={s.key} className={i <= currentIndex ? "is-done" : ""}>
+            <li
+              key={s.key}
+              className={`rounded-xl border p-3 text-center text-sm font-medium ${i <= currentIndex
+                  ? "border-brand bg-brand-soft text-brand"
+                  : "border-line text-muted"
+                }`}
+            >
               {s.label}
             </li>
           ))}
         </ol>
       )}
 
-      <div className="box order-box">
-        <h2>Items</h2>
-        <ul className="rows" style={{ marginTop: "0.5rem" }}>
+      <div className="card mt-8 p-6">
+        <h2 className="text-xl font-semibold">Items</h2>
+        <ul className="mt-3 divide-y divide-line text-sm">
           {order.items.map((i) => (
-            <li key={i.id}>
+            <li key={i.id} className="flex justify-between py-2">
               <span>
                 {i.name} × {i.quantity}
               </span>
               <span>{formatMoney(i.unitPriceMinor * i.quantity)}</span>
             </li>
           ))}
-          <li className="muted">
+          <li className="flex justify-between py-2 text-muted">
             <span>Delivery ({order.zone.name})</span>
             <span>{order.deliveryMinor === 0 ? "Free" : formatMoney(order.deliveryMinor)}</span>
           </li>
-          <li className="rows__total">
+          <li className="flex justify-between py-3 text-lg font-bold">
             <span>Total</span>
-            <span>{formatMoney(order.totalMinor)}</span>
+            <span className="text-brand">{formatMoney(order.totalMinor)}</span>
           </li>
         </ul>
-        <p className="muted small" style={{ marginTop: "0.75rem" }}>Delivering to: {order.address}</p>
+        <p className="mt-2 text-sm text-muted">Delivering to: {order.address}</p>
       </div>
 
-      <Link href="/shop" className="btn btn--ghost" style={{ marginTop: "2rem" }}>
+      <Link href="/shop" className="btn btn-ghost mt-8">
         Continue shopping
       </Link>
     </div>

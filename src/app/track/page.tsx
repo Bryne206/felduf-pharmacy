@@ -31,29 +31,31 @@ export default async function TrackPage({
 }) {
   const { error } = await searchParams;
   return (
-    <div className="container-page max-w-xl py-10">
-      <h1 className="text-3xl font-semibold sm:text-4xl">Track your order</h1>
-      <p className="mt-2 text-muted">
+    <div className="wrap wrap--narrow page">
+      <h1>Track your order</h1>
+      <p className="muted" style={{ marginTop: "0.5rem" }}>
         Enter the order reference from your confirmation email and the phone number you
         used at checkout.
       </p>
 
-      <form action={findOrder} className="card mt-6 space-y-4 p-6">
-        <div>
+      <form action={findOrder} className="box" style={{ marginTop: "1.5rem" }}>
+        <div className="field">
           <label className="label" htmlFor="reference">Order reference</label>
-          <input id="reference" name="reference" required className="input font-mono" placeholder="ORD-1A2B3C4D5E6F" autoComplete="off" />
+          <input id="reference" name="reference" required className="input input--mono" placeholder="ORD-1A2B3C4D5E6F" autoComplete="off" />
         </div>
-        <div>
+        <div className="field">
           <label className="label" htmlFor="phone">Phone number</label>
           <input id="phone" name="phone" type="tel" required className="input" placeholder="024 000 0000" autoComplete="tel" />
         </div>
         {error && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          <p role="alert" className="notice notice--danger" style={{ marginTop: "1rem" }}>
             We couldn&apos;t find an order with those details. Check the reference and phone
             number, or message us on WhatsApp.
           </p>
         )}
-        <button className="btn btn-primary">Track order</button>
+        <button className="btn btn--primary btn--large" style={{ marginTop: "1.25rem" }}>
+          Track order
+        </button>
       </form>
     </div>
   );

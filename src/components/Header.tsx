@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { config } from "@/lib/config";
 import { getCartCount } from "@/lib/cart";
-import { CartIcon, MenuIcon } from "./Icons";
+import Icon from "./Icons";
 
 const links = [
   { href: "/shop?kind=MEDICINE", label: "Medicines" },
@@ -15,45 +15,34 @@ export default async function Header() {
   const count = await getCartCount();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
-      <div className="container-page flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-4">
-        <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label={config.name}>
+    <header className="site-header">
+      <div className="wrap site-header__bar">
+        <Link href="/" className="brand" aria-label={config.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/felduf-mark.svg" alt="" className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
-          <span className="truncate font-display text-base font-semibold leading-tight sm:text-lg">{config.name}</span>
+          <img src="/brand/felduf-mark.svg" alt="" className="brand__mark" />
+          <span className="brand__name">{config.name}</span>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="text-muted transition hover:text-brand">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        {/* Plain GET form: goes to /shop?q=... */}
+        <form action="/shop" className="site-search" role="search">
+          <label className="sr-only" htmlFor="site-q">Search products</label>
+          <input id="site-q" name="q" className="input" placeholder="Search medicines and equipment" />
+          <button className="btn btn--primary">Search</button>
+        </form>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Link href="/cart" className="btn btn-ghost relative !px-4" aria-label="Cart">
-            <CartIcon className="h-5 w-5" />
-            <span className="hidden sm:inline">Cart</span>
-            {count > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-ink">
-                {count}
-              </span>
-            )}
+        <div className="site-header__actions">
+          <Link href="/cart" className="cart-link" aria-label="Cart">
+            <Icon name="cart" />
+            <span>Cart</span>
+            {count > 0 && <span className="cart-link__count">{count}</span>}
           </Link>
 
-          {/* Mobile menu: no JavaScript needed */}
-          <details className="relative md:hidden">
-            <summary className="btn btn-ghost cursor-pointer list-none !px-3" aria-label="Menu">
-              <MenuIcon className="h-5 w-5" />
-            </summary>
-            <div className="card absolute right-0 mt-2 w-52 p-2">
+          {/* Phone menu: no JavaScript needed */}
+          <details className="menu">
+            <summary aria-label="Menu">Menu</summary>
+            <div className="menu__panel">
               {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-brand-soft"
-                >
+                <Link key={l.href} href={l.href}>
                   {l.label}
                 </Link>
               ))}
@@ -61,6 +50,16 @@ export default async function Header() {
           </details>
         </div>
       </div>
+
+      <nav className="site-nav" aria-label="Main">
+        <div className="wrap site-nav__list">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href}>
+              {l.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
     </header>
   );
 }

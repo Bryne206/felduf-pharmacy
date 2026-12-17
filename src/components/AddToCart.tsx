@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { addToCart } from "@/app/actions";
 import { CartIcon } from "./Icons";
+import Spinner from "./Spinner";
 
 export default function AddToCart({
   productId,
@@ -12,7 +12,6 @@ export default function AddToCart({
   productId: string;
   stock: number;
 }) {
-  const router = useRouter();
   const [qty, setQty] = useState(1);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [pending, start] = useTransition();
@@ -31,7 +30,7 @@ export default function AddToCart({
         <div className="flex items-center rounded-full border border-line bg-card">
           <button
             type="button"
-            className="h-10 w-10 text-lg"
+            className="h-10 w-10 text-lg transition active:scale-90"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
             aria-label="Decrease quantity"
           >
@@ -42,7 +41,7 @@ export default function AddToCart({
           </span>
           <button
             type="button"
-            className="h-10 w-10 text-lg"
+            className="h-10 w-10 text-lg transition active:scale-90"
             onClick={() => setQty((q) => Math.min(stock, q + 1))}
             aria-label="Increase quantity"
           >
@@ -59,13 +58,13 @@ export default function AddToCart({
               if ("error" in res && res.error) {
                 setMessage({ text: res.error, ok: false });
               } else {
+                // the action already refreshes the cart count, so no extra reload
                 setMessage({ text: "Added to your cart.", ok: true });
-                router.refresh();
               }
             })
           }
         >
-          <CartIcon className="h-4 w-4" />
+          {pending ? <Spinner /> : <CartIcon className="h-4 w-4" />}
           {pending ? "Adding…" : "Add to cart"}
         </button>
       </div>

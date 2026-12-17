@@ -2,17 +2,37 @@ import Link from "next/link";
 import { getCartLines } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
 import ProductImage from "@/components/ProductImage";
-import { setCartQty } from "../actions";
+import { whatsappLink } from "@/lib/config";
+import CartLineControls from "@/components/CartLineControls";
 
 export const metadata = { title: "Your cart" };
 export const dynamic = "force-dynamic";
 
-export default async function CartPage() {
+function PaymentNotice() {
+  return (
+    <p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+      Your payment didn&apos;t go through, so no order was placed. Your items are
+      still in your cart. You can try again, or{" "}
+      <a className="underline" href={whatsappLink("Hello, my payment did not go through and I need help.")}>
+        message us on WhatsApp
+      </a>{" "}
+      if money left your account.
+    </p>
+  );
+}
+
+export default async function CartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ payment?: string }>;
+}) {
+  const { payment } = await searchParams;
   const { lines, subtotalMinor } = await getCartLines();
 
   if (lines.length === 0) {
     return (
       <div className="container-page py-24 text-center">
+        {payment === "failed" && <PaymentNotice />}
         <h1 className="text-3xl font-semibold">Your cart is empty</h1>
         <p className="mt-2 text-muted">Add some products to get started.</p>
         <Link href="/shop" className="btn btn-primary mt-6">Browse products</Link>
@@ -24,11 +44,12 @@ export default async function CartPage() {
 
   return (
     <div className="container-page py-10">
+      {payment === "failed" && <PaymentNotice />}
       <h1 className="text-3xl font-semibold sm:text-4xl">Your cart</h1>
 
       <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[1fr_340px] lg:gap-8">
         <ul className="space-y-4">
-          {lines.map(({ product, qty, available, stock, lineMinor }) => (
+          {lines.map(({ product, qty, available, stock }) => (
             <li key={product.id} className="card flex gap-3 p-3 sm:gap-4 sm:p-4">
               <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-24">
                 <ProductImage src={product.imageUrl} alt={product.name} kind={product.kind} />
@@ -46,21 +67,12 @@ export default async function CartPage() {
                     {stock > 0 ? `Only ${stock} available — please reduce the quantity.` : "Out of stock — please remove."}
                   </p>
                 )}
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">
-                  <div className="flex items-center gap-1">
-                    <form action={setCartQty.bind(null, product.id, qty - 1)}>
-                      <button className="h-8 w-8 rounded-full border border-line" aria-label="Decrease">−</button>
-                    </form>
-                    <span className="w-8 text-center text-sm font-semibold">{qty}</span>
-                    <form action={setCartQty.bind(null, product.id, qty + 1)}>
-                      <button className="h-8 w-8 rounded-full border border-line" aria-label="Increase">+</button>
-                    </form>
-                    <form action={setCartQty.bind(null, product.id, 0)} className="ml-2">
-                      <button className="text-sm text-muted underline hover:text-red-600">Remove</button>
-                    </form>
-                  </div>
-                  <p className="font-bold">{formatMoney(lineMinor)}</p>
-                </div>
+                <CartLineControls
+                  productId={product.id}
+                  qty={qty}
+                  stock={stock}
+                  unitMinor={product.priceMinor}
+                />
               </div>
             </li>
           ))}

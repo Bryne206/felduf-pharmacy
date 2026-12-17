@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { placeOrder, type FormState } from "@/app/actions";
 import { formatMoney } from "@/lib/money";
+import Spinner from "./Spinner";
 
 type Zone = { id: string; name: string; feeMinor: number; freeOverMinor: number | null };
 
@@ -180,6 +181,7 @@ export default function CheckoutForm({
           </p>
         )}
         <button className="btn btn-primary w-full !py-3" disabled={pending || methods.length === 0}>
+          {pending && <Spinner />}
           {pending ? "Placing order…" : selected === "PAYSTACK" ? "Pay now" : "Place order"}
         </button>
       </aside>

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { submitQuote, type FormState } from "@/app/actions";
+import Spinner from "./Spinner";
 
 export default function QuoteForm({
   productId,
@@ -61,6 +62,7 @@ export default function QuoteForm({
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{state.error}</p>
       )}
       <button className="btn btn-primary" disabled={pending}>
+        {pending && <Spinner />}
         {pending ? "Sending…" : "Send request"}
       </button>
     </form>

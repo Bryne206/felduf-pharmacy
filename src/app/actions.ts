@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { config } from "@/lib/config";
 import { stockOf } from "@/lib/stock";
 import { clearCart, getCartLines, readCart, writeCart } from "@/lib/cart";
-import { createOrder, deliveryFee } from "@/lib/orders";
+import { cancelOrder, createOrder, deliveryFee } from "@/lib/orders";
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack";
 import { savePrescription } from "@/lib/storage";
 import { sendMail } from "@/lib/mail";
@@ -136,7 +136,9 @@ export async function placeOrder(
     return { error: "Something went wrong placing your order. Please try again." };
   }
 
-  await clearCart();
+  // Card / mobile money: keep the cart until the payment really succeeds,
+  // so a failed or cancelled payment doesn't lose the customer's items.
+  if (data.paymentMethod !== "PAYSTACK") await clearCart();
 
   if (data.paymentMethod === "PAYSTACK") {
     try {
@@ -152,8 +154,13 @@ export async function placeOrder(
       if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
       if (typeof err === "object" && err && "digest" in err) throw err;
       console.error(err);
-      // Order exists; customer can retry payment from the order page.
-      redirect(`/order/${order.reference}?payment=failed`);
+      // Payment could not start: release the reserved stock and keep the cart,
+      // so the customer can simply try again.
+      await cancelOrder(order.id).catch((e) => console.error(e));
+      return {
+        error:
+          "We couldn't start the online payment. Your cart is still here, so please try again or choose another payment method.",
+      };
     }
   }
 

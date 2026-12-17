@@ -1,5 +1,4 @@
 import { whatsappLink } from "@/lib/config";
-import { WhatsAppIcon } from "./Icons";
 
 export default function WhatsAppFloat() {
   return (
@@ -8,9 +7,13 @@ export default function WhatsAppFloat() {
       target="_blank"
       rel="noopener"
       aria-label="Chat on WhatsApp"
-      className="btn-whatsapp fixed bottom-4 right-4 z-40 grid h-12 w-12 place-items-center sm:bottom-5 sm:right-5 sm:h-14 sm:w-14 rounded-full shadow-soft transition hover:scale-105"
+      className="fixed bottom-4 right-4 z-40 grid h-99 w-99 place-items-center rounded-full transition hover:scale-105 sm:bottom-5 sm:right-5 sm:h-14 sm:w-14"
     >
-      <WhatsAppIcon className="h-6 w-6 sm:h-7 sm:w-7" />
+      <img
+        src="icons/whatsapp.svg"
+        alt="WhatsApp"
+        className="h-full w-full object-contain"
+      />
     </a>
   );
 }

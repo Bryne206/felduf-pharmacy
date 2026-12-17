@@ -2,24 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
-  THEME: colours and the gradient are set at the top of tailwind.config.ts.
-  This file only describes how they are used.
-*/
-/* Colours live in tailwind.config.ts (normal hex codes). Edit them there. */
 
 @layer base {
   html {
     scroll-behavior: smooth;
   }
+
   body {
     @apply bg-paper font-body text-ink antialiased;
   }
+
   h1,
   h2,
   h3 {
     @apply font-display tracking-tight;
   }
+
   :focus-visible {
     @apply outline-none ring-2 ring-brand/50 ring-offset-2 ring-offset-paper;
   }
@@ -28,33 +26,34 @@
 /* Reusable brand gradients. Use them as classes anywhere,
    e.g. <div className="bg-felduf-gradient text-white"> */
 @layer utilities {
+
   /* Everyday gradient: blue -> sky blue. Stays dark enough for white text. */
   .bg-felduf-gradient {
-    background-image: linear-gradient(
-      theme('felduf.angle'),
-      theme('colors.grad.from'),
-      theme('colors.grad.mid')
-    );
+    background-image: linear-gradient(theme('felduf.angle'),
+        theme('colors.grad.from'),
+        theme('colors.grad.mid'));
   }
+
   /* Full sign look: blue -> sky -> cyan. Best for decoration, icons and large shapes
      (white text can be hard to read on the cyan end). */
   .bg-felduf-sign {
-    background-image: linear-gradient(
-      theme('felduf.angle'),
-      theme('colors.grad.from') 0%,
-      theme('colors.grad.mid') 55%,
-      theme('colors.grad.to') 100%
-    );
+    background-image: linear-gradient(theme('felduf.angle'),
+        theme('colors.grad.from') 0%,
+        theme('colors.grad.mid') 55%,
+        theme('colors.grad.to') 100%);
   }
+
   .bg-felduf-orange {
     background-image: linear-gradient(180deg, theme('felduf.orangeFrom'), theme('felduf.orangeTo'));
   }
+
   .text-felduf-gradient {
     background-image: linear-gradient(135deg, theme('colors.grad.from'), theme('colors.grad.mid'));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
+
   /* White text with the soft dark shadow the sign uses */
   .text-sign-shadow {
     text-shadow: 0 1px 2px rgb(10 47 124 / 0.4);
@@ -65,6 +64,7 @@
   .container-page {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
+
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
   }
@@ -76,6 +76,7 @@
       linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%),
       linear-gradient(theme('felduf.angle'), theme('colors.grad.from'), theme('colors.grad.mid'));
   }
+
   .btn-primary:hover:not(:disabled) {
     filter: brightness(0.93);
   }
@@ -87,40 +88,46 @@
     border-radius: 1.25rem;
     background:
       linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 45%) padding-box,
-      linear-gradient(
-          theme('felduf.angle'),
-          theme('colors.grad.from'),
-          theme('colors.grad.mid') 60%,
-          theme('colors.grad.to')
-        )
-        padding-box,
+      linear-gradient(theme('felduf.angle'),
+        theme('colors.grad.from'),
+        theme('colors.grad.mid') 60%,
+        theme('colors.grad.to')) padding-box,
       linear-gradient(180deg, theme('felduf.orangeFrom'), theme('felduf.orangeTo')) border-box;
   }
 
   .btn-ghost {
     @apply border border-line bg-card text-ink hover:border-brand hover:text-brand;
   }
+
   .btn-whatsapp {
-    @apply bg-[#25D366] text-white hover:bg-[#1fb857];
+    @apply text-white;
+    box-shadow: 0px 0px 3px -2px black;
   }
+
   .btn-danger {
     @apply border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
   }
+
   .input {
     @apply w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm placeholder:text-muted/60 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
   }
+
   .label {
     @apply mb-1.5 block text-sm font-medium;
   }
+
   .card {
     @apply rounded-2xl border border-line bg-card shadow-soft;
   }
+
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
+
   .table-admin th {
     @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted;
   }
+
   .table-admin td {
     @apply border-t border-line px-3 py-3 align-top text-sm;
   }
@@ -129,6 +136,7 @@
      to each <td>. On phones every row becomes a card, so no sideways scrolling.
      A td with data-label="" becomes the card's heading (no label). */
   @media (max-width: 767px) {
+
     .table-admin.table-stack,
     .table-admin.table-stack tbody,
     .table-admin.table-stack tr,
@@ -136,16 +144,20 @@
       display: block;
       width: 100%;
     }
+
     .table-admin.table-stack thead {
       display: none;
     }
+
     .table-admin.table-stack tr {
       border-top: 1px solid theme('colors.line');
       padding: 0.75rem 1rem;
     }
+
     .table-admin.table-stack tr:first-child {
       border-top: 0;
     }
+
     .table-admin.table-stack td {
       display: flex;
       align-items: flex-start;
@@ -155,6 +167,7 @@
       padding: 0.3rem 0;
       text-align: right;
     }
+
     .table-admin.table-stack td::before {
       content: attr(data-label);
       flex-shrink: 0;
@@ -166,10 +179,12 @@
       text-align: left;
       padding-top: 0.15rem;
     }
+
     .table-admin.table-stack td[data-label=""] {
       display: block;
       text-align: left;
     }
+
     .table-admin.table-stack td[data-label=""]::before {
       display: none;
     }

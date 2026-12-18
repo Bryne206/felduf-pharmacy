@@ -46,7 +46,26 @@ export default async function AdminOrderPage({
   return (
     <div className="space-y-6">
       <Link href="/admin" className="text-sm text-muted hover:text-brand">← All orders</Link>
-      <h1 className="text-3xl font-semibold">{order.reference}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-semibold">{order.customerName}</h1>
+          <p className="mt-1 text-sm text-muted">
+            <span className="font-mono">{order.reference}</span> · placed{" "}
+            {order.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · {order.zone.name}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-sm">
+          <span className="badge border border-line bg-card !px-3 !py-1">
+            {STATUSES.find(([v]) => v === order.status)?.[1].replace(" (restores stock)", "")}
+          </span>
+          <span
+            className={`badge !px-3 !py-1 ${order.paymentStatus === "PAID" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}
+          >
+            {order.paymentStatus === "PAID" ? "Paid" : "Unpaid"} · {order.paymentMethod.replaceAll("_", " ").toLowerCase()}
+          </span>
+          {order.prescriptionFile && <span className="badge bg-brand-soft !px-3 !py-1 text-brand">Prescription</span>}
+        </div>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">

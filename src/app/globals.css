@@ -100,7 +100,7 @@
   }
 
   .btn-whatsapp {
-    @apply text-white;
+    @apply bg-[#25D366] text-white hover:bg-[#1EBE5A];
     box-shadow: 0px 0px 3px -2px black;
   }
 

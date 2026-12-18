@@ -26,6 +26,7 @@ export async function GET(
   return new NextResponse(Buffer.from(file.body), {
     headers: {
       "Content-Type": file.contentType,
+      "X-Content-Type-Options": "nosniff",
       "Content-Disposition": "inline",
       "Cache-Control": "private, no-store",
     },

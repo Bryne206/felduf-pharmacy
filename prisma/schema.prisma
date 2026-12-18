@@ -179,3 +179,11 @@ model Post {
 
   @@index([published, kind, publishedAt])
 }
+
+// Counts attempts per key (for example "login:1.2.3.4") inside a time window,
+// so repeated password guesses or form spam can be slowed down.
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+}

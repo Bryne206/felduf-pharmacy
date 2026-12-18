@@ -15,10 +15,13 @@ import { parseMoney } from "@/lib/money";
 import { sendOrderEmail } from "@/lib/mail";
 import { safeUrl } from "@/lib/posts";
 import { saveProductImage } from "@/lib/storage";
+import { allow } from "@/lib/ratelimit";
 
 /* ---------- Auth ---------- */
 
 export async function login(formData: FormData) {
+  // 8 tries per 15 minutes per visitor, so passwords can't be guessed endlessly
+  if (!(await allow("login", 8, 15 * 60))) redirect("/admin/login?error=locked");
   const password = String(formData.get("password") ?? "");
   if (!checkPassword(password)) redirect("/admin/login?error=1");
   await createSession();

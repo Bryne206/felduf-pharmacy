@@ -17,7 +17,9 @@ export default async function LoginPage({
           <label className="label" htmlFor="password">Password</label>
           <input id="password" name="password" type="password" required autoFocus className="input" />
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">Incorrect password.</p>}
+        {error && <p role="alert" className="text-sm text-red-600">
+            {error === "locked" ? "Too many attempts. Please wait 15 minutes and try again." : "Incorrect password."}
+          </p>}
         <SubmitButton className="btn btn-primary w-full">Sign in</SubmitButton>
       </form>
     </div>

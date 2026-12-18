@@ -1,6 +1,7 @@
 import SubmitButton from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { allow } from "@/lib/ratelimit";
 
 export const metadata = { title: "Track your order" };
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ const digits = (v: string) => v.replace(/\D/g, "");
 // Matching the phone means a leaked reference alone is not enough.
 async function findOrder(formData: FormData) {
   "use server";
+  if (!(await allow("track", 10, 10 * 60))) redirect("/track?error=wait");
   let ref = String(formData.get("reference") ?? "").replace(/\s/g, "").toUpperCase();
   const phone = digits(String(formData.get("phone") ?? ""));
   if (ref && !ref.startsWith("ORD-")) ref = `ORD-${ref}`;
@@ -50,8 +52,9 @@ export default async function TrackPage({
         </div>
         {error && (
           <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-            We couldn&apos;t find an order with those details. Check the reference and phone
-            number, or message us on WhatsApp.
+            {error === "wait"
+              ? "Too many tries. Please wait a few minutes and try again."
+              : "We couldn’t find an order with those details. Check the reference and phone number, or message us on WhatsApp."}
           </p>
         )}
         <SubmitButton className="btn btn-primary">Track order</SubmitButton>

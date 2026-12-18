@@ -11,6 +11,7 @@ import { cancelOrder, createOrder, deliveryFee } from "@/lib/orders";
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack";
 import { savePrescription } from "@/lib/storage";
 import { sendQuoteEmail } from "@/lib/mail";
+import { allow } from "@/lib/ratelimit";
 
 export type FormState = { error?: string; ok?: boolean };
 
@@ -61,6 +62,9 @@ export async function placeOrder(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  if (!(await allow("checkout", 10, 10 * 60))) {
+    return { error: "Too many attempts. Please wait a few minutes and try again." };
+  }
   const parsed = checkoutSchema.safeParse({
     name: formData.get("name"),
     phone: formData.get("phone"),
@@ -183,6 +187,9 @@ export async function submitQuote(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  if (!(await allow("quote", 5, 10 * 60))) {
+    return { error: "Too many requests. Please wait a few minutes and try again." };
+  }
   const parsed = quoteSchema.safeParse({
     name: formData.get("name"),
     organisation: formData.get("organisation") || undefined,

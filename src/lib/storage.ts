@@ -16,6 +16,16 @@ export const CONTENT_TYPES: Record<string, string> = {
   pdf: "application/pdf",
 };
 
+// Looks at the first bytes of a file to see what it really is, instead of
+// trusting the name or type the uploader claims.
+function sniff(buf: Buffer): "jpg" | "png" | "webp" | "pdf" | null {
+  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpg";
+  if (buf.length > 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "png";
+  if (buf.length > 12 && buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return "webp";
+  if (buf.length > 4 && buf.toString("ascii", 0, 4) === "%PDF") return "pdf";
+  return null;
+}
+
 function getR2Client() {
   const accountId = process.env.R2_ACCOUNT_ID;
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -46,15 +56,17 @@ export async function savePrescription(
   const bucket = process.env.R2_BUCKET;
   if (!bucket) return { error: "Storage bucket is not configured." };
 
-  const key = `prescriptions/${randomUUID()}.${ext}`;
   const body = Buffer.from(await file.arrayBuffer());
+  const real = sniff(body);
+  if (!real) return { error: "That file doesn't look like a real image or PDF." };
+  const key = `prescriptions/${randomUUID()}.${real}`;
 
   await getR2Client().send(
     new PutObjectCommand({
       Bucket: bucket,
       Key: key,
       Body: body,
-      ContentType: file.type,
+      ContentType: CONTENT_TYPES[real],
     }),
   );
 
@@ -112,13 +124,16 @@ export async function saveProductImage(
   const bucket = process.env.R2_BUCKET;
   if (!bucket) return { error: "Storage bucket is not configured." };
 
-  const name = `${randomUUID()}.${ext}`;
+  const body = Buffer.from(await file.arrayBuffer());
+  const real = sniff(body);
+  if (!real || real === "pdf") return { error: "That file doesn't look like a real photo." };
+  const name = `${randomUUID()}.${real}`;
   await getR2Client().send(
     new PutObjectCommand({
       Bucket: bucket,
       Key: `products/${name}`,
-      Body: Buffer.from(await file.arrayBuffer()),
-      ContentType: file.type,
+      Body: body,
+      ContentType: CONTENT_TYPES[real],
       CacheControl: "public, max-age=31536000, immutable",
     }),
   );

@@ -14,6 +14,7 @@ import { cancelOrder, markPaid } from "@/lib/orders";
 import { parseMoney } from "@/lib/money";
 import { sendOrderEmail } from "@/lib/mail";
 import { safeUrl } from "@/lib/posts";
+import { saveProductImage } from "@/lib/storage";
 
 /* ---------- Auth ---------- */
 
@@ -263,4 +264,23 @@ export async function deletePost(postId: string) {
   await db.post.delete({ where: { id: postId } });
   revalidatePath("/", "layout");
   redirect("/admin/news");
+}
+
+
+/* ---------- Photos ---------- */
+
+// Receives a photo already shrunk by the browser and stores it in R2.
+export async function uploadImage(
+  formData: FormData,
+): Promise<{ url?: string; error?: string }> {
+  await requireAdmin();
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "No photo selected." };
+  try {
+    const saved = await saveProductImage(file);
+    return "error" in saved ? { error: saved.error } : { url: saved.url };
+  } catch (err) {
+    console.error("[upload image]", err);
+    return { error: "Could not save the photo. Please try again." };
+  }
 }

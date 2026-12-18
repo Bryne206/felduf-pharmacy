@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { toInputMoney } from "@/lib/money";
+import ImageUploader from "@/components/ImageUploader";
 import { addBatch, deleteBatch, saveProduct } from "../../../actions";
 
 export default async function AdminProductPage({
@@ -102,9 +103,9 @@ export default async function AdminProductPage({
           <label className="label" htmlFor="warrantyMonths">Warranty in months (equipment)</label>
           <input id="warrantyMonths" name="warrantyMonths" type="number" min={0} defaultValue={product?.warrantyMonths ?? ""} className="input" />
         </div>
-        <div>
-          <label className="label" htmlFor="imageUrl">Image URL</label>
-          <input id="imageUrl" name="imageUrl" defaultValue={product?.imageUrl ?? ""} className="input" placeholder="/products/photo.jpg or https://…" />
+        <div className="md:col-span-2">
+          <span className="label">Product photo</span>
+          <ImageUploader name="imageUrl" defaultValue={product?.imageUrl ?? ""} />
         </div>
         <div className="md:col-span-2">
           <label className="label" htmlFor="description">Description</label>

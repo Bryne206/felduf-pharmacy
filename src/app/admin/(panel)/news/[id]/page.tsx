@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ImageUploader from "@/components/ImageUploader";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { deletePost, savePost } from "../../../actions";
@@ -64,8 +65,8 @@ export default async function AdminPostPage({
           <textarea id="body" name="body" rows={8} defaultValue={post?.body} className="input" />
         </div>
         <div className="md:col-span-2">
-          <label className="label" htmlFor="imageUrl">Image URL (optional)</label>
-          <input id="imageUrl" name="imageUrl" defaultValue={post?.imageUrl ?? ""} className="input" placeholder="/posts/christmas.jpg or https://…" />
+          <span className="label">Photo (optional)</span>
+          <ImageUploader name="imageUrl" defaultValue={post?.imageUrl ?? ""} />
         </div>
         <div>
           <label className="label" htmlFor="ctaLabel">Button text (optional)</label>

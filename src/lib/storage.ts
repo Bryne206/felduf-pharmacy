@@ -89,3 +89,58 @@ export async function getPrescription(
     return null;
   }
 }
+
+/* ---------- Product and news photos ---------- */
+
+const IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+// Photos are shrunk in the browser first, so real files are far smaller than this.
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+// Saves into the same R2 bucket under products/. Prescriptions stay private
+// because only products/ files are ever served publicly (see /media/products).
+export async function saveProductImage(
+  file: File,
+): Promise<{ url: string } | { error: string }> {
+  const ext = IMAGE_TYPES[file.type];
+  if (!ext) return { error: "Photo must be a JPG, PNG or WebP image." };
+  if (file.size > MAX_IMAGE_BYTES) return { error: "That photo is too large. Please try again." };
+
+  const bucket = process.env.R2_BUCKET;
+  if (!bucket) return { error: "Storage bucket is not configured." };
+
+  const name = `${randomUUID()}.${ext}`;
+  await getR2Client().send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: `products/${name}`,
+      Body: Buffer.from(await file.arrayBuffer()),
+      ContentType: file.type,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+  return { url: `/media/products/${name}` };
+}
+
+export async function getProductImage(
+  name: string,
+): Promise<{ body: Uint8Array; contentType: string } | null> {
+  const bucket = process.env.R2_BUCKET;
+  if (!bucket) return null;
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  try {
+    const res = await getR2Client().send(
+      new GetObjectCommand({ Bucket: bucket, Key: `products/${name}` }),
+    );
+    if (!res.Body) return null;
+    return {
+      body: await res.Body.transformToByteArray(),
+      contentType: res.ContentType ?? CONTENT_TYPES[ext] ?? "application/octet-stream",
+    };
+  } catch {
+    return null;
+  }
+}

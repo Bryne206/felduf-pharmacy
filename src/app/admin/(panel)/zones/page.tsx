@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import SubmitButton from "@/components/SubmitButton";
 import { db } from "@/lib/db";
 import { toInputMoney } from "@/lib/money";
@@ -18,6 +19,7 @@ function ZoneFields({ zone }: { zone?: { name: string; feeMinor: number; freeOve
 }
 
 export default async function AdminZones() {
+  await requireAdmin();
   const zones = await db.deliveryZone.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
 
   return (

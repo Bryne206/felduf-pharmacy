@@ -53,24 +53,31 @@ export default function CheckoutForm({
   const [method, setMethod] = useState(methods[0]?.value ?? "PAY_ON_DELIVERY");
   const selected = methods.some((m) => m.value === method) ? method : methods[0]?.value;
 
+  const v = state.values ?? {};
   return (
-    <form action={action} className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[1fr_360px] lg:gap-8">
+    // A new key after each attempt re-fills the fields with what was typed,
+    // so an error (e.g. "out of stock") doesn't wipe the customer's details.
+    <form
+      key={state.attempt ?? 0}
+      action={action}
+      className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[1fr_360px] lg:gap-8"
+    >
       <div className="space-y-8">
         <section className="card space-y-4 p-4 sm:p-6">
           <h2 className="text-xl font-semibold">Your details</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="name">Full name</label>
-              <input id="name" name="name" required autoComplete="name" className="input" />
+              <input id="name" name="name" defaultValue={v.name} required autoComplete="name" className="input" />
             </div>
             <div>
               <label className="label" htmlFor="phone">Phone (for delivery)</label>
-              <input id="phone" name="phone" type="tel" required autoComplete="tel" className="input" placeholder="024 000 0000" />
+              <input id="phone" name="phone" defaultValue={v.phone} type="tel" required autoComplete="tel" className="input" placeholder="024 000 0000" />
             </div>
           </div>
           <div>
             <label className="label" htmlFor="email">Email (for your receipt)</label>
-            <input id="email" name="email" type="email" required autoComplete="email" className="input" />
+            <input id="email" name="email" defaultValue={v.email} type="email" required autoComplete="email" className="input" />
           </div>
         </section>
 
@@ -101,11 +108,11 @@ export default function CheckoutForm({
           </div>
           <div>
             <label className="label" htmlFor="address">Address and landmark</label>
-            <textarea id="address" name="address" rows={3} required className="input" placeholder="House number, street, nearest landmark" />
+            <textarea id="address" name="address" defaultValue={v.address} rows={3} required className="input" placeholder="House number, street, nearest landmark" />
           </div>
           <div>
             <label className="label" htmlFor="notes">Notes (optional)</label>
-            <input id="notes" name="notes" className="input" maxLength={500} />
+            <input id="notes" name="notes" defaultValue={v.notes} className="input" maxLength={500} />
           </div>
         </section>
 
@@ -117,6 +124,11 @@ export default function CheckoutForm({
               PDF of your prescription (max 5 MB). Our pharmacist will check it
               before dispatch.
             </p>
+            {state.error && (
+              <p className="text-sm font-medium text-amber-700">
+                For your security, please choose the prescription file again.
+              </p>
+            )}
             <input name="prescription" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required className="input" />
           </section>
         )}

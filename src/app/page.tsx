@@ -6,7 +6,8 @@ import PostCard from "@/components/PostCard";
 import ProductCard from "@/components/ProductCard";
 import { EquipmentIcon, PillIcon, ShieldIcon, TruckIcon, PhoneIcon } from "@/components/Icons";
 
-export const dynamic = "force-dynamic";
+// Cached and refreshed every minute; admin changes refresh it straight away.
+export const revalidate = 60;
 
 async function retryQuery<T>(fn: () => Promise<T>, retries = 2, delayMs = 500): Promise<T> {
   try {
@@ -39,7 +40,7 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-slate-600 h-190 text-white">
+      <section className="relative overflow-hidden rounded-2xl bg-slate-600 text-white min-h-[26rem] md:min-h-[34rem]">
         {/* Background Image */}
         <div
           className="absolute inset-0 bg-cover bg-center"
@@ -57,11 +58,14 @@ export default async function HomePage() {
           <h1 className="mt-7 mb-8 text-4xl font-bold tracking-tight sm:text-5xl">
             Medicines and medical equipment, delivered to your door.
           </h1>
-          <p className="mt-4 text-base text-slate-400">
+          <p className="mt-4 text-base text-slate-200">
             Order everyday medicines or equip your clinic. Pay securely with mobile money or card, and we bring it to you.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            {/* Keep your existing Shop now & Request a quote links here */}
+            <Link href="/shop" className="btn btn-primary !px-6 !py-3">Shop now</Link>
+            <Link href="/quote" className="btn !px-6 !py-3 border border-white/60 text-white hover:bg-white/10">
+              Request a quote
+            </Link>
           </div>
         </div>
       </section>

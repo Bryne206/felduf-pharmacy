@@ -187,3 +187,39 @@ model RateLimit {
   count   Int      @default(0)
   resetAt DateTime
 }
+
+enum StaffRole {
+  OWNER // everything, including staff accounts
+  STAFF // orders, products, news, quotes, zones
+}
+
+// One account per staff member. Passwords are stored as scrypt hashes.
+model User {
+  id             String     @id @default(cuid())
+  email          String     @unique
+  name           String
+  passwordHash   String
+  role           StaffRole  @default(STAFF)
+  active         Boolean    @default(true)
+  // Bumped to sign this person out everywhere (password change, "sign out all devices", deactivation).
+  sessionVersion Int        @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  auditLogs      AuditLog[]
+}
+
+// Who did what in the admin area.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userEmail String // kept even if the account is removed
+  action    String // e.g. "order.status", "product.save"
+  target    String? // e.g. an order reference or product id
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}

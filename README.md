@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Pharmacy Store
 
 An online shop for medicines and hospital equipment: customers pay, you deliver.
@@ -15,16 +14,16 @@ You need Node 20+ and Docker (or any PostgreSQL database).
 cp .env.example .env          # then edit ADMIN_PASSWORD and AUTH_SECRET
 docker compose up -d          # starts PostgreSQL
 npm install
-npm run db:push               # creates the tables
+npm run db:deploy             # creates the tables from prisma/migrations
 npm run db:seed               # demo categories, delivery zones, products
 npm run dev                   # http://localhost:3000
 ```
 
-Admin: http://localhost:3000/admin (password = `ADMIN_PASSWORD` in `.env`).
+Admin: http://localhost:3000/admin. The first visit asks you to create the owner
+account (you confirm with `ADMIN_PASSWORD` from `.env`). After that everyone signs in
+with their own email and password, and the owner adds staff under **Staff**.
 
-> This project was written without being able to run `npm install` in the build
-> environment, so it has not been compiled yet. If `npm run build` shows a type
-> error on first run, it will be small and local — send it over and it can be fixed quickly.
+Run the tests with `npm test`.
 
 ## What is included
 
@@ -35,7 +34,9 @@ Admin: http://localhost:3000/admin (password = `ADMIN_PASSWORD` in `.env`).
 | Prescriptions | Products can be flagged "prescription required"; checkout demands an upload; files are private and only the admin can open them |
 | Quotes | "Request a quote" form plus WhatsApp links for equipment and bulk orders |
 | Stock | Batches with expiry (medicines) and serial numbers (equipment); expired batches are not sold; orders use first-expiry-first-out; cancelling restores stock |
-| Admin | Orders (status, mark paid, prescription, WhatsApp), products and batches, quotes, delivery zones, low-stock and expiring-soon alerts |
+| Admin | Orders (search, status, mark paid, prescription, WhatsApp), products and batches, quotes, delivery zones, low-stock and expiring-soon alerts |
+| Staff accounts | Personal logins (scrypt-hashed passwords), Owner and Staff roles, "sign out everywhere", an Activity log of who changed what |
+| Unpaid orders | Online payments not completed within `ONLINE_HOLD_MINUTES` (default 120) and bank transfers not confirmed within `BANK_HOLD_HOURS` (default 72) are cancelled and their stock released |
 | Email | Order confirmations and status emails via any SMTP provider (Brevo, Resend, Gmail…). Without SMTP they are only logged |
 
 ## Swapping images and design
@@ -53,25 +54,20 @@ Admin: http://localhost:3000/admin (password = `ADMIN_PASSWORD` in `.env`).
 
 Payments are confirmed twice (return page + webhook) and the amount is checked, so a customer cannot mark an order paid by editing a URL.
 
-## Deploying cheaply
+## Deploying (Vercel + Neon + R2)
 
-The simplest setup is one small VPS (about $6–12/month) running this app with PostgreSQL on the same machine:
-
-```bash
-npm run build
-npm run db:deploy      # apply migrations (use `npm run db:migrate` once locally first to create them)
-npm run start          # put Caddy or Nginx in front for HTTPS
-```
-
-Put Cloudflare (free) in front for caching and DDoS protection, and take a daily
-`pg_dump` backup to a separate location.
-
-Prescription uploads are saved to `STORAGE_DIR` on the server's disk. On a
-serverless host (for example Vercel) swap `src/lib/storage.ts` for S3 or Cloudflare R2.
+* Push to GitHub; Vercel builds automatically.
+* Database changes live in `prisma/migrations`. After changing `schema.prisma`, run
+  `npm run db:migrate` locally to create a migration, then `npm run db:deploy`
+  against Neon before pushing the code that needs it.
+* `vercel.json` runs `/api/cron/expire-orders` daily. Set `CRON_SECRET` in Vercel.
+  Busy pages also run the same clean-up every few minutes.
+* Product photos and prescriptions are stored in the R2 bucket (`R2_*` variables).
+  Prescriptions are only served to signed-in staff.
 
 ## Before you go live
 
-* Change `ADMIN_PASSWORD` and set a long random `AUTH_SECRET`.
+* Set a long random `AUTH_SECRET` (changing it signs everyone out).
 * Check the rules for selling medicines online with the Ghana FDA and the Pharmacy Council, especially for prescription-only products.
 * Add a privacy policy page (health-related orders are sensitive personal data).
 * Replace the demo products with your real catalogue.
@@ -80,9 +76,4 @@ serverless host (for example Vercel) swap `src/lib/storage.ts` for S3 or Cloudfl
 
 * More than a few thousand products: add database indexes for your common filters, and Meilisearch or Typesense for search.
 * Higher order volume: switch email to SMS or the WhatsApp Business API, and add courier API dispatch.
-* Several staff: add individual admin accounts (currently one shared password).
 * Stock is already tracked per batch, so connecting to a POS or accounting system later is mostly an import/export job.
-=======
-# FeldufPharmacy
-Sophisticated Pharmaceutical website created by the Codenojutsu Organization
->>>>>>> 12b225e4facd4d63ffd176c783d363e31a18279f

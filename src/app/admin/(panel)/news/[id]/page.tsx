@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import ImageUploader from "@/components/ImageUploader";
@@ -14,6 +15,7 @@ export default async function AdminPostPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const { saved, error } = await searchParams;
   const isNew = id === "new";

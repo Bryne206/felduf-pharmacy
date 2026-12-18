@@ -1,15 +1,25 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 import { livePostWhere, safeUrl } from "@/lib/posts";
+
+// Cached for 5 minutes (and refreshed whenever a post is saved), so this
+// doesn't query the database on every page view.
+const getBannerPost = unstable_cache(
+  () =>
+    db.post.findFirst({
+      where: { ...livePostWhere(), showBanner: true },
+      orderBy: { publishedAt: "desc" },
+    }),
+  ["banner-post"],
+  { revalidate: 300, tags: ["posts"] },
+);
 
 // Thin bar at the very top of every page, fed by a post with "Show in top banner" ticked.
 export default async function AnnouncementBar() {
   let post;
   try {
-    post = await db.post.findFirst({
-      where: { ...livePostWhere(), showBanner: true },
-      orderBy: { publishedAt: "desc" },
-    });
+    post = await getBannerPost();
   } catch {
     return null; // never let the banner break the page
   }

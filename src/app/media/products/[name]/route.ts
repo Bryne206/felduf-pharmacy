@@ -18,7 +18,8 @@ export async function GET(
     headers: {
       "Content-Type": file.contentType,
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      // s-maxage lets Vercel's CDN keep a copy, so each photo is fetched from R2 once.
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
     },
   });
 }

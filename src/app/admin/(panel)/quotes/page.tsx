@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/auth";
 import SubmitButton from "@/components/SubmitButton";
 import { db } from "@/lib/db";
 import { setQuoteStatus } from "../../actions";
 
 export default async function AdminQuotes() {
+  await requireAdmin();
   const quotes = await db.quoteRequest.findMany({
     orderBy: { createdAt: "desc" },
     include: { product: { select: { name: true } } },

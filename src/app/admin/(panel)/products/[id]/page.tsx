@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +14,7 @@ export default async function AdminProductPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ saved?: string; error?: string; hidden?: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const { saved, error, hidden } = await searchParams;
   const isNew = id === "new";

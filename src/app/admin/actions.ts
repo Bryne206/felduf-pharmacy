@@ -1,15 +1,18 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { Prisma, type OrderStatus, type QuoteStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import {
-  checkPassword,
+  checkSetupPassword,
   createSession,
   destroySession,
   requireAdmin,
+  requireOwner,
 } from "@/lib/auth";
+import { audit } from "@/lib/audit";
+import { dummyHash, hashPassword, passwordProblem, verifyPassword } from "@/lib/password";
 import { cancelOrder, markPaid } from "@/lib/orders";
 import { parseMoney } from "@/lib/money";
 import { sendOrderEmail } from "@/lib/mail";
@@ -19,14 +22,52 @@ import { allow, clearLimit } from "@/lib/ratelimit";
 
 /* ---------- Auth ---------- */
 
+const LOGIN_LIMIT = 8; // tries per 15 minutes, per visitor and per email
+
 export async function login(formData: FormData) {
-  // 8 tries per 15 minutes per visitor, so passwords can't be guessed endlessly
-  if (!(await allow("login", 8, 15 * 60))) redirect("/admin/login?error=locked");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  if (!checkPassword(password)) redirect("/admin/login?error=1");
+  // Limits per visitor and per account, so passwords can't be guessed endlessly.
+  const okIp = await allow("login", LOGIN_LIMIT, 15 * 60, { failClosed: true });
+  const okEmail = email
+    ? await allow("login-email", LOGIN_LIMIT, 15 * 60, { key: email, failClosed: true })
+    : true;
+  if (!okIp || !okEmail) redirect("/admin/login?error=locked");
+
+  const user = email ? await db.user.findUnique({ where: { email } }) : null;
+  // Always run one hash check, so a wrong email takes as long as a wrong password.
+  const valid = await verifyPassword(password, user?.passwordHash ?? (await dummyHash()));
+  if (!user || !user.active || !valid) redirect("/admin/login?error=1");
+
   await clearLimit("login");
-  await createSession();
+  await clearLimit("login-email", { key: email });
+  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+  await createSession(user);
+  await audit({ id: user.id, email: user.email, name: user.name, role: user.role }, "auth.login");
   redirect("/admin");
+}
+
+// First run only: while there are no staff accounts, the owner creates one by
+// entering the old shared ADMIN_PASSWORD from the environment variables.
+export async function setupOwner(formData: FormData) {
+  if (!(await allow("setup", 5, 15 * 60, { failClosed: true }))) redirect("/admin/login?error=locked");
+  if ((await db.user.count()) > 0) redirect("/admin/login");
+
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const setup = String(formData.get("setupPassword") ?? "");
+  if (!checkSetupPassword(setup)) redirect("/admin/login?error=setup");
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) redirect("/admin/login?error=details");
+  if (passwordProblem(password)) redirect("/admin/login?error=weak");
+
+  const user = await db.user.create({
+    data: { name, email, role: "OWNER", passwordHash: await hashPassword(password) },
+  });
+  await clearLimit("setup");
+  await createSession(user);
+  await audit({ id: user.id, email: user.email, name: user.name, role: user.role }, "staff.setup-owner");
+  redirect("/admin?welcome=1");
 }
 
 export async function logout() {
@@ -38,6 +79,80 @@ export async function logout() {
 export async function leaveAdmin() {
   await destroySession();
   redirect("/");
+}
+
+/* ---------- Staff accounts ---------- */
+
+export async function changeOwnPassword(formData: FormData) {
+  const staff = await requireAdmin();
+  const current = String(formData.get("current") ?? "");
+  const next = String(formData.get("next") ?? "");
+  const user = await db.user.findUniqueOrThrow({ where: { id: staff.id } });
+  if (!(await verifyPassword(current, user.passwordHash))) redirect("/admin/account?error=current");
+  if (passwordProblem(next)) redirect("/admin/account?error=weak");
+  // New password signs out every other device; this one gets a fresh session.
+  const updated = await db.user.update({
+    where: { id: staff.id },
+    data: { passwordHash: await hashPassword(next), sessionVersion: { increment: 1 } },
+  });
+  await createSession(updated);
+  await audit(staff, "staff.change-password", staff.email);
+  redirect("/admin/account?saved=1");
+}
+
+export async function signOutEverywhere() {
+  const staff = await requireAdmin();
+  await db.user.update({ where: { id: staff.id }, data: { sessionVersion: { increment: 1 } } });
+  await audit(staff, "staff.sign-out-everywhere", staff.email);
+  await destroySession();
+  redirect("/admin/login");
+}
+
+export async function createStaff(formData: FormData) {
+  const owner = await requireOwner();
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const role = formData.get("role") === "OWNER" ? "OWNER" : "STAFF";
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) redirect("/admin/staff?error=details");
+  if (passwordProblem(password)) redirect("/admin/staff?error=weak");
+  let failed = false;
+  try {
+    await db.user.create({ data: { name, email, role, passwordHash: await hashPassword(password) } });
+  } catch {
+    failed = true;
+  }
+  if (failed) redirect("/admin/staff?error=duplicate");
+  await audit(owner, "staff.create", email, { role });
+  redirect("/admin/staff?saved=1");
+}
+
+export async function updateStaff(userId: string, formData: FormData) {
+  const owner = await requireOwner();
+  const role = formData.get("role") === "OWNER" ? "OWNER" : "STAFF";
+  const active = formData.get("active") === "on";
+  const newPassword = String(formData.get("password") ?? "");
+  if (userId === owner.id && (!active || role !== "OWNER")) {
+    redirect("/admin/staff?error=self");
+  }
+  if (newPassword && passwordProblem(newPassword)) redirect("/admin/staff?error=weak");
+  const before = await db.user.findUniqueOrThrow({ where: { id: userId } });
+  const signOut = !active || role !== before.role || Boolean(newPassword);
+  await db.user.update({
+    where: { id: userId },
+    data: {
+      role,
+      active,
+      ...(newPassword ? { passwordHash: await hashPassword(newPassword) } : {}),
+      ...(signOut ? { sessionVersion: { increment: 1 } } : {}),
+    },
+  });
+  await audit(owner, "staff.update", before.email, {
+    role,
+    active,
+    passwordReset: Boolean(newPassword),
+  });
+  redirect("/admin/staff?saved=1");
 }
 
 /* ---------- Orders ---------- */
@@ -52,9 +167,13 @@ const STATUSES: OrderStatus[] = [
 ];
 
 export async function updateOrderStatus(orderId: string, formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const status = String(formData.get("status")) as OrderStatus;
   if (!STATUSES.includes(status)) return;
+
+  const before = await db.order.findUnique({ where: { id: orderId }, select: { reference: true, status: true } });
+  if (!before) return;
+  await audit(staff, "order.status", before.reference, { from: before.status, to: status });
 
   if (status === "CANCELLED") {
     await cancelOrder(orderId);
@@ -77,9 +196,12 @@ export async function updateOrderStatus(orderId: string, formData: FormData) {
 
 // For bank transfers: confirm you have seen the money.
 export async function confirmPayment(orderId: string) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const order = await db.order.findUnique({ where: { id: orderId } });
-  if (order) await markPaid(order.reference);
+  if (order) {
+    await markPaid(order.reference);
+    await audit(staff, "order.mark-paid", order.reference, { method: order.paymentMethod, totalMinor: order.totalMinor });
+  }
   revalidatePath("/admin", "layout");
 }
 
@@ -112,7 +234,7 @@ const str = (v: FormDataEntryValue | null) => {
 };
 
 export async function saveProduct(productId: string | null, formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const categoryId = String(formData.get("categoryId") ?? "");
   const price = parseMoney(formData.get("price"));
@@ -147,6 +269,11 @@ export async function saveProduct(productId: string | null, formData: FormData) 
     const saved = productId
       ? await db.product.update({ where: { id: productId }, data })
       : await db.product.create({ data });
+    await audit(staff, productId ? "product.update" : "product.create", saved.id, {
+      name: saved.name,
+      priceMinor: saved.priceMinor,
+      published: saved.published,
+    });
     revalidatePath("/", "layout");
     redirect(`/admin/products/${saved.id}?saved=1`);
   } catch (err) {
@@ -156,11 +283,12 @@ export async function saveProduct(productId: string | null, formData: FormData) 
 }
 
 export async function addBatch(productId: string, formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const quantity = Number.parseInt(String(formData.get("quantity") ?? ""), 10);
   const batchNo = String(formData.get("batchNo") ?? "").trim();
   if (!batchNo || !Number.isFinite(quantity) || quantity < 0) return;
   const expiry = String(formData.get("expiryDate") ?? "");
+  await audit(staff, "batch.add", productId, { batchNo, quantity, expiry: expiry || null });
   await db.batch.create({
     data: {
       productId,
@@ -175,17 +303,19 @@ export async function addBatch(productId: string, formData: FormData) {
 }
 
 export async function deleteBatch(productId: string, batchId: string) {
-  await requireAdmin();
-  await db.batch.delete({ where: { id: batchId } });
+  const staff = await requireAdmin();
+  const batch = await db.batch.delete({ where: { id: batchId } });
+  await audit(staff, "batch.delete", productId, { batchNo: batch.batchNo, quantity: batch.quantity });
   revalidatePath(`/admin/products/${productId}`);
   revalidatePath("/", "layout");
 }
 
 export async function deleteProduct(productId: string) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   // Products that appear on past orders must stay in the database (for order
   // history), so they are hidden from the shop instead of deleted.
   const used = await db.orderItem.count({ where: { productId } });
+  await audit(staff, used > 0 ? "product.hide" : "product.delete", productId);
   if (used > 0) {
     await db.product.update({ where: { id: productId }, data: { published: false } });
     revalidatePath("/", "layout");
@@ -199,13 +329,14 @@ export async function deleteProduct(productId: string) {
 /* ---------- Categories ---------- */
 
 export async function saveCategory(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const kind = formData.get("kind") === "EQUIPMENT" ? "EQUIPMENT" : "MEDICINE";
   if (!name) redirect("/admin/categories?error=empty");
   let failed = false;
   try {
     await db.category.create({ data: { name, slug: slugify(name), kind } });
+    await audit(staff, "category.create", name);
   } catch {
     failed = true;
   }
@@ -215,10 +346,11 @@ export async function saveCategory(formData: FormData) {
 }
 
 export async function deleteCategory(categoryId: string) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const count = await db.product.count({ where: { categoryId } });
   if (count > 0) redirect("/admin/categories?error=used");
-  await db.category.delete({ where: { id: categoryId } });
+  const cat = await db.category.delete({ where: { id: categoryId } });
+  await audit(staff, "category.delete", cat.name);
   revalidatePath("/", "layout");
   redirect("/admin/categories?deleted=1");
 }
@@ -226,7 +358,7 @@ export async function deleteCategory(categoryId: string) {
 /* ---------- Delivery zones ---------- */
 
 export async function saveZone(zoneId: string | null, formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const fee = parseMoney(formData.get("fee"));
   if (!name || fee === null) return;
@@ -239,13 +371,15 @@ export async function saveZone(zoneId: string | null, formData: FormData) {
   };
   if (zoneId) await db.deliveryZone.update({ where: { id: zoneId }, data });
   else await db.deliveryZone.create({ data });
+  await audit(staff, zoneId ? "zone.update" : "zone.create", name, { feeMinor: data.feeMinor, active: data.active });
   revalidatePath("/admin/zones");
 }
 
 export async function deleteZone(zoneId: string) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   // Zones used by past orders are deactivated instead of deleted.
   const used = await db.order.count({ where: { zoneId } });
+  await audit(staff, used > 0 ? "zone.deactivate" : "zone.delete", zoneId);
   if (used > 0) await db.deliveryZone.update({ where: { id: zoneId }, data: { active: false } });
   else await db.deliveryZone.delete({ where: { id: zoneId } });
   revalidatePath("/admin/zones");
@@ -254,17 +388,18 @@ export async function deleteZone(zoneId: string) {
 /* ---------- Quotes ---------- */
 
 export async function setQuoteStatus(quoteId: string, formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const status = String(formData.get("status")) as QuoteStatus;
   if (!["NEW", "CONTACTED", "CLOSED"].includes(status)) return;
   await db.quoteRequest.update({ where: { id: quoteId }, data: { status } });
+  await audit(staff, "quote.status", quoteId, { status });
   revalidatePath("/admin/quotes");
 }
 
 /* ---------- News & promos ---------- */
 
 export async function savePost(postId: string | null, formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const title = String(formData.get("title") ?? "").trim();
   if (!title) redirect(`/admin/news/${postId ?? "new"}?error=1`);
 
@@ -303,6 +438,8 @@ export async function savePost(postId: string | null, formData: FormData) {
     } else {
       saved = await db.post.create({ data });
     }
+    await audit(staff, postId ? "post.update" : "post.create", saved.id, { title: saved.title, published });
+    revalidateTag("posts");
     revalidatePath("/", "layout");
     redirect(`/admin/news/${saved.id}?saved=1`);
   } catch (err) {
@@ -312,8 +449,10 @@ export async function savePost(postId: string | null, formData: FormData) {
 }
 
 export async function deletePost(postId: string) {
-  await requireAdmin();
-  await db.post.delete({ where: { id: postId } });
+  const staff = await requireAdmin();
+  const post = await db.post.delete({ where: { id: postId } });
+  await audit(staff, "post.delete", post.title);
+  revalidateTag("posts");
   revalidatePath("/", "layout");
   redirect("/admin/news");
 }

@@ -9,9 +9,14 @@ export async function POST(req: NextRequest) {
     return new NextResponse("Invalid signature", { status: 401 });
   }
 
-  const event = JSON.parse(raw);
-  if (event.event === "charge.success") {
-    await markPaid(event.data.reference, event.data.amount);
+  let event;
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    return new NextResponse("Bad request", { status: 400 });
+  }
+  if (event.event === "charge.success" && event.data?.reference) {
+    await markPaid(event.data.reference, event.data.amount, event.data.currency);
   }
   return NextResponse.json({ received: true });
 }

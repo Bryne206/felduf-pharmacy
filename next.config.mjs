@@ -22,13 +22,11 @@ const nextConfig = {
       },
     ];
   },
+  // The site uses plain <img> tags, so Next's image optimizer isn't needed.
+  // Leaving it open to every host ("**") let anyone run images through it on
+  // your Vercel bill, so no outside hosts are allowed.
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-    ],
+    remotePatterns: [],
   },
   experimental: {
     // Prescription uploads (max 5 MB) travel through a server action.

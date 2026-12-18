@@ -16,18 +16,27 @@ export async function GET(req: NextRequest) {
     const tx = await verifyTransaction(reference);
 
     if (tx?.status === "success") {
-      await markPaid(reference, tx.amount);
+      await markPaid(reference, tx.amount, tx.currency);
       // Paid: now it is safe to empty the cart.
       const res = NextResponse.redirect(new URL(`/order/${reference}`, base));
       res.cookies.delete("cart");
+      res.cookies.delete("cart_n");
       return res;
     }
 
-    // Failed or cancelled: free the reserved stock, keep the cart, say so.
-    if (tx?.status === "failed" || tx?.status === "abandoned") {
+    // Failed: free the reserved stock, keep the cart, say so.
+    // "abandoned" is NOT treated as failed: Paystack reports every transaction
+    // as abandoned until the customer finishes, including a mobile money prompt
+    // that is still waiting. Those orders are cleaned up later by the expiry job.
+    if (tx?.status === "failed") {
       const order = await db.order.findUnique({ where: { reference } });
       if (order && order.paymentStatus !== "PAID") await cancelOrder(order.id);
       return NextResponse.redirect(new URL("/cart?payment=failed", base));
+    }
+    if (tx?.status === "abandoned") {
+      // Customer came back without finishing. Keep the order for now (a late
+      // approval still counts) and keep the cart so they can simply try again.
+      return NextResponse.redirect(new URL("/cart?payment=cancelled", base));
     }
   } catch (err) {
     console.error("[paystack callback]", err);

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { config } from "@/lib/config";
-import { getCartCount } from "@/lib/cart";
-import { CartIcon, MenuIcon } from "./Icons";
+import { CartIcon } from "./Icons";
+import CartBadge from "./CartBadge";
+import MobileMenu from "./MobileMenu";
 
 const links = [
   { href: "/shop?kind=MEDICINE", label: "Medicines" },
@@ -11,9 +12,7 @@ const links = [
   { href: "/track", label: "Track order" },
 ];
 
-export default async function Header() {
-  const count = await getCartCount();
-
+export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
       <div className="container-page flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-4">
@@ -35,30 +34,10 @@ export default async function Header() {
           <Link href="/cart" className="btn btn-ghost relative !px-4" aria-label="Cart">
             <CartIcon className="h-5 w-5" />
             <span className="hidden sm:inline">Cart</span>
-            {count > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-ink">
-                {count}
-              </span>
-            )}
+            <CartBadge />
           </Link>
 
-          {/* Mobile menu: no JavaScript needed */}
-          <details className="relative md:hidden">
-            <summary className="btn btn-ghost cursor-pointer list-none !px-3" aria-label="Menu">
-              <MenuIcon className="h-5 w-5" />
-            </summary>
-            <div className="card absolute right-0 mt-2 w-52 p-2">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-brand-soft"
-                >
-                  {l.label}
-                </Link>
-              ))}
-            </div>
-          </details>
+          <MobileMenu links={links} />
         </div>
       </div>
     </header>

@@ -26,7 +26,11 @@ function sniff(buf: Buffer): "jpg" | "png" | "webp" | "pdf" | null {
   return null;
 }
 
+// One client per server instance instead of one per request.
+let client: S3Client | null = null;
+
 function getR2Client() {
+  if (client) return client;
   const accountId = process.env.R2_ACCOUNT_ID;
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
@@ -35,7 +39,7 @@ function getR2Client() {
     throw new Error("Missing R2 environment variables.");
   }
 
-  return new S3Client({
+  client = new S3Client({
     region: "auto",
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     credentials: {
@@ -43,6 +47,7 @@ function getR2Client() {
       secretAccessKey,
     },
   });
+  return client;
 }
 
 // Prescriptions are stored in a private R2 bucket rather than local disk.
@@ -137,6 +142,8 @@ export async function saveProductImage(
       CacheControl: "public, max-age=31536000, immutable",
     }),
   );
+  // Served through /media/products, which Vercel's CDN caches, so the bucket
+  // (which also holds prescriptions) never has to be made public.
   return { url: `/media/products/${name}` };
 }
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { config, whatsappLink } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
+import { hasOrderAccess } from "@/lib/orderAccess";
 
 export const metadata = { title: "Your order", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -29,6 +30,10 @@ export default async function OrderPage({
     include: { items: true, zone: true },
   });
   if (!order) notFound();
+  // Anyone with the link sees the status and items; the address and email
+  // only show in the browser that placed the order or verified the phone number.
+  const full = await hasOrderAccess(order.reference);
+  const maskEmail = (e: string) => e.replace(/^(.).*(@.*)$/, "$1•••$2");
 
   const cancelled = order.status === "CANCELLED";
   const isPaid = order.paymentStatus === "PAID" || order.status === "PAID";
@@ -66,7 +71,7 @@ export default async function OrderPage({
             : "Thank you — we've got your order"}
       </h1>
       <p className="mt-2 text-muted">
-        Order recorded for <span className="font-medium text-foreground">{order.email}</span>.{" "}
+        Order recorded for <span className="font-medium text-foreground">{full ? order.email : maskEmail(order.email)}</span>.{" "}
         {order.paymentMethod === "BANK_TRANSFER" && !isPaid
           ? "Complete your transfer and send your receipt on WhatsApp so we can mark it as Paid."
           : "Keep this page handy to track your order status."}
@@ -77,6 +82,12 @@ export default async function OrderPage({
         <Link href="/track" className="underline">Track order</Link> with your reference
         and phone number. We email you at each step.
       </p>
+
+      {payment === "pending" && !isPaid && !cancelled && (
+        <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+          We&apos;re waiting for your payment to be confirmed. This page updates once it is.
+        </p>
+      )}
 
       {payment === "failed" && (
         <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
@@ -156,7 +167,17 @@ export default async function OrderPage({
             <span className="text-brand">{formatMoney(order.totalMinor)}</span>
           </li>
         </ul>
-        <p className="mt-2 text-sm text-muted">Delivering to: {order.address}</p>
+        {full ? (
+          <p className="mt-2 text-sm text-muted">Delivering to: {order.address}</p>
+        ) : (
+          <p className="mt-2 text-sm text-muted">
+            Delivery details are hidden.{" "}
+            <Link href={`/track?ref=${encodeURIComponent(order.reference)}`} className="underline">
+              Confirm your phone number
+            </Link>{" "}
+            to see them.
+          </p>
+        )}
       </div>
 
       <Link href="/shop" className="btn btn-ghost mt-8">

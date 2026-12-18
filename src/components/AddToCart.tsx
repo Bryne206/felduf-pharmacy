@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { addToCart } from "@/app/actions";
 import { CartIcon } from "./Icons";
 import Spinner from "./Spinner";
@@ -69,6 +70,7 @@ export default function AddToCart({
                 "error" in res && res.error
                   ? { text: res.error, ok: false }
                   : { text: "Added to your cart.", ok: true };
+              window.dispatchEvent(new Event("cart:changed"));
             })
           }
         >
@@ -80,9 +82,9 @@ export default function AddToCart({
         <p className={`mt-2 text-sm ${message.ok ? "text-brand" : "text-red-600"}`} role="status">
           {message.text}{" "}
           {message.ok && (
-            <a href="/cart" className="font-semibold underline">
+            <Link href="/cart" className="font-semibold underline">
               View cart
-            </a>
+            </Link>
           )}
         </p>
       )}

@@ -2,6 +2,7 @@ import SubmitButton from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { allow } from "@/lib/ratelimit";
+import { grantOrderAccessNow } from "@/lib/orderAccess";
 
 export const metadata = { title: "Track your order" };
 export const dynamic = "force-dynamic";
@@ -24,15 +25,17 @@ async function findOrder(formData: FormData) {
   });
   // Compare the last 9 digits so 024… and +233 24… both match.
   if (!order || digits(order.phone).slice(-9) !== phone.slice(-9)) redirect("/track?error=1");
+  // Phone matched: this browser may now see the full order page.
+  await grantOrderAccessNow(order.reference);
   redirect(`/order/${order.reference}`);
 }
 
 export default async function TrackPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; ref?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, ref } = await searchParams;
   return (
     <div className="container-page max-w-xl py-10">
       <h1 className="text-3xl font-semibold sm:text-4xl">Track your order</h1>
@@ -44,7 +47,7 @@ export default async function TrackPage({
       <form action={findOrder} className="card mt-6 space-y-4 p-6">
         <div>
           <label className="label" htmlFor="reference">Order reference</label>
-          <input id="reference" name="reference" required className="input font-mono" placeholder="ORD-1A2B3C4D5E6F" autoComplete="off" />
+          <input id="reference" name="reference" defaultValue={ref} required className="input font-mono" placeholder="ORD-1A2B3C4D5E6F" autoComplete="off" />
         </div>
         <div>
           <label className="label" htmlFor="phone">Phone number</label>

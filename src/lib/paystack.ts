@@ -46,7 +46,7 @@ export async function verifyTransaction(reference: string) {
   );
   const json = await res.json();
   if (!res.ok || !json.status) return null;
-  return json.data as { status: string; amount: number; reference: string };
+  return json.data as { status: string; amount: number; currency: string; reference: string };
 }
 
 export function validWebhookSignature(rawBody: string, signature: string | null) {

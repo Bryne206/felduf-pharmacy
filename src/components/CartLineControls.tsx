@@ -33,6 +33,7 @@ export default function CartLineControls({
     start(async () => {
       try {
         await setCartQty(productId, next);
+        window.dispatchEvent(new Event("cart:changed"));
       } finally {
         inflight.current -= 1;
       }

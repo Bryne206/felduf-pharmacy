@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 import type { PaymentMethod, Prisma } from "@prisma/client";
 import { db } from "./db";
 import { allocateStock, restoreStock, type Allocation } from "./stock";
-import { sendOrderEmail } from "./mail";
+import { sendAdminAlert, sendOrderEmail } from "./mail";
+import { paystackConfigured, verifyTransaction } from "./paystack";
 
 export function newReference() {
   return `ORD-${randomBytes(6).toString("hex").toUpperCase()}`;
@@ -78,26 +79,134 @@ export async function createOrder(input: NewOrder) {
   return order;
 }
 
-// Safe to call many times (webhook + callback can both fire).
-export async function markPaid(reference: string, paidAmountMinor?: number) {
+// Safe to call many times (webhook, callback and the expiry job can all fire).
+// Only the first call that flips the order to PAID sends the email.
+export async function markPaid(
+  reference: string,
+  paidAmountMinor?: number,
+  currency?: string,
+) {
   const order = await db.order.findUnique({
     where: { reference },
     include: { items: true },
   });
   if (!order || order.paymentStatus === "PAID") return order;
-  if (paidAmountMinor != null && paidAmountMinor < order.totalMinor) return order;
+  if (paidAmountMinor != null && paidAmountMinor < order.totalMinor) {
+    console.error(`[markPaid] ${reference}: paid ${paidAmountMinor} < total ${order.totalMinor}`);
+    return order;
+  }
+  if (currency != null && currency !== "GHS") {
+    console.error(`[markPaid] ${reference}: unexpected currency ${currency}`);
+    return order;
+  }
 
-  const updated = await db.order.update({
-    where: { id: order.id },
-    data: {
-      paymentStatus: "PAID",
-      paidAt: new Date(),
-      status: order.status === "PENDING_PAYMENT" ? "PAID" : order.status,
-    },
-    include: { items: true },
+  // The order may have been cancelled (for example it expired) before the money
+  // arrived. Try to reserve the stock again; if that is no longer possible, keep
+  // it cancelled but record the payment and tell the pharmacy to refund.
+  let needsRefund = false;
+  const updated = await db.$transaction(async (tx) => {
+    const flipped = await tx.order.updateMany({
+      where: { id: order.id, paymentStatus: "UNPAID" },
+      data: { paymentStatus: "PAID", paidAt: new Date() },
+    });
+    if (flipped.count === 0) return null; // someone else got here first
+
+    if (order.status === "CANCELLED") {
+      try {
+        await tx.$executeRaw`SAVEPOINT realloc`;
+        for (const item of order.items) {
+          const allocations = await allocateStock(tx, item.productId, item.quantity);
+          await tx.orderItem.update({
+            where: { id: item.id },
+            data: { allocations: allocations as unknown as Prisma.InputJsonValue },
+          });
+        }
+        await tx.$executeRaw`RELEASE SAVEPOINT realloc`;
+        return tx.order.update({
+          where: { id: order.id },
+          data: { status: "PAID" },
+          include: { items: true },
+        });
+      } catch (err) {
+        if (!(err instanceof Error && err.message === "INSUFFICIENT_STOCK")) throw err;
+        await tx.$executeRaw`ROLLBACK TO SAVEPOINT realloc`;
+        needsRefund = true;
+        return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
+      }
+    }
+    return tx.order.update({
+      where: { id: order.id },
+      data: { status: order.status === "PENDING_PAYMENT" ? "PAID" : order.status },
+      include: { items: true },
+    });
   });
-  await sendOrderEmail(updated, "Payment received");
+  if (!updated) return db.order.findUnique({ where: { reference }, include: { items: true } });
+
+  if (needsRefund) {
+    await sendAdminAlert(
+      `Refund needed – ${reference}`,
+      `Order ${reference} was paid (${paidAmountMinor ?? updated.totalMinor} pesewas) after it had been cancelled, and the stock is no longer available. Please refund the customer or arrange the items.`,
+    );
+  } else {
+    await sendOrderEmail(updated, "Payment received");
+  }
   return updated;
+}
+
+// Cancels unpaid orders that have waited too long, so their stock is released.
+// Online payments: ONLINE_HOLD_MINUTES (default 120). Bank transfers:
+// BANK_HOLD_HOURS (default 72). Before cancelling an online order we ask
+// Paystack once more, in case its success message never reached us.
+export async function expireStaleOrders(now = new Date()) {
+  const onlineMinutes = Number(process.env.ONLINE_HOLD_MINUTES ?? 120);
+  const bankHours = Number(process.env.BANK_HOLD_HOURS ?? 72);
+  const stale = await db.order.findMany({
+    where: {
+      status: "PENDING_PAYMENT",
+      paymentStatus: "UNPAID",
+      OR: [
+        { paymentMethod: "PAYSTACK", createdAt: { lt: new Date(now.getTime() - onlineMinutes * 60_000) } },
+        { paymentMethod: "BANK_TRANSFER", createdAt: { lt: new Date(now.getTime() - bankHours * 3_600_000) } },
+      ],
+    },
+    select: { id: true, reference: true, paymentMethod: true },
+    take: 50,
+  });
+
+  let cancelled = 0;
+  let paid = 0;
+  for (const o of stale) {
+    try {
+      if (o.paymentMethod === "PAYSTACK" && paystackConfigured()) {
+        const tx = await verifyTransaction(o.reference);
+        if (tx?.status === "success") {
+          await markPaid(o.reference, tx.amount, tx.currency);
+          paid++;
+          continue;
+        }
+        // Still in progress at Paystack: leave it for the next run.
+        if (tx && ["ongoing", "pending", "processing", "queued"].includes(tx.status)) continue;
+      }
+      await cancelOrder(o.id);
+      cancelled++;
+    } catch (err) {
+      console.error("[expire orders]", o.reference, err);
+    }
+  }
+  return { checked: stale.length, cancelled, paid };
+}
+
+// Runs the expiry at most every few minutes, from busy pages, so it works even
+// on plans where Vercel Cron only runs once a day.
+let lastSweep = 0;
+export async function maybeExpireStaleOrders() {
+  if (Date.now() - lastSweep < 5 * 60_000) return;
+  lastSweep = Date.now();
+  try {
+    await expireStaleOrders();
+  } catch (err) {
+    console.error("[expire orders]", err);
+  }
 }
 
 export async function cancelOrder(orderId: string) {

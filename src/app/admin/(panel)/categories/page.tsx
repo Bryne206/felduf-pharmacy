@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import SubmitButton from "@/components/SubmitButton";
 import { deleteCategory, saveCategory } from "../../actions";
@@ -7,6 +8,7 @@ export default async function AdminCategories({
 }: {
   searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>;
 }) {
+  await requireAdmin();
   const { saved, deleted, error } = await searchParams;
   const categories = await db.category.findMany({
     orderBy: [{ kind: "asc" }, { name: "asc" }],

@@ -27,6 +27,10 @@ export default function LockedLogin({ seconds }: { seconds: number }) {
     <div className="card w-full space-y-4 p-8">
       <h1 className="text-3xl font-semibold">Admin</h1>
       <div>
+        <label className="label" htmlFor="email">Email</label>
+        <input id="email" type="email" disabled placeholder="Locked" className="input" />
+      </div>
+      <div>
         <label className="label" htmlFor="password">Password</label>
         <input id="password" type="password" disabled placeholder="Locked" className="input" />
       </div>

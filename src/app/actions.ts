@@ -7,13 +7,31 @@ import { db } from "@/lib/db";
 import { config } from "@/lib/config";
 import { stockOf } from "@/lib/stock";
 import { clearCart, getCartLines, readCart, writeCart } from "@/lib/cart";
-import { cancelOrder, createOrder, deliveryFee } from "@/lib/orders";
-import { initializeTransaction, paystackConfigured } from "@/lib/paystack";
+import { cookies } from "next/headers";
+import { cancelOrder, createOrder, deliveryFee, maybeExpireStaleOrders } from "@/lib/orders";
+import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/lib/paystack";
+import { grantOrderAccessNow } from "@/lib/orderAccess";
 import { savePrescription } from "@/lib/storage";
 import { sendQuoteEmail } from "@/lib/mail";
 import { allow } from "@/lib/ratelimit";
 
-export type FormState = { error?: string; ok?: boolean };
+export type FormState = {
+  error?: string;
+  ok?: boolean;
+  // What the customer typed, sent back on errors so the form doesn't empty itself.
+  values?: Record<string, string>;
+  // Changes on every attempt, so the form re-fills with `values`.
+  attempt?: number;
+};
+
+function typed(formData: FormData, keys: string[]) {
+  const out: Record<string, string> = {};
+  for (const k of keys) {
+    const v = formData.get(k);
+    if (typeof v === "string") out[k] = v.slice(0, 2000);
+  }
+  return out;
+}
 
 /* ---------- Cart ---------- */
 
@@ -58,10 +76,34 @@ const checkoutSchema = z.object({
   notes: z.string().trim().max(500).optional(),
 });
 
-export async function placeOrder(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+const CHECKOUT_FIELDS = ["name", "phone", "email", "address", "zoneId", "paymentMethod", "notes"];
+
+export async function placeOrder(prev: FormState, formData: FormData): Promise<FormState> {
+  const result = await placeOrderInner(formData);
+  return {
+    ...result,
+    values: result.error ? typed(formData, CHECKOUT_FIELDS) : undefined,
+    attempt: (prev.attempt ?? 0) + 1,
+  };
+}
+
+// If this browser left an unpaid online order behind (closed the Paystack page),
+// release its stock before placing a new one.
+async function releaseAbandonedOrder() {
+  const ref = (await cookies()).get("pending_ref")?.value;
+  if (!ref) return;
+  try {
+    const old = await db.order.findUnique({ where: { reference: ref } });
+    if (!old || old.paymentStatus === "PAID" || old.status !== "PENDING_PAYMENT" || old.paymentMethod !== "PAYSTACK") return;
+    const tx = await verifyTransaction(ref);
+    if (tx && tx.status !== "abandoned" && tx.status !== "failed") return; // might still be paid
+    await cancelOrder(old.id);
+  } catch (err) {
+    console.error("[release abandoned order]", err);
+  }
+}
+
+async function placeOrderInner(formData: FormData): Promise<FormState> {
   if (!(await allow("checkout", 10, 10 * 60))) {
     return { error: "Too many attempts. Please wait a few minutes and try again." };
   }
@@ -113,6 +155,9 @@ export async function placeOrder(
     return { error: "Your cart has prescription-only medicines. Please upload your prescription." };
   }
 
+  await maybeExpireStaleOrders();
+  if (data.paymentMethod === "PAYSTACK") await releaseAbandonedOrder();
+
   let order;
   try {
     order = await createOrder({
@@ -140,9 +185,21 @@ export async function placeOrder(
     return { error: "Something went wrong placing your order. Please try again." };
   }
 
+  // This browser may see the full order page (address, email).
+  await grantOrderAccessNow(order.reference);
+
   // Card / mobile money: keep the cart until the payment really succeeds,
   // so a failed or cancelled payment doesn't lose the customer's items.
   if (data.paymentMethod !== "PAYSTACK") await clearCart();
+  else {
+    (await cookies()).set("pending_ref", order.reference, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24,
+    });
+  }
 
   if (data.paymentMethod === "PAYSTACK") {
     try {
@@ -183,10 +240,18 @@ const quoteSchema = z.object({
   productId: z.string().optional(),
 });
 
-export async function submitQuote(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+const QUOTE_FIELDS = ["name", "organisation", "phone", "email", "message", "quantity", "productId"];
+
+export async function submitQuote(prev: FormState, formData: FormData): Promise<FormState> {
+  const result = await submitQuoteInner(formData);
+  return {
+    ...result,
+    values: result.error ? typed(formData, QUOTE_FIELDS) : undefined,
+    attempt: (prev.attempt ?? 0) + 1,
+  };
+}
+
+async function submitQuoteInner(formData: FormData): Promise<FormState> {
   if (!(await allow("quote", 5, 10 * 60))) {
     return { error: "Too many requests. Please wait a few minutes and try again." };
   }

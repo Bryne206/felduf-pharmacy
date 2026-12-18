@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
@@ -8,6 +9,7 @@ export default async function AdminProducts({
 }: {
   searchParams: Promise<{ deleted?: string }>;
 }) {
+  await requireAdmin();
   const { deleted } = await searchParams;
   const products = await db.product.findMany({
     orderBy: { createdAt: "desc" },

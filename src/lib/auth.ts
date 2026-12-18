@@ -1,19 +1,23 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SignJWT, jwtVerify } from "jose";
 import { timingSafeEqual } from "node:crypto";
+import { db } from "./db";
+import {
+  SESSION_COOKIE,
+  SESSION_HOURS,
+  signSession,
+  verifySession,
+} from "./session";
 
-const COOKIE = "admin_session";
+export type Staff = {
+  id: string;
+  email: string;
+  name: string;
+  role: "OWNER" | "STAFF";
+};
 
-function secret() {
-  const s = process.env.AUTH_SECRET;
-  if (!s || s.length < 16) {
-    throw new Error("Set AUTH_SECRET (16+ characters) in your .env file.");
-  }
-  return new TextEncoder().encode(s);
-}
-
-export function checkPassword(input: string) {
+// Only used once: to prove you are the owner when creating the first account.
+export function checkSetupPassword(input: string) {
   const expected = process.env.ADMIN_PASSWORD ?? "";
   if (!expected) return false;
   const a = Buffer.from(input);
@@ -21,36 +25,44 @@ export function checkPassword(input: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export async function createSession() {
-  const token = await new SignJWT({ role: "admin" })
-    .setProtectedHeader({ alg: "HS256" })
-    .setExpirationTime("12h")
-    .sign(secret());
-  (await cookies()).set(COOKIE, token, {
+export async function createSession(user: { id: string; role: "OWNER" | "STAFF"; sessionVersion: number }) {
+  const token = await signSession({ sub: user.id, v: user.sessionVersion, role: user.role });
+  (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 12,
+    maxAge: 60 * 60 * SESSION_HOURS,
   });
 }
 
 export async function destroySession() {
-  (await cookies()).delete(COOKIE);
+  (await cookies()).delete(SESSION_COOKIE);
 }
 
-export async function isAdmin() {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return false;
-  try {
-    await jwtVerify(token, secret());
-    return true;
-  } catch {
-    return false;
-  }
+// The signed-in staff member, or null. Checks the database every time, so a
+// deactivated account or a "sign out everywhere" takes effect immediately.
+export async function currentStaff(): Promise<Staff | null> {
+  const claims = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  if (!claims) return null;
+  const user = await db.user.findUnique({ where: { id: claims.sub } });
+  if (!user || !user.active || user.sessionVersion !== claims.v) return null;
+  return { id: user.id, email: user.email, name: user.name, role: user.role };
 }
 
 // Call at the top of every admin page, server action and route handler.
-export async function requireAdmin() {
-  if (!(await isAdmin())) redirect("/admin/login");
+export async function requireAdmin(): Promise<Staff> {
+  const staff = await currentStaff();
+  if (!staff) redirect("/admin/login");
+  return staff;
+}
+
+export async function requireOwner(): Promise<Staff> {
+  const staff = await requireAdmin();
+  if (staff.role !== "OWNER") redirect("/admin?error=owner-only");
+  return staff;
+}
+
+export async function isAdmin() {
+  return (await currentStaff()) !== null;
 }

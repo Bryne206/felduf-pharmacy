@@ -21,17 +21,31 @@ export async function readCart(): Promise<CartItem[]> {
   }
 }
 
+// "cart_n" holds only the item count and is readable by the browser, so the
+// header badge doesn't force every page to be rendered on the server.
+export const CART_COUNT_COOKIE = "cart_n";
+
 export async function writeCart(items: CartItem[]) {
-  (await cookies()).set("cart", JSON.stringify(items), {
+  const jar = await cookies();
+  const maxAge = 60 * 60 * 24 * 30;
+  jar.set("cart", JSON.stringify(items), {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge,
+  });
+  jar.set(CART_COUNT_COOKIE, String(items.reduce((n, i) => n + i.qty, 0)), {
+    httpOnly: false,
+    sameSite: "lax",
+    path: "/",
+    maxAge,
   });
 }
 
 export async function clearCart() {
-  (await cookies()).delete("cart");
+  const jar = await cookies();
+  jar.delete("cart");
+  jar.delete(CART_COUNT_COOKIE);
 }
 
 export async function getCartCount() {

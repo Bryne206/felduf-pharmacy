@@ -78,6 +78,17 @@ export async function sendOrderEmail(
   }
 }
 
+// A plain notice to the pharmacy (NOTIFY_EMAIL), e.g. "refund needed".
+export async function sendAdminAlert(subject: string, text: string) {
+  console.error(`[alert] ${subject}: ${text}`);
+  if (!process.env.NOTIFY_EMAIL) return;
+  await sendMail(
+    process.env.NOTIFY_EMAIL,
+    `[Store] ${subject}`,
+    `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:auto"><h2>${esc(subject)}</h2><p>${esc(text)}</p></div>`,
+  );
+}
+
 // Ghana numbers: 0593827862 -> 233593827862, so wa.me links work.
 function intlPhone(phone: string) {
   const d = phone.replace(/\D/g, "");

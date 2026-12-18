@@ -5,7 +5,12 @@ import { db } from "@/lib/db";
 import { livePostWhere, safeUrl } from "@/lib/posts";
 import { fmtDate } from "@/components/PostCard";
 
-export const dynamic = "force-dynamic";
+// Cached and refreshed every minute; admin changes refresh it straight away.
+export const revalidate = 60;
+// Pages are built the first time someone opens them, then cached.
+export async function generateStaticParams() {
+  return [];
+}
 
 type Params = { params: Promise<{ slug: string }> };
 

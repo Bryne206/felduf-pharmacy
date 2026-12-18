@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 
@@ -10,6 +11,7 @@ function state(p: { published: boolean; startsAt: Date | null; endsAt: Date | nu
 }
 
 export default async function AdminNews() {
+  await requireAdmin();
   const posts = await db.post.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
 
   return (

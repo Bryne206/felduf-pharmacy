@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,6 +21,7 @@ export default async function AdminOrderPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const order = await db.order.findUnique({
     where: { id },
@@ -81,7 +83,7 @@ export default async function AdminOrderPage({
             <div className="card p-6">
               <h2 className="text-xl font-semibold">Prescription</h2>
               <a
-                href={`/admin/files/${order.prescriptionFile}`}
+                href={`/admin/files/${encodeURIComponent(order.prescriptionFile)}`}
                 target="_blank"
                 rel="noopener"
                 className="btn btn-ghost mt-3"
@@ -108,6 +110,11 @@ export default async function AdminOrderPage({
               {order.paymentMethod.replaceAll("_", " ").toLowerCase()} ·{" "}
               <b>{order.paymentStatus === "PAID" ? "Paid" : "Unpaid"}</b>
             </p>
+            {order.paymentStatus === "PAID" && order.status === "CANCELLED" && (
+              <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">
+                Paid after it was cancelled, and the stock was gone. Refund the customer or arrange the items.
+              </p>
+            )}
             {order.paymentStatus === "UNPAID" && order.status !== "CANCELLED" && (
               <form action={confirmPayment.bind(null, order.id)}>
                 <SubmitButton className="btn btn-ghost w-full">Mark as paid</SubmitButton>

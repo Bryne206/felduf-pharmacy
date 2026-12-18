@@ -190,3 +190,15 @@
     }
   }
 }
+/* Cart badge bump and loading skeletons */
+@keyframes pop {
+  0% { transform: scale(0.6); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.skeleton {
+  @apply animate-pulse rounded-xl bg-line/70;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, [class*="animate-"] { animation: none !important; }
+}

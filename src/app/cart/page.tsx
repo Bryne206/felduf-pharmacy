@@ -8,7 +8,17 @@ import CartLineControls from "@/components/CartLineControls";
 export const metadata = { title: "Your cart" };
 export const dynamic = "force-dynamic";
 
-function PaymentNotice() {
+function PaymentNotice({ kind }: { kind?: string }) {
+  if (kind === "cancelled") {
+    return (
+      <p role="status" className="mb-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+        Your payment wasn&apos;t completed. Your items are still in your cart, so you can
+        try again whenever you&apos;re ready. If you already approved a mobile money prompt,
+        we&apos;ll update your order automatically.
+      </p>
+    );
+  }
+  if (kind !== "failed") return null;
   return (
     <p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
       Your payment didn&apos;t go through, so no order was placed. Your items are
@@ -32,7 +42,7 @@ export default async function CartPage({
   if (lines.length === 0) {
     return (
       <div className="container-page py-24 text-center">
-        {payment === "failed" && <PaymentNotice />}
+        <PaymentNotice kind={payment} />
         <h1 className="text-3xl font-semibold">Your cart is empty</h1>
         <p className="mt-2 text-muted">Add some products to get started.</p>
         <Link href="/shop" className="btn btn-primary mt-6">Browse products</Link>
@@ -44,7 +54,7 @@ export default async function CartPage({
 
   return (
     <div className="container-page py-10">
-      {payment === "failed" && <PaymentNotice />}
+      <PaymentNotice kind={payment} />
       <h1 className="text-3xl font-semibold sm:text-4xl">Your cart</h1>
 
       <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[1fr_340px] lg:gap-8">

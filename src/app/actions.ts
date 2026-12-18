@@ -10,7 +10,7 @@ import { clearCart, getCartLines, readCart, writeCart } from "@/lib/cart";
 import { cancelOrder, createOrder, deliveryFee } from "@/lib/orders";
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack";
 import { savePrescription } from "@/lib/storage";
-import { sendQuoteNotificationEmail } from "@/lib/mail";
+import { sendQuoteEmail } from "@/lib/mail";
 
 export type FormState = { error?: string; ok?: boolean };
 
@@ -207,15 +207,17 @@ export async function submitQuote(
     },
   });
 
-  await sendQuoteNotificationEmail({
+  const product = d.productId
+    ? await db.product.findUnique({ where: { id: d.productId }, select: { name: true } })
+    : null;
+  await sendQuoteEmail({
     name: d.name,
     organisation: d.organisation,
     phone: d.phone,
-    email: d.email || undefined,
-    quantity: d.quantity,
+    email: d.email,
     message: d.message,
-    productId: d.productId || undefined,
+    quantity: d.quantity,
+    productName: product?.name,
   });
-
   return { ok: true };
 }

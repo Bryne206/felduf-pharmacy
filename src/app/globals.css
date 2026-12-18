@@ -109,7 +109,10 @@
   }
 
   .input {
-    @apply w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm placeholder:text-muted/60 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+    /* text-base (16px) on phones stops iOS Safari from zooming in when a field
+       is tapped (it zooms any control under 16px), which made the page feel
+       like it jumped around. Back to the smaller size from sm: up. */
+    @apply w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-base sm:text-sm placeholder:text-muted/60 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
   }
 
   .label {

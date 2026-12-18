@@ -15,6 +15,11 @@ const nextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
         ],
       },
+      {
+        // Admin pages are never kept in the browser's back/forward memory
+        source: "/admin/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
     ];
   },
   images: {

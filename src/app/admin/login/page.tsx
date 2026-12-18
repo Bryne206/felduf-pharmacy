@@ -1,5 +1,7 @@
 import SubmitButton from "@/components/SubmitButton";
 import { login } from "../actions";
+import LockedLogin from "@/components/LockedLogin";
+import { lockedSeconds } from "@/lib/ratelimit";
 
 export const metadata = { title: "Admin login", robots: { index: false } };
 
@@ -9,6 +11,14 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const locked = await lockedSeconds("login", 8);
+  if (locked > 0) {
+    return (
+      <div className="container-page grid min-h-[60vh] max-w-md place-items-center py-16">
+        <LockedLogin seconds={locked} />
+      </div>
+    );
+  }
   return (
     <div className="container-page grid min-h-[60vh] max-w-md place-items-center py-16">
       <form action={login} className="card w-full space-y-4 p-8">

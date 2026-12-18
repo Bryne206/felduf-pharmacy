@@ -39,3 +39,26 @@ export async function allow(name: string, limit: number, windowSeconds: number) 
     return true;
   }
 }
+
+// Seconds left on a lockout (0 when not locked). Locked once `limit` tries are used up.
+export async function lockedSeconds(name: string, limit: number) {
+  try {
+    const key = `${name}:${await clientIp()}`;
+    const row = await db.rateLimit.findUnique({ where: { key } });
+    if (!row || row.count < limit) return 0;
+    const left = Math.ceil((row.resetAt.getTime() - Date.now()) / 1000);
+    return left > 0 ? left : 0;
+  } catch {
+    return 0;
+  }
+}
+
+// Forget a visitor's tries, for example after a correct password.
+export async function clearLimit(name: string) {
+  try {
+    const key = `${name}:${await clientIp()}`;
+    await db.rateLimit.deleteMany({ where: { key } });
+  } catch {
+    /* nothing to clear */
+  }
+}

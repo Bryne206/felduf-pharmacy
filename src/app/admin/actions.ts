@@ -15,7 +15,7 @@ import { parseMoney } from "@/lib/money";
 import { sendOrderEmail } from "@/lib/mail";
 import { safeUrl } from "@/lib/posts";
 import { saveProductImage } from "@/lib/storage";
-import { allow } from "@/lib/ratelimit";
+import { allow, clearLimit } from "@/lib/ratelimit";
 
 /* ---------- Auth ---------- */
 
@@ -24,6 +24,7 @@ export async function login(formData: FormData) {
   if (!(await allow("login", 8, 15 * 60))) redirect("/admin/login?error=locked");
   const password = String(formData.get("password") ?? "");
   if (!checkPassword(password)) redirect("/admin/login?error=1");
+  await clearLimit("login");
   await createSession();
   redirect("/admin");
 }
@@ -31,6 +32,12 @@ export async function login(formData: FormData) {
 export async function logout() {
   await destroySession();
   redirect("/admin/login");
+}
+
+// "Back to website" also signs you out, so pressing Back can't reopen the admin.
+export async function leaveAdmin() {
+  await destroySession();
+  redirect("/");
 }
 
 /* ---------- Orders ---------- */

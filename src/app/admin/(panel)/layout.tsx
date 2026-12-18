@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { logout } from "../actions";
+import { leaveAdmin, logout } from "../actions";
 import SubmitButton from "@/components/SubmitButton";
 
 export const metadata = { robots: { index: false } };
@@ -28,7 +28,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/" className="btn btn-ghost !py-1.5">← Back to website</Link>
+          <form action={leaveAdmin}>
+            <SubmitButton className="btn btn-ghost !py-1.5">← Back to website</SubmitButton>
+          </form>
           <form action={logout}>
             <SubmitButton className="btn btn-ghost !py-1.5">Sign out</SubmitButton>
           </form>

@@ -10,7 +10,7 @@ import { clearCart, getCartLines, readCart, writeCart } from "@/lib/cart";
 import { cancelOrder, createOrder, deliveryFee } from "@/lib/orders";
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack";
 import { savePrescription } from "@/lib/storage";
-import { sendMail } from "@/lib/mail";
+import { sendQuoteNotificationEmail } from "@/lib/mail";
 
 export type FormState = { error?: string; ok?: boolean };
 
@@ -207,12 +207,15 @@ export async function submitQuote(
     },
   });
 
-  if (process.env.NOTIFY_EMAIL) {
-    await sendMail(
-      process.env.NOTIFY_EMAIL,
-      `[Store] New quote request from ${d.name}`,
-      `<p><b>${d.name}</b> (${d.organisation ?? "—"}) · ${d.phone}</p><p>${d.message}</p>`,
-    );
-  }
+  await sendQuoteNotificationEmail({
+    name: d.name,
+    organisation: d.organisation,
+    phone: d.phone,
+    email: d.email || undefined,
+    quantity: d.quantity,
+    message: d.message,
+    productId: d.productId || undefined,
+  });
+
   return { ok: true };
 }

@@ -156,12 +156,18 @@ export default async function HomePage() {
       <section className="container-page pb-6">
         <h2 className="text-center text-2xl font-semibold sm:text-3xl">How it works</h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-3">
-          {["Choose your items", "Pay online or on delivery", "We deliver to your door"].map((t, i) => (
-            <li key={t} className="card flex items-center gap-4 p-4 text-left sm:block sm:p-6 sm:text-center">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft font-display text-lg font-semibold text-brand sm:mx-auto">
-                {i + 1}
+          {[
+            { icon: "step-choose", title: "Choose your items" },
+            { icon: "step-pay", title: "Pay online or on delivery" },
+            { icon: "step-deliver", title: "We deliver to your door" },
+          ].map((st) => (
+            <li key={st.title} className="card flex items-center gap-4 p-4 text-left sm:block sm:p-6 sm:text-center">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-soft sm:mx-auto sm:h-14 sm:w-14">
+                {/* To use your own icon, replace the file in public/icons with the same name */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/icons/${st.icon}.svg`} alt="" className="h-6 w-6 sm:h-7 sm:w-7" />
               </span>
-              <p className="font-semibold sm:mt-3">{t}</p>
+              <p className="font-semibold sm:mt-3">{st.title}</p>
             </li>
           ))}
         </ol>

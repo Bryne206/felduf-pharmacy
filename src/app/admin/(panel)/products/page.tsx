@@ -3,7 +3,12 @@ import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import { stockOf } from "@/lib/stock";
 
-export default async function AdminProducts() {
+export default async function AdminProducts({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
+  const { deleted } = await searchParams;
   const products = await db.product.findMany({
     orderBy: { createdAt: "desc" },
     include: { batches: true, category: true },
@@ -15,6 +20,7 @@ export default async function AdminProducts() {
         <h1 className="text-3xl font-semibold">Products</h1>
         <Link href="/admin/products/new" className="btn btn-primary">+ Add product</Link>
       </div>
+      {deleted && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Product deleted.</p>}
       <div className="card overflow-hidden">
         <table className="table-admin table-stack w-full">
           <thead>

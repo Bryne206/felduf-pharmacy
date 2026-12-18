@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { db } from "@/lib/db";
 import { setQuoteStatus } from "../../actions";
 
@@ -29,7 +30,7 @@ export default async function AdminQuotes() {
                   <option value="CONTACTED">Contacted</option>
                   <option value="CLOSED">Closed</option>
                 </select>
-                <button className="btn btn-ghost !py-1.5">Save</button>
+                <SubmitButton className="btn btn-ghost !py-1.5">Save</SubmitButton>
               </form>
             </div>
             {q.product && <p className="mt-3 text-sm"><b>Product:</b> {q.product.name}{q.quantity ? ` × ${q.quantity}` : ""}</p>}

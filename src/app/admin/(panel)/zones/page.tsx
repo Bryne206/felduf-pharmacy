@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { db } from "@/lib/db";
 import { toInputMoney } from "@/lib/money";
 import { deleteZone, saveZone } from "../../actions";
@@ -33,10 +34,10 @@ export default async function AdminZones() {
           <div key={z.id} className="card flex flex-wrap items-center gap-3 p-4">
             <form action={saveZone.bind(null, z.id)} className="grid flex-1 items-center gap-3 sm:grid-cols-6">
               <ZoneFields zone={z} />
-              <button className="btn btn-ghost !py-2">Save</button>
+              <SubmitButton className="btn btn-ghost !py-2">Save</SubmitButton>
             </form>
             <form action={deleteZone.bind(null, z.id)}>
-              <button className="btn btn-danger !py-2">Delete</button>
+              <SubmitButton className="btn btn-danger !py-2" confirm="Delete this delivery zone?">Delete</SubmitButton>
             </form>
           </div>
         ))}
@@ -46,7 +47,7 @@ export default async function AdminZones() {
         <h2 className="mb-3 font-semibold">Add a zone</h2>
         <form action={saveZone.bind(null, null)} className="grid items-center gap-3 sm:grid-cols-6">
           <ZoneFields />
-          <button className="btn btn-primary !py-2">Add</button>
+          <SubmitButton className="btn btn-primary !py-2">Add</SubmitButton>
         </form>
       </div>
     </div>

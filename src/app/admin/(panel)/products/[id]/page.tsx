@@ -1,19 +1,20 @@
+import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { toInputMoney } from "@/lib/money";
 import ImageUploader from "@/components/ImageUploader";
-import { addBatch, deleteBatch, saveProduct } from "../../../actions";
+import { addBatch, deleteBatch, deleteProduct, saveProduct } from "../../../actions";
 
 export default async function AdminProductPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; hidden?: string }>;
 }) {
   const { id } = await params;
-  const { saved, error } = await searchParams;
+  const { saved, error, hidden } = await searchParams;
   const isNew = id === "new";
 
   const [product, categories] = await Promise.all([
@@ -42,6 +43,11 @@ export default async function AdminProductPage({
       <h1 className="text-3xl font-semibold">{isNew ? "Add product" : product!.name}</h1>
 
       {saved && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Saved.</p>}
+      {hidden && (
+        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+          This product is on past orders, so it can&apos;t be deleted. It has been hidden from the shop instead.
+        </p>
+      )}
       {error && (
         <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {error === "slug"
@@ -51,7 +57,7 @@ export default async function AdminProductPage({
       )}
       {categories.length === 0 && (
         <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
-          Create at least one category first (run the seed script or add one in Prisma Studio).
+          Add at least one category first: <Link href="/admin/categories" className="underline">go to Categories</Link>.
         </p>
       )}
 
@@ -121,7 +127,7 @@ export default async function AdminProductPage({
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="quoteOnly" defaultChecked={product?.quoteOnly} className="accent-brand" /> Quote only (no cart)</label>
         </div>
         <div className="md:col-span-2">
-          <button className="btn btn-primary">{isNew ? "Create product" : "Save changes"}</button>
+          <SubmitButton className="btn btn-primary">{isNew ? "Create product" : "Save changes"}</SubmitButton>
         </div>
       </form>
 
@@ -149,7 +155,7 @@ export default async function AdminProductPage({
                     <td data-label="Quantity">{b.quantity}</td>
                     <td data-label="" className="text-right">
                       <form action={deleteBatch.bind(null, product.id, b.id)}>
-                        <button className="text-sm text-red-600 hover:underline">Delete</button>
+                        <SubmitButton className="inline-flex items-center gap-1.5 text-sm text-red-600 hover:underline" confirm="Delete this batch?">Delete</SubmitButton>
                       </form>
                     </td>
                   </tr>
@@ -166,9 +172,18 @@ export default async function AdminProductPage({
             <input name="serialNo" placeholder="Serial no." className="input" />
             <input name="expiryDate" type="date" className="input" aria-label="Expiry date" />
             <input name="quantity" type="number" min={0} required placeholder="Qty" className="input" />
-            <button className="btn btn-primary">Add batch</button>
+            <SubmitButton className="btn btn-primary">Add batch</SubmitButton>
           </form>
         </section>
+      )}
+
+      {product && (
+        <form action={deleteProduct.bind(null, product.id)} className="card flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-muted">
+            Delete this product and its stock. If customers have ordered it before, it is hidden instead.
+          </p>
+          <SubmitButton className="btn btn-danger" confirm="Delete this product?">Delete product</SubmitButton>
+        </form>
       )}
     </div>
   );

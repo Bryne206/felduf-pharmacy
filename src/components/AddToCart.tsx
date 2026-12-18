@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { addToCart } from "@/app/actions";
 import { CartIcon } from "./Icons";
 import Spinner from "./Spinner";
@@ -15,6 +15,15 @@ export default function AddToCart({
   const [qty, setQty] = useState(1);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [pending, start] = useTransition();
+  // The result is shown only AFTER the cart has finished updating, so the
+  // "Added" message never appears before the button stops loading.
+  const result = useRef<{ text: string; ok: boolean } | null>(null);
+  useEffect(() => {
+    if (!pending && result.current) {
+      setMessage(result.current);
+      result.current = null;
+    }
+  }, [pending]);
 
   if (stock <= 0) {
     return (
@@ -54,13 +63,12 @@ export default function AddToCart({
           className="btn btn-primary flex-1"
           onClick={() =>
             start(async () => {
+              setMessage(null);
               const res = await addToCart(productId, qty);
-              if ("error" in res && res.error) {
-                setMessage({ text: res.error, ok: false });
-              } else {
-                // the action already refreshes the cart count, so no extra reload
-                setMessage({ text: "Added to your cart.", ok: true });
-              }
+              result.current =
+                "error" in res && res.error
+                  ? { text: res.error, ok: false }
+                  : { text: "Added to your cart.", ok: true };
             })
           }
         >

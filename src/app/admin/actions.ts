@@ -171,6 +171,48 @@ export async function deleteBatch(productId: string, batchId: string) {
   revalidatePath("/", "layout");
 }
 
+export async function deleteProduct(productId: string) {
+  await requireAdmin();
+  // Products that appear on past orders must stay in the database (for order
+  // history), so they are hidden from the shop instead of deleted.
+  const used = await db.orderItem.count({ where: { productId } });
+  if (used > 0) {
+    await db.product.update({ where: { id: productId }, data: { published: false } });
+    revalidatePath("/", "layout");
+    redirect(`/admin/products/${productId}?hidden=1`);
+  }
+  await db.product.delete({ where: { id: productId } });
+  revalidatePath("/", "layout");
+  redirect("/admin/products?deleted=1");
+}
+
+/* ---------- Categories ---------- */
+
+export async function saveCategory(formData: FormData) {
+  await requireAdmin();
+  const name = String(formData.get("name") ?? "").trim();
+  const kind = formData.get("kind") === "EQUIPMENT" ? "EQUIPMENT" : "MEDICINE";
+  if (!name) redirect("/admin/categories?error=empty");
+  let failed = false;
+  try {
+    await db.category.create({ data: { name, slug: slugify(name), kind } });
+  } catch {
+    failed = true;
+  }
+  if (failed) redirect("/admin/categories?error=duplicate");
+  revalidatePath("/", "layout");
+  redirect("/admin/categories?saved=1");
+}
+
+export async function deleteCategory(categoryId: string) {
+  await requireAdmin();
+  const count = await db.product.count({ where: { categoryId } });
+  if (count > 0) redirect("/admin/categories?error=used");
+  await db.category.delete({ where: { id: categoryId } });
+  revalidatePath("/", "layout");
+  redirect("/admin/categories?deleted=1");
+}
+
 /* ---------- Delivery zones ---------- */
 
 export async function saveZone(zoneId: string | null, formData: FormData) {

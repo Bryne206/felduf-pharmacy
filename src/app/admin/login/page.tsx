@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { login } from "../actions";
 
 export const metadata = { title: "Admin login", robots: { index: false } };
@@ -17,7 +18,7 @@ export default async function LoginPage({
           <input id="password" name="password" type="password" required autoFocus className="input" />
         </div>
         {error && <p role="alert" className="text-sm text-red-600">Incorrect password.</p>}
-        <button className="btn btn-primary w-full">Sign in</button>
+        <SubmitButton className="btn btn-primary w-full">Sign in</SubmitButton>
       </form>
     </div>
   );

@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import ImageUploader from "@/components/ImageUploader";
 import { notFound } from "next/navigation";
@@ -93,14 +94,14 @@ export default async function AdminPostPage({
           </label>
         </div>
         <div className="md:col-span-2">
-          <button className="btn btn-primary">{isNew ? "Create post" : "Save changes"}</button>
+          <SubmitButton className="btn btn-primary">{isNew ? "Create post" : "Save changes"}</SubmitButton>
         </div>
       </form>
 
       {post && (
         <form action={deletePost.bind(null, post.id)} className="card flex flex-wrap items-center justify-between gap-3 p-5">
           <p className="text-sm text-muted">Delete this post permanently. This cannot be undone.</p>
-          <button className="btn btn-danger">Delete post</button>
+          <SubmitButton className="btn btn-danger" confirm="Delete this post permanently?">Delete post</SubmitButton>
         </form>
       )}
     </div>

@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import SiteChrome from "@/components/SiteChrome";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -36,11 +37,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col">
-        <AnnouncementBar />
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsAppFloat />
+        <SiteChrome
+          top={
+            <>
+              <AnnouncementBar />
+              <Header />
+            </>
+          }
+          bottom={
+            <>
+              <Footer />
+              <WhatsAppFloat />
+            </>
+          }
+        >
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

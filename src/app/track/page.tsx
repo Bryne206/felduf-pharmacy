@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 
@@ -53,7 +54,7 @@ export default async function TrackPage({
             number, or message us on WhatsApp.
           </p>
         )}
-        <button className="btn btn-primary">Track order</button>
+        <SubmitButton className="btn btn-primary">Track order</SubmitButton>
       </form>
     </div>
   );

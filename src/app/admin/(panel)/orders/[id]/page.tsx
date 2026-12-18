@@ -1,3 +1,4 @@
+import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -97,7 +98,7 @@ export default async function AdminOrderPage({
             <select name="status" defaultValue={order.status} className="input">
               {STATUSES.map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
             </select>
-            <button className="btn btn-primary w-full">Update status</button>
+            <SubmitButton className="btn btn-primary w-full">Update status</SubmitButton>
             <p className="text-xs text-muted">Customers get an email when you mark an order out for delivery or delivered.</p>
           </form>
 
@@ -109,7 +110,7 @@ export default async function AdminOrderPage({
             </p>
             {order.paymentStatus === "UNPAID" && order.status !== "CANCELLED" && (
               <form action={confirmPayment.bind(null, order.id)}>
-                <button className="btn btn-ghost w-full">Mark as paid</button>
+                <SubmitButton className="btn btn-ghost w-full">Mark as paid</SubmitButton>
               </form>
             )}
           </div>

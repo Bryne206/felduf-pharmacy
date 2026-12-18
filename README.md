@@ -77,3 +77,11 @@ Payments are confirmed twice (return page + webhook) and the amount is checked, 
 * More than a few thousand products: add database indexes for your common filters, and Meilisearch or Typesense for search.
 * Higher order volume: switch email to SMS or the WhatsApp Business API, and add courier API dispatch.
 * Stock is already tracked per batch, so connecting to a POS or accounting system later is mostly an import/export job.
+
+## Customer accounts
+
+Shoppers can create an account at `/account/register` (email + password, hashed
+with scrypt like staff passwords). Signed-in customers see their order history at
+`/account`, save their delivery details, and get them filled in at checkout. Guest
+checkout still works. "Forgot password" emails a one-hour reset link, so SMTP must
+be set up for that to work.

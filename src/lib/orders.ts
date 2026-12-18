@@ -27,6 +27,7 @@ type NewOrder = {
   zoneId: string;
   paymentMethod: PaymentMethod;
   prescriptionFile?: string;
+  customerId?: string;
   deliveryMinor: number;
   lines: { productId: string; name: string; unitPriceMinor: number; qty: number }[];
 };
@@ -66,6 +67,7 @@ export async function createOrder(input: NewOrder) {
         notes: input.notes,
         prescriptionFile: input.prescriptionFile,
         zone: { connect: { id: input.zoneId } },
+        ...(input.customerId && { customer: { connect: { id: input.customerId } } }),
         subtotalMinor,
         deliveryMinor: input.deliveryMinor,
         totalMinor: subtotalMinor + input.deliveryMinor,

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { config, whatsappLink } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
 import { hasOrderAccess } from "@/lib/orderAccess";
+import { currentCustomer } from "@/lib/customerAuth";
 
 export const metadata = { title: "Your order", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -32,7 +33,8 @@ export default async function OrderPage({
   if (!order) notFound();
   // Anyone with the link sees the status and items; the address and email
   // only show in the browser that placed the order or verified the phone number.
-  const full = await hasOrderAccess(order.reference);
+  const me = order.customerId ? await currentCustomer() : null;
+  const full = (me != null && me.id === order.customerId) || (await hasOrderAccess(order.reference));
   const maskEmail = (e: string) => e.replace(/^(.).*(@.*)$/, "$1•••$2");
 
   const cancelled = order.status === "CANCELLED";

@@ -9,6 +9,7 @@ const links = [
   { href: "/shop?kind=EQUIPMENT", label: "Equipment" },
   { href: "/news", label: "News & offers" },
   { href: "/quote", label: "Request a quote" },
+  { href: "/about", label: "About us" },
   { href: "/track", label: "Track order" },
 ];
 
@@ -31,6 +32,12 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <Link href="/account" className="btn btn-ghost !px-3" aria-label="My account" title="My account">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5" aria-hidden>
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+            </svg>
+          </Link>
           <Link href="/cart" className="btn btn-ghost relative !px-4" aria-label="Cart">
             <CartIcon className="h-5 w-5" />
             <span className="hidden sm:inline">Cart</span>

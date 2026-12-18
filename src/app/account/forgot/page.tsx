@@ -1,0 +1,17 @@
+import Link from "next/link";
+import { ForgotForm } from "@/components/account/Forms";
+
+export const metadata = { title: "Forgot password", robots: { index: false } };
+
+export default function ForgotPage() {
+  return (
+    <div className="container-page grid min-h-[60vh] max-w-md place-items-center py-12">
+      <div className="card w-full p-6 sm:p-8">
+        <h1 className="text-3xl font-semibold">Forgot your password?</h1>
+        <p className="mt-1 text-sm text-muted">Enter your email and we&apos;ll send you a link to choose a new one.</p>
+        <div className="mt-6"><ForgotForm /></div>
+        <p className="mt-6 text-center text-sm"><Link href="/account/login" className="text-brand hover:underline">Back to sign in</Link></p>
+      </div>
+    </div>
+  );
+}

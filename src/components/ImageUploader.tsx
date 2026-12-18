@@ -4,17 +4,17 @@ import { useRef, useState } from "react";
 import { uploadImage } from "@/app/admin/actions";
 import Spinner from "./Spinner";
 
-const MAX_SIDE = 1200; // longest edge in pixels: sharp on a phone, small in size
+const MAX_SIDE = 1200; // default longest edge in pixels: sharp on a phone, small in size
 
 // Shrinks a photo in the browser before it is sent anywhere.
-async function shrink(file: File): Promise<Blob> {
+async function shrink(file: File, maxSide = MAX_SIDE): Promise<Blob> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
     bitmap = await createImageBitmap(file);
   }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -36,9 +36,12 @@ async function shrink(file: File): Promise<Blob> {
 export default function ImageUploader({
   name,
   defaultValue = "",
+  maxSide,
 }: {
   name: string;
   defaultValue?: string;
+  // Wider for banner and background photos.
+  maxSide?: number;
 }) {
   const [url, setUrl] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
@@ -51,7 +54,7 @@ export default function ImageUploader({
     setError("");
     setBusy(true);
     try {
-      const blob = await shrink(file);
+      const blob = await shrink(file, maxSide);
       const fd = new FormData();
       fd.set("file", new File([blob], "photo", { type: blob.type }));
       const res = await uploadImage(fd);

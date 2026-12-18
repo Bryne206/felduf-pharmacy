@@ -15,6 +15,7 @@ export default function CheckoutForm({
   podMaxMinor,
   paystackEnabled,
   bankEnabled,
+  prefill,
 }: {
   zones: Zone[];
   lines: { name: string; qty: number; lineMinor: number }[];
@@ -23,9 +24,13 @@ export default function CheckoutForm({
   podMaxMinor: number;
   paystackEnabled: boolean;
   bankEnabled: boolean;
+  // Saved details of a signed-in customer.
+  prefill?: { name: string; phone: string; email: string; address: string; zoneId: string };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(placeOrder, {});
-  const [zoneId, setZoneId] = useState(zones[0]?.id ?? "");
+  const [zoneId, setZoneId] = useState(
+    prefill?.zoneId && zones.some((z) => z.id === prefill.zoneId) ? prefill.zoneId : (zones[0]?.id ?? ""),
+  );
   const zone = zones.find((z) => z.id === zoneId);
   const delivery =
     !zone ? 0 : zone.freeOverMinor != null && subtotalMinor >= zone.freeOverMinor ? 0 : zone.feeMinor;
@@ -53,7 +58,7 @@ export default function CheckoutForm({
   const [method, setMethod] = useState(methods[0]?.value ?? "PAY_ON_DELIVERY");
   const selected = methods.some((m) => m.value === method) ? method : methods[0]?.value;
 
-  const v = state.values ?? {};
+  const v: Record<string, string | undefined> = state.values ?? prefill ?? {};
   return (
     // A new key after each attempt re-fills the fields with what was typed,
     // so an error (e.g. "out of stock") doesn't wipe the customer's details.

@@ -124,12 +124,15 @@ model Order {
   deliveryMinor    Int
   totalMinor       Int
   prescriptionFile String?
+  customerId       String?
+  customer         Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
   items            OrderItem[]
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
   @@index([status, createdAt])
   @@index([email])
+  @@index([customerId, createdAt])
 }
 
 model OrderItem {
@@ -222,4 +225,32 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([userId, createdAt])
+}
+
+// Shopper accounts. Checkout as a guest still works; an account adds order
+// history and remembers delivery details.
+model Customer {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String
+  phone          String
+  passwordHash   String
+  sessionVersion Int       @default(0)
+  address        String?
+  zoneId         String?
+  // Password reset: only a hash of the emailed token is stored.
+  resetTokenHash String?
+  resetExpiresAt DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  orders         Order[]
+}
+
+// Editable website text and pictures (for example the About us section),
+// stored as small JSON documents by key.
+model SiteContent {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
 }

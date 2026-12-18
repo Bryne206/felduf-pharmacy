@@ -14,11 +14,13 @@ const nav = [
   { href: "/admin/quotes", label: "Quotes" },
   { href: "/admin/news", label: "News & promos" },
   { href: "/admin/zones", label: "Delivery zones" },
+  { href: "/admin/about", label: "About us" },
 ];
 
 const ownerNav = [
   { href: "/admin/staff", label: "Staff" },
   { href: "/admin/activity", label: "Activity" },
+  { href: "/admin/data", label: "Data" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

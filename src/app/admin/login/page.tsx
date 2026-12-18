@@ -3,6 +3,15 @@ import { login, setupOwner } from "../actions";
 import LockedLogin from "@/components/LockedLogin";
 import { lockedSeconds } from "@/lib/ratelimit";
 import { db } from "@/lib/db";
+import Link from "next/link";
+
+function BackLink() {
+  return (
+    <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-brand">
+      ← Back to website
+    </Link>
+  );
+}
 
 export const metadata = { title: "Admin login", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -25,7 +34,10 @@ export default async function LoginPage({
   if (locked > 0) {
     return (
       <div className="container-page grid min-h-[60vh] max-w-md place-items-center py-16">
-        <LockedLogin seconds={locked} />
+        <div className="w-full">
+          <BackLink />
+          <LockedLogin seconds={locked} />
+        </div>
       </div>
     );
   }
@@ -36,6 +48,8 @@ export default async function LoginPage({
   if (firstRun) {
     return (
       <div className="container-page grid min-h-[60vh] max-w-md place-items-center py-16">
+        <div className="w-full">
+        <BackLink />
         <form action={setupOwner} className="card w-full space-y-4 p-8">
           <h1 className="text-3xl font-semibold">Create the owner account</h1>
           <p className="text-sm text-muted">
@@ -61,12 +75,15 @@ export default async function LoginPage({
           {message && <p role="alert" className="text-sm text-red-600">{message}</p>}
           <SubmitButton className="btn btn-primary w-full">Create account and sign in</SubmitButton>
         </form>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="container-page grid min-h-[60vh] max-w-md place-items-center py-16">
+      <div className="w-full">
+      <BackLink />
       <form action={login} className="card w-full space-y-4 p-8">
         <h1 className="text-3xl font-semibold">Admin</h1>
         <div>
@@ -81,6 +98,7 @@ export default async function LoginPage({
         <SubmitButton className="btn btn-primary w-full">Sign in</SubmitButton>
         <p className="text-xs text-muted">Forgot your password? Ask the owner to reset it from the Staff page.</p>
       </form>
+      </div>
     </div>
   );
 }

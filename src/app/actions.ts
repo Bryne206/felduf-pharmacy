@@ -11,6 +11,7 @@ import { cookies } from "next/headers";
 import { cancelOrder, createOrder, deliveryFee, maybeExpireStaleOrders } from "@/lib/orders";
 import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { grantOrderAccessNow } from "@/lib/orderAccess";
+import { currentCustomer } from "@/lib/customerAuth";
 import { savePrescription } from "@/lib/storage";
 import { sendQuoteEmail } from "@/lib/mail";
 import { allow } from "@/lib/ratelimit";
@@ -158,9 +159,12 @@ async function placeOrderInner(formData: FormData): Promise<FormState> {
   await maybeExpireStaleOrders();
   if (data.paymentMethod === "PAYSTACK") await releaseAbandonedOrder();
 
+  const customer = await currentCustomer();
+
   let order;
   try {
     order = await createOrder({
+      customerId: customer?.id,
       customerName: data.name,
       phone: data.phone,
       email: data.email,

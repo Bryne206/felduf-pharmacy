@@ -19,6 +19,8 @@ import { sendOrderEmail } from "@/lib/mail";
 import { safeUrl } from "@/lib/posts";
 import { saveProductImage } from "@/lib/storage";
 import { allow, clearLimit } from "@/lib/ratelimit";
+import { safeImageUrl } from "@/lib/site";
+import { wipe, type WipeScope } from "@/lib/wipe";
 
 /* ---------- Auth ---------- */
 
@@ -474,4 +476,43 @@ export async function uploadImage(
     console.error("[upload image]", err);
     return { error: "Could not save the photo. Please try again." };
   }
+}
+
+
+/* ---------- About us ---------- */
+
+export async function saveAbout(formData: FormData) {
+  const staff = await requireAdmin();
+  const title = String(formData.get("title") ?? "").trim().slice(0, 120);
+  const summary = String(formData.get("summary") ?? "").trim().slice(0, 400);
+  if (!title || !summary) redirect("/admin/about?error=1");
+  const value = {
+    title,
+    summary,
+    body: String(formData.get("body") ?? "").trim().slice(0, 6000),
+    imageUrl: safeImageUrl(String(formData.get("imageUrl") ?? "")),
+    showOnHome: formData.get("showOnHome") === "on",
+  };
+  await db.siteContent.upsert({ where: { key: "about" }, create: { key: "about", value }, update: { value } });
+  await audit(staff, "site.about", null, { title });
+  revalidateTag("site");
+  revalidatePath("/", "layout");
+  redirect("/admin/about?saved=1");
+}
+
+/* ---------- Data ---------- */
+
+export async function wipeData(formData: FormData) {
+  const owner = await requireOwner();
+  if (String(formData.get("confirm") ?? "").trim() !== "DELETE") redirect("/admin/data?error=confirm");
+  const orders = String(formData.get("orders") ?? "none");
+  const scopes: WipeScope[] = [];
+  if (orders === "all") scopes.push("orders");
+  if (orders === "unpaid") scopes.push("unpaid-orders");
+  if (formData.get("quotes") === "on") scopes.push("quotes");
+  if (!scopes.length) redirect("/admin/data?error=nothing");
+  const result = await wipe(scopes);
+  await audit(owner, "data.wipe", null, { scopes, ...result });
+  revalidatePath("/", "layout");
+  redirect(`/admin/data?wiped=1&o=${result.orders}&q=${result.quotes}`);
 }

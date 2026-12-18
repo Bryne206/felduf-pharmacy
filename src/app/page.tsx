@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { stockOf } from "@/lib/stock";
 import { livePostWhere } from "@/lib/posts";
 import PostCard from "@/components/PostCard";
+import AboutSection from "@/components/AboutSection";
 import ProductCard from "@/components/ProductCard";
 import { EquipmentIcon, PillIcon, ShieldIcon, TruckIcon, PhoneIcon } from "@/components/Icons";
 
@@ -139,6 +140,8 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <AboutSection />
 
       {/* Hospital CTA */}
       <section className="container-page py-10 sm:py-14">

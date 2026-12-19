@@ -120,13 +120,17 @@ async function currentOrigin() {
 }
 
 async function placeOrderInner(formData: FormData): Promise<FormState> {
+  // Only signed-in customers can order, so every order shows up in an account.
+  const customer = await currentCustomer();
+  if (!customer) return { error: "Please sign in to place your order. Your cart is saved." };
   if (!(await allow("checkout", 10, 10 * 60))) {
     return { error: "Too many attempts. Please wait a few minutes and try again." };
   }
   const parsed = checkoutSchema.safeParse({
     name: formData.get("name"),
     phone: formData.get("phone"),
-    email: formData.get("email"),
+    // Receipts go to the account's email.
+    email: customer.email,
     address: formData.get("address"),
     zoneId: formData.get("zoneId"),
     paymentMethod: formData.get("paymentMethod"),
@@ -174,12 +178,10 @@ async function placeOrderInner(formData: FormData): Promise<FormState> {
   await maybeExpireStaleOrders();
   if (data.paymentMethod === "PAYSTACK") await releaseAbandonedOrder();
 
-  const customer = await currentCustomer();
-
   let order;
   try {
     order = await createOrder({
-      customerId: customer?.id,
+      customerId: customer.id,
       customerName: data.name,
       phone: data.phone,
       email: data.email,
@@ -206,6 +208,13 @@ async function placeOrderInner(formData: FormData): Promise<FormState> {
 
   // This browser may see the full order page (address, email).
   await grantOrderAccessNow(order.reference);
+
+  // First order: remember the delivery address on the account for next time.
+  if (!customer.address) {
+    await db.customer
+      .update({ where: { id: customer.id }, data: { address: data.address, zoneId: zone.id } })
+      .catch(() => {});
+  }
 
   // Card / mobile money: keep the cart until the payment really succeeds,
   // so a failed or cancelled payment doesn't lose the customer's items.

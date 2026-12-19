@@ -26,6 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       links: [
         { href: "/admin", label: "Orders", icon: "orders", badge: toPrepare },
         { href: "/admin/quotes", label: "Quotes", icon: "quotes", badge: newQuotes },
+        { href: "/admin/customers", label: "Customers", icon: "customers" },
       ],
     },
     {

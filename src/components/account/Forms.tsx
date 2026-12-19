@@ -80,32 +80,57 @@ export function RegisterForm({ next }: { next?: string }) {
 }
 
 export function ForgotForm() {
-  const [state, action, pending] = useActionState<AccountState, FormData>(requestReset, {});
-  if (state.ok) return <Notice state={state} />;
-  return (
-    <form action={action} className="space-y-4">
-      <div>
-        <label className="label" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" required autoComplete="email" className="input" />
-      </div>
-      <Notice state={state} />
-      <Submit pending={pending}>{pending ? "Sending…" : "Send reset link"}</Submit>
-    </form>
-  );
-}
+  const [sent, sendAction, sending] = useActionState<AccountState, FormData>(requestReset, {});
+  const [reset, resetAction, saving] = useActionState<AccountState, FormData>(resetPassword, {});
+  const who = sent.values?.who ?? "";
 
-export function ResetForm({ token }: { token: string }) {
-  const [state, action, pending] = useActionState<AccountState, FormData>(resetPassword, {});
+  if (sent.step !== "code") {
+    return (
+      <form key={sent.attempt ?? 0} action={sendAction} className="space-y-4">
+        <div>
+          <label className="label" htmlFor="who">Phone number or email</label>
+          <input id="who" name="who" required autoComplete="tel" defaultValue={who} className="input" placeholder="024 123 4567" />
+        </div>
+        <Notice state={sent} />
+        <Submit pending={sending}>{sending ? "Sending…" : "Send code"}</Submit>
+      </form>
+    );
+  }
+
   return (
-    <form action={action} className="space-y-4">
-      <input type="hidden" name="token" value={token} />
-      <div>
-        <label className="label" htmlFor="password">New password (10+ characters)</label>
-        <input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" className="input" />
-      </div>
-      <Notice state={state} />
-      <Submit pending={pending}>{pending ? "Saving…" : "Save new password"}</Submit>
-    </form>
+    <div className="space-y-4">
+      {!reset.error && <Notice state={sent} />}
+      <form key={reset.attempt ?? 0} action={resetAction} className="space-y-4">
+        <input type="hidden" name="who" value={who} />
+        <div>
+          <label className="label" htmlFor="code">6-digit code</label>
+          <input
+            id="code"
+            name="code"
+            required
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9 ]{6,7}"
+            maxLength={7}
+            className="input text-center font-mono text-xl tracking-[0.4em]"
+            autoFocus
+          />
+        </div>
+        <div>
+          <label className="label" htmlFor="password">New password (10+ characters)</label>
+          <input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" className="input" />
+        </div>
+        <Notice state={reset} />
+        <Submit pending={saving}>{saving ? "Saving…" : "Save new password"}</Submit>
+      </form>
+      <form action={sendAction} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <input type="hidden" name="who" value={who} />
+        <button className="text-brand hover:underline disabled:opacity-60" disabled={sending}>
+          {sending ? "Sending…" : "Send a new code"}
+        </button>
+        <a href="/account/forgot" className="text-muted hover:text-ink">Use a different number</a>
+      </form>
+    </div>
   );
 }
 

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
 
@@ -20,6 +21,7 @@ export type CustomerUser = {
   phone: string;
   address: string | null;
   zoneId: string | null;
+  avatarKey: string | null;
 };
 
 export async function createCustomerSession(c: { id: string; sessionVersion: number }) {
@@ -51,8 +53,16 @@ export async function currentCustomer(): Promise<CustomerUser | null> {
     if (typeof payload.sub !== "string") return null;
     const c = await db.customer.findUnique({ where: { id: payload.sub } });
     if (!c || c.sessionVersion !== payload.v) return null;
-    return { id: c.id, email: c.email, name: c.name, phone: c.phone, address: c.address, zoneId: c.zoneId };
+    return { id: c.id, email: c.email, name: c.name, phone: c.phone, address: c.address, zoneId: c.zoneId, avatarKey: c.avatarKey };
   } catch {
     return null;
   }
+}
+
+// For pages that need a signed-in shopper: sends everyone else to sign in,
+// then back to the page they wanted.
+export async function requireCustomer(next: string): Promise<CustomerUser> {
+  const me = await currentCustomer();
+  if (!me) redirect(`/account/login?next=${encodeURIComponent(next)}`);
+  return me;
 }

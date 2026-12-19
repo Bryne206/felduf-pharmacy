@@ -96,7 +96,7 @@ export default function CheckoutForm({
           </div>
           <div>
             <label className="label" htmlFor="email">Email (for your receipt)</label>
-            <input id="email" name="email" defaultValue={v.email} type="email" required autoComplete="email" className="input" />
+            <input id="email" name="email" defaultValue={v.email} type="email" required readOnly className="input bg-brand-soft/30 text-muted" />
           </div>
         </section>
 

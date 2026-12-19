@@ -1,67 +1,81 @@
-import SubmitButton from "@/components/SubmitButton";
-import { redirect } from "next/navigation";
+import Link from "next/link";
+import type { OrderStatus } from "@prisma/client";
+import { requireCustomer } from "@/lib/customerAuth";
 import { db } from "@/lib/db";
-import { allow } from "@/lib/ratelimit";
-import { grantOrderAccessNow } from "@/lib/orderAccess";
+import { formatMoney } from "@/lib/money";
+import { OPEN_STATUSES, STATUS_LABEL } from "@/lib/orderStatus";
 
-export const metadata = { title: "Track your order" };
+export const metadata = { title: "Track your order", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const digits = (v: string) => v.replace(/\D/g, "");
+const STEPS: OrderStatus[] = ["PENDING_PAYMENT", "PAID", "PROCESSING", "OUT_FOR_DELIVERY", "DELIVERED"];
+const STEP_LABEL: Record<string, string> = {
+  PENDING_PAYMENT: "Placed",
+  PAID: "Paid",
+  PROCESSING: "Preparing",
+  OUT_FOR_DELIVERY: "On the way",
+  DELIVERED: "Delivered",
+};
 
-// Looks the order up by reference + the phone number used at checkout.
-// Matching the phone means a leaked reference alone is not enough.
-async function findOrder(formData: FormData) {
-  "use server";
-  if (!(await allow("track", 10, 10 * 60))) redirect("/track?error=wait");
-  let ref = String(formData.get("reference") ?? "").replace(/\s/g, "").toUpperCase();
-  const phone = digits(String(formData.get("phone") ?? ""));
-  if (ref && !ref.startsWith("ORD-")) ref = `ORD-${ref}`;
-  if (ref.length < 8 || phone.length < 7) redirect("/track?error=1");
-
-  const order = await db.order.findUnique({
-    where: { reference: ref },
-    select: { reference: true, phone: true },
+// Orders still on their way, for the signed-in customer.
+export default async function TrackPage() {
+  const me = await requireCustomer("/track");
+  const orders = await db.order.findMany({
+    where: { customerId: me.id, status: { in: OPEN_STATUSES } },
+    orderBy: { createdAt: "desc" },
+    include: { items: { select: { name: true, quantity: true } } },
   });
-  // Compare the last 9 digits so 024… and +233 24… both match.
-  if (!order || digits(order.phone).slice(-9) !== phone.slice(-9)) redirect("/track?error=1");
-  // Phone matched: this browser may now see the full order page.
-  await grantOrderAccessNow(order.reference);
-  redirect(`/order/${order.reference}`);
-}
 
-export default async function TrackPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string; ref?: string }>;
-}) {
-  const { error, ref } = await searchParams;
   return (
-    <div className="container-page max-w-xl py-10">
-      <h1 className="text-3xl font-semibold sm:text-4xl">Track your order</h1>
-      <p className="mt-2 text-muted">
-        Enter the order reference from your confirmation email and the phone number you
-        used at checkout.
-      </p>
+    <div className="container-page max-w-3xl py-8 sm:py-10">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h1 className="text-2xl font-semibold sm:text-3xl">Track your orders</h1>
+        <Link href="/account" className="text-sm text-brand hover:underline">All orders</Link>
+      </div>
 
-      <form action={findOrder} className="card mt-6 space-y-4 p-6">
-        <div>
-          <label className="label" htmlFor="reference">Order reference</label>
-          <input id="reference" name="reference" defaultValue={ref} required className="input font-mono" placeholder="ORD-1A2B3C4D5E6F" autoComplete="off" />
+      {orders.length === 0 ? (
+        <div className="card mt-6 p-8 text-center text-sm text-muted">
+          Nothing on the way right now.{" "}
+          <Link href="/account" className="font-semibold text-brand hover:underline">See past orders</Link>
         </div>
-        <div>
-          <label className="label" htmlFor="phone">Phone number</label>
-          <input id="phone" name="phone" type="tel" required className="input" placeholder="024 000 0000" autoComplete="tel" />
-        </div>
-        {error && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-            {error === "wait"
-              ? "Too many tries. Please wait a few minutes and try again."
-              : "We couldn’t find an order with those details. Check the reference and phone number, or message us on WhatsApp."}
-          </p>
-        )}
-        <SubmitButton className="btn btn-primary">Track order</SubmitButton>
-      </form>
+      ) : (
+        <ul className="mt-6 space-y-3">
+          {orders.map((o) => {
+            const pod = o.paymentMethod === "PAY_ON_DELIVERY";
+            const steps = pod ? STEPS.filter((s) => s !== "PAID") : STEPS;
+            const paid = o.paymentStatus === "PAID";
+            const status = !pod && paid && o.status === "PENDING_PAYMENT" ? "PAID" : o.status;
+            const at = Math.max(0, steps.indexOf(status));
+            return (
+              <li key={o.id}>
+                <Link href={`/order/${o.reference}`} className="card block p-4 transition hover:border-brand/40">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium">
+                        {o.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}
+                      </div>
+                      <div className="text-xs text-muted">
+                        <span className="font-mono">{o.reference}</span>, {formatMoney(o.totalMinor)}
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold text-brand">{STATUS_LABEL[status]}</span>
+                  </div>
+                  <ol className="mt-3 flex gap-1" aria-label="Progress">
+                    {steps.map((s, i) => (
+                      <li key={s} className="flex-1">
+                        <span className={`block h-1.5 rounded-full ${i <= at ? "bg-brand" : "bg-line"}`} />
+                        <span className={`mt-1 hidden text-[11px] sm:block ${i <= at ? "text-ink" : "text-muted"}`}>
+                          {STEP_LABEL[s]}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

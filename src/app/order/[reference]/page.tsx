@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { config, whatsappLink } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
@@ -31,10 +31,18 @@ export default async function OrderPage({
     include: { items: true, zone: true },
   });
   if (!order) notFound();
-  // Anyone with the link sees the status and items; the address and email
-  // only show in the browser that placed the order or verified the phone number.
-  const me = order.customerId ? await currentCustomer() : null;
-  const full = (me != null && me.id === order.customerId) || (await hasOrderAccess(order.reference));
+  // Account orders are only shown to the customer who placed them. Older guest
+  // orders keep the old rule: anyone with the link sees status and items, and the
+  // address and email only show in the browser that placed the order.
+  let full: boolean;
+  if (order.customerId) {
+    const me = await currentCustomer();
+    if (!me) redirect(`/account/login?next=${encodeURIComponent(`/order/${order.reference}`)}`);
+    if (me.id !== order.customerId) notFound();
+    full = true;
+  } else {
+    full = await hasOrderAccess(order.reference);
+  }
   const maskEmail = (e: string) => e.replace(/^(.).*(@.*)$/, "$1•••$2");
 
   const cancelled = order.status === "CANCELLED";
@@ -80,9 +88,9 @@ export default async function OrderPage({
       </p>
 
       <p className="mt-6 rounded-xl bg-brand-soft p-4 text-sm text-brand">
-        Save this page&apos;s link. You can also find your order any time under{" "}
-        <Link href="/track" className="underline">Track order</Link> with your reference
-        and phone number. We email you at each step.
+        You can find this order any time under{" "}
+        <Link href="/track" className="underline">Track order</Link> when you&apos;re signed in.
+        We email you at each step.
       </p>
 
       {payment === "pending" && !isPaid && !cancelled && (

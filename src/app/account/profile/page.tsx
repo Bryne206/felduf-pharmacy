@@ -24,7 +24,7 @@ export default async function ProfilePage() {
         <section className="p-5 sm:p-6">
           <h2 className="font-semibold">Your details</h2>
           <p className="mt-0.5 text-sm text-muted">
-            Used at checkout. Your phone number is also how you reset a forgotten password.
+            Used at checkout and for delivery.
           </p>
           <div className="mt-4">
             <DetailsForm

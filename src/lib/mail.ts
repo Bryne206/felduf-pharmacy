@@ -73,7 +73,7 @@ export async function sendOrderEmail(
     await sendMail(
       process.env.NOTIFY_EMAIL,
       `[Store] ${headline} – ${order.reference} (${formatMoney(order.totalMinor)})`,
-      html,
+      `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:10px 12px;background:#FFF7E6;border-radius:8px;font-size:13px">Shop copy. The customer was sent this email at <b>${esc(order.email)}</b> (${esc(order.paymentMethod.replaceAll("_", " ").toLowerCase())}).</div>${html}`,
     );
   }
 }

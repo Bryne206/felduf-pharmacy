@@ -1,7 +1,9 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { createStaff, updateStaff } from "../../actions";
+import Link from "next/link";
 import SubmitButton from "@/components/SubmitButton";
+import Avatar from "@/components/staff/Avatar";
 
 export const metadata = { title: "Staff" };
 
@@ -33,6 +35,35 @@ export default async function StaffPage({
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{ERRORS[error] ?? "Something went wrong."}</p>}
       {saved && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Saved.</p>}
 
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Team</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {users.map((u) => (
+            <li key={u.id}>
+              <Link
+                href={`/admin/staff/${u.id}`}
+                className={`card flex h-full items-center gap-4 p-4 transition hover:border-brand hover:shadow-md ${u.active ? "" : "opacity-60"}`}
+              >
+                <Avatar name={u.name} avatarKey={u.avatarKey} className="h-14 w-14 text-lg" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate font-semibold">{u.name}</span>
+                    {u.role === "OWNER" && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">Owner</span>}
+                    {!u.active && <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted">Inactive</span>}
+                  </div>
+                  <div className="truncate text-sm text-muted">{u.jobTitle || (u.role === "OWNER" ? "Owner" : "Staff")}</div>
+                  <div className="truncate text-xs text-muted">
+                    {u.lastLoginAt ? `Last in ${u.lastLoginAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Never signed in"}
+                    {u.phone ? ` · ${u.phone}` : ""}
+                  </div>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <h2 className="text-xl font-semibold">Access</h2>
       <div className="card overflow-hidden">
         <table className="table-admin table-stack w-full">
           <thead>
@@ -42,8 +73,13 @@ export default async function StaffPage({
             {users.map((u) => (
               <tr key={u.id}>
                 <td data-label="">
-                  <div className="font-semibold">{u.name}{u.id === me.id && <span className="ml-2 text-xs text-muted">(you)</span>}</div>
-                  <div className="text-xs text-muted">{u.email}</div>
+                  <Link href={`/admin/staff/${u.id}`} className="flex items-center gap-3 hover:text-brand">
+                    <Avatar name={u.name} avatarKey={u.avatarKey} className="h-9 w-9 text-xs" />
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{u.name}{u.id === me.id && <span className="ml-2 text-xs text-muted">(you)</span>}</span>
+                      <span className="block text-xs text-muted">{u.email}</span>
+                    </span>
+                  </Link>
                 </td>
                 <td data-label="Role">
                   <select form={`u-${u.id}`} name="role" defaultValue={u.role} className="input !py-1.5">

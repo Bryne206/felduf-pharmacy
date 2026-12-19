@@ -4,6 +4,7 @@ import { leaveAdmin, logout } from "../actions";
 import SubmitButton from "@/components/SubmitButton";
 import AdminNav from "@/components/AdminNav";
 import ThemeToggle from "@/components/ThemeToggle";
+import Avatar from "@/components/staff/Avatar";
 
 export const metadata = { robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -27,12 +28,6 @@ const ownerNav = [
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const me = await requireAdmin();
   const links = me.role === "OWNER" ? [...nav, ...ownerNav] : nav;
-  const initials = me.name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   return (
     <>
@@ -49,17 +44,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="ml-auto flex shrink-0 items-center gap-2">
           <ThemeToggle />
           <details className="relative shrink-0">
-            <summary
-              className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand"
-              aria-label="Account menu"
-              title={me.email}
-            >
-              {initials || "?"}
+            <summary className="cursor-pointer list-none rounded-full" aria-label="Account menu" title={me.email}>
+              <Avatar name={me.name} avatarKey={me.avatarKey} className="h-9 w-9 text-sm" />
             </summary>
             <div className="card absolute right-0 mt-2 w-60 p-2 text-sm">
-              <div className="px-3 py-2">
+              <div className="flex items-center gap-3 px-3 py-2">
+                <Avatar name={me.name} avatarKey={me.avatarKey} className="h-10 w-10 text-sm" />
+                <div className="min-w-0">
                 <div className="font-semibold">{me.name}</div>
                 <div className="truncate text-xs text-muted">{me.email} · {me.role === "OWNER" ? "Owner" : "Staff"}</div>
+                </div>
               </div>
               <Link href="/admin/account" className="block rounded-lg px-3 py-2 hover:bg-brand-soft">My account</Link>
               <form action={leaveAdmin}>

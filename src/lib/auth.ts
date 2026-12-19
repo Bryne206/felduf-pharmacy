@@ -14,6 +14,7 @@ export type Staff = {
   email: string;
   name: string;
   role: "OWNER" | "STAFF";
+  avatarKey?: string | null;
 };
 
 // Only used once: to prove you are the owner when creating the first account.
@@ -47,7 +48,7 @@ export async function currentStaff(): Promise<Staff | null> {
   if (!claims) return null;
   const user = await db.user.findUnique({ where: { id: claims.sub } });
   if (!user || !user.active || user.sessionVersion !== claims.v) return null;
-  return { id: user.id, email: user.email, name: user.name, role: user.role };
+  return { id: user.id, email: user.email, name: user.name, role: user.role, avatarKey: user.avatarKey };
 }
 
 // Call at the top of every admin page, server action and route handler.

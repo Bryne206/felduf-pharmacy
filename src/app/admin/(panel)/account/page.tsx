@@ -1,5 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
-import { changeOwnPassword, signOutEverywhere } from "../../actions";
+import { db } from "@/lib/db";
+import { changeOwnPassword, saveProfile, signOutEverywhere } from "../../actions";
+import ProfileForm from "@/components/staff/ProfileForm";
 import SubmitButton from "@/components/SubmitButton";
 
 export const metadata = { title: "My account" };
@@ -7,16 +9,30 @@ export const metadata = { title: "My account" };
 export default async function AccountPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; saved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; profile?: string }>;
 }) {
   const me = await requireAdmin();
-  const { error, saved } = await searchParams;
+  const { error, saved, profile } = await searchParams;
+  const user = await db.user.findUniqueOrThrow({ where: { id: me.id } });
   return (
     <div className="max-w-xl space-y-8">
       <div>
         <h1 className="text-3xl font-semibold">My account</h1>
         <p className="mt-1 text-sm text-muted">{me.name} · {me.email} · {me.role === "OWNER" ? "Owner" : "Staff"}</p>
       </div>
+
+      <section className="card space-y-4 p-6">
+        <div>
+          <h2 className="text-xl font-semibold">Profile</h2>
+          <p className="mt-1 text-sm text-muted">Only staff can see this. The owner sees it on the Staff page.</p>
+        </div>
+        {profile && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Profile saved.</p>}
+        {error === "name" && <p role="alert" className="text-sm text-red-600">Please enter your name.</p>}
+        <ProfileForm
+          action={saveProfile.bind(null, me.id)}
+          initial={{ name: user.name, avatarKey: user.avatarKey, jobTitle: user.jobTitle, phone: user.phone, bio: user.bio }}
+        />
+      </section>
 
       <form action={changeOwnPassword} className="card space-y-4 p-6">
         <h2 className="text-xl font-semibold">Change password</h2>

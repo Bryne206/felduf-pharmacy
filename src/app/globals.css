@@ -4,12 +4,43 @@
 
 
 @layer base {
+  /* Brand colours as RGB channels, so Tailwind's /opacity still works.
+     Light values first; .dark swaps them for the night palette. */
+  :root {
+    color-scheme: light;
+    --c-brand: 31 106 210;
+    --c-brand-dark: 22 78 160;
+    --c-brand-soft: 228 240 253;
+    --c-accent: 246 160 41;
+    --c-teal: 21 166 196;
+    --c-ink: 15 28 50;
+    --c-paper: 247 250 254;
+    --c-card: 255 255 255;
+    --c-muted: 92 108 128;
+    --c-line: 223 230 240;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --c-brand: 76 155 228;
+    --c-brand-dark: 140 194 244;
+    --c-brand-soft: 24 42 68;
+    --c-accent: 247 170 61;
+    --c-teal: 54 200 224;
+    --c-ink: 228 236 246;
+    --c-paper: 13 20 34;
+    --c-card: 22 31 48;
+    --c-muted: 150 165 186;
+    --c-line: 40 54 74;
+  }
+
   html {
     scroll-behavior: smooth;
   }
 
   body {
     @apply bg-paper font-body text-ink antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1,

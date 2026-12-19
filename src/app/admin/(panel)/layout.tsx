@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { leaveAdmin, logout } from "../actions";
 import SubmitButton from "@/components/SubmitButton";
 import AdminNav from "@/components/AdminNav";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata = { robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -45,7 +46,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="hidden min-w-0 flex-1 md:block">
             <AdminNav links={links} />
           </div>
-          <details className="relative ml-auto shrink-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+          <details className="relative shrink-0">
             <summary
               className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand"
               aria-label="Account menu"
@@ -67,6 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </form>
             </div>
           </details>
+          </div>
         </div>
         <div className="container-page md:hidden">
           <AdminNav links={links} />

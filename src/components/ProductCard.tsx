@@ -24,7 +24,7 @@ export default function ProductCard({
         />
         <div className="absolute left-3 top-3 flex gap-1.5">
           {product.requiresPrescription && (
-            <span className="badge bg-ink/85 text-white">Rx</span>
+            <span className="badge bg-ink-fixed/85 text-white">Rx</span>
           )}
           {product.kind === "EQUIPMENT" && (
             <span className="badge bg-accent text-ink">Equipment</span>

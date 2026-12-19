@@ -9,7 +9,7 @@ export default async function AboutSection() {
   const img = safeImageUrl(about.imageUrl);
   return (
     <section className="container-page py-10 sm:py-14" aria-labelledby="about-heading">
-      <div className="relative overflow-hidden rounded-3xl bg-ink text-white">
+      <div className="relative overflow-hidden rounded-3xl bg-ink-fixed text-white">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />

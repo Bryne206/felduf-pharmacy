@@ -1,16 +1,21 @@
 import type { Config } from "tailwindcss";
 
-/*  FELDUF COLOURS: the ONLY place you need to edit colours */
+/*  FELDUF COLOURS: the ONLY place you need to edit colours.
+    The light and dark values live as CSS variables in globals.css
+    (:root and .dark); here we just point the Tailwind names at them so
+    every `bg-paper`, `text-ink`, `text-brand` … flips automatically. */
 const colors = {
-  brand: "#1F6AD2", // Felduf blue: links, headings, outlines
-  "brand-dark": "#164EA0", // hover colour
-  "brand-soft": "#E4F0FD", // pale blue backgrounds
-  accent: "#F6A029", // Felduf orange
-  ink: "#0F1C32", // main text
-  paper: "#F7FAFE", // page background
-  card: "#FFFFFF", // cards and inputs
-  muted: "#5C6C80", // grey text
-  line: "#DFE6F0", // borders
+  brand: "rgb(var(--c-brand) / <alpha-value>)", // Felduf blue: links, headings, outlines
+  "brand-dark": "rgb(var(--c-brand-dark) / <alpha-value>)", // hover colour
+  "brand-soft": "rgb(var(--c-brand-soft) / <alpha-value>)", // pale blue backgrounds
+  accent: "rgb(var(--c-accent) / <alpha-value>)", // Felduf orange
+  teal: "rgb(var(--c-teal) / <alpha-value>)", // Felduf cyan/teal from the capsule
+  ink: "rgb(var(--c-ink) / <alpha-value>)", // main text
+  "ink-fixed": "#0F1C32", // a fixed dark surface (dark badges, footer) — same in both modes
+  paper: "rgb(var(--c-paper) / <alpha-value>)", // page background
+  card: "rgb(var(--c-card) / <alpha-value>)", // cards and inputs
+  muted: "rgb(var(--c-muted) / <alpha-value>)", // grey text
+  line: "rgb(var(--c-line) / <alpha-value>)", // borders
 };
 
 /* THE FELDUF GRADIENT:
@@ -25,6 +30,7 @@ const gradient = {
 };
 
 const config: Config = {
+  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {

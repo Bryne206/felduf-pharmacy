@@ -1,28 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Felduf Pharmacy mark">
   <defs>
-    <linearGradient id="gBlue" gradientUnits="userSpaceOnUse" x1="291.8" y1="304.7" x2="348.2" y2="515.3"><stop offset="0" stop-color="#3885E3"/><stop offset="0.55" stop-color="#4BAFEC"/><stop offset="1" stop-color="#40E8FC"/></linearGradient>
-    <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8B73D"/><stop offset="1" stop-color="#F6A029"/></linearGradient>
-    <linearGradient id="gCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8F4FF"/><stop offset="1" stop-color="#37A9F0"/></linearGradient>
-    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F5FD0"/><stop offset="1" stop-color="#2F86E8"/></linearGradient>
-    <linearGradient id="gBlade" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#A6E0FF"/><stop offset="1" stop-color="#2E9BEA"/></linearGradient>
-    <clipPath id="mClip"><rect x="-112" y="-48" width="224" height="96" rx="48"/></clipPath>
+    <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F9BE44"/>
+      <stop offset="1" stop-color="#F09A1E"/>
+    </linearGradient>
+    <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8CEAF5"/>
+      <stop offset="1" stop-color="#139FC0"/>
+    </linearGradient>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3C8FEA"/>
+      <stop offset="1" stop-color="#1C5CC0"/>
+    </linearGradient>
+    <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E7EEF5"/>
+    </linearGradient>
+    <clipPath id="capClip">
+      <rect x="166" y="168" width="180" height="74" rx="37"/>
+    </clipPath>
   </defs>
-  <rect x="8" y="8" width="496" height="496" rx="112" fill="#FFFFFF" stroke="#D5E3F5" stroke-width="8"/>
-  <g transform="translate(256 258) scale(1.22) translate(-222 -228)">
-  <g transform="translate(206 236) rotate(-38)">
-    <g clip-path="url(#mClip)">
-      <rect x="-112" y="-48" width="112" height="96" fill="#FFFFFF"/>
-      <rect x="0" y="-48" width="112" height="96" fill="url(#gCap)"/>
-      <rect x="-112" y="-48" width="224" height="24" fill="#FFFFFF" opacity="0.30"/>
-      <rect x="-5" y="-48" width="10" height="96" fill="#1F4F9A" opacity="0.07"/>
-    </g>
-    <rect x="-112" y="-48" width="224" height="96" rx="48" fill="none" stroke="#B7D2F3" stroke-width="4"/>
+
+  <!-- Orange arch -->
+  <path d="M120 342 C120 214 176 150 256 150 C336 150 392 214 392 342"
+        fill="none" stroke="url(#gOrange)" stroke-width="50" stroke-linecap="round"/>
+  <path d="M120 342 C120 214 176 150 256 150 C336 150 392 214 392 342"
+        fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.25"
+        transform="translate(0 -17)"/>
+
+  <!-- Blue swoosh above the capsule -->
+  <g>
+    <path d="M196 150 C206 112 250 96 296 110 C268 116 236 130 222 162 C216 174 202 170 196 150 Z"
+          fill="url(#gBlue)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="312" cy="104" r="17" fill="url(#gBlue)" stroke="#FFFFFF" stroke-width="5"/>
   </g>
-  <g transform="translate(30 34)">
-  <path d="M112 208 C104 152 146 104 226 70 C216 124 186 184 112 208 Z" fill="url(#gBlade)" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M122 190 C128 146 160 108 212 84" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
-  <path d="M68 118 C70 154 106 168 142 148 C118 150 92 142 68 118 Z" fill="url(#gLeaf)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="108" cy="84" r="18" fill="url(#gLeaf)"/>
-  </g></g>
+
+  <!-- Capsule, tilted -->
+  <g transform="rotate(-33 256 206)">
+    <g clip-path="url(#capClip)">
+      <rect x="166" y="168" width="90" height="74" fill="url(#gWhite)"/>
+      <rect x="256" y="168" width="90" height="74" fill="url(#gTeal)"/>
+      <rect x="166" y="168" width="180" height="22" fill="#FFFFFF" opacity="0.28"/>
+      <rect x="251" y="168" width="10" height="74" fill="#BFE4EE" opacity="0.5"/>
+    </g>
+    <rect x="166" y="168" width="180" height="74" rx="37" fill="none" stroke="#0C6E82" stroke-width="3" opacity="0.18"/>
+  </g>
 </svg>

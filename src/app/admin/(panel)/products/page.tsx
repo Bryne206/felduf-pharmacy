@@ -45,7 +45,7 @@ export default async function AdminProducts({
                     <span className={`badge ${p.published ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}`}>
                       {p.published ? "Published" : "Hidden"}
                     </span>
-                    {p.requiresPrescription && <span className="badge ml-1 bg-ink text-white">Rx</span>}
+                    {p.requiresPrescription && <span className="badge ml-1 bg-ink-fixed text-white">Rx</span>}
                     </span>
                   </td>
                 </tr>

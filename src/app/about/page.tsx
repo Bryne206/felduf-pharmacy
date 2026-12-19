@@ -17,7 +17,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-ink text-white">
+      <section className="relative overflow-hidden bg-ink-fixed text-white">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" />

@@ -3,6 +3,7 @@ import { config } from "@/lib/config";
 import { CartIcon } from "./Icons";
 import CartBadge from "./CartBadge";
 import MobileMenu from "./MobileMenu";
+import ThemeToggle from "./ThemeToggle";
 
 const links = [
   { href: "/shop?kind=MEDICINE", label: "Medicines" },
@@ -32,6 +33,7 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <Link href="/account" className="btn btn-ghost !px-3" aria-label="My account" title="My account">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5" aria-hidden>
               <circle cx="12" cy="8" r="4" />

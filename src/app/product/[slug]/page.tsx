@@ -85,8 +85,9 @@ export default async function ProductPage({ params }: Params) {
       />
 
       <div className="mt-5 grid gap-6 md:mt-6 md:grid-cols-2 md:gap-10">
-        <div className="card aspect-[4/3] overflow-hidden sm:aspect-square">
-          <ProductImage src={product.imageUrl} alt={product.name} kind={product.kind} priority />
+        {/* Same look as the shop cards: the whole photo on white, never cropped */}
+        <div className="card mx-auto aspect-square w-full max-w-md overflow-hidden bg-white p-6 sm:p-10 md:max-w-none">
+          <ProductImage src={product.imageUrl} alt={product.name} kind={product.kind} priority className="rounded-lg" />
         </div>
 
         <div>

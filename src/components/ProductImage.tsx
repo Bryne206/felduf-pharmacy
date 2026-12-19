@@ -4,6 +4,7 @@ import { useState } from "react";
 import { EquipmentIcon, PillIcon } from "./Icons";
 
 // Shows the product photo if `imageUrl` is set, otherwise a tidy placeholder.
+// Photos are always shown whole (scaled to fit, never cropped or stretched).
 // To swap images later: put files in /public/products and set imageUrl to
 // "/products/your-file.jpg" (or any full https:// URL) in the admin.
 export default function ProductImage({
@@ -31,7 +32,7 @@ export default function ProductImage({
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
         onError={() => setFailed(true)}
-        className={`h-full w-full object-cover ${className}`}
+        className={`h-full w-full object-contain ${className}`}
       />
     );
   }

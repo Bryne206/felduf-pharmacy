@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: `%s | ${config.name}`,
   },
   description:
-    "Order genuine medicines and hospital equipment online. Pay securely and get it delivered to your door.",
+    "Order genuine medicines and hospital equipment online. Pay with mobile money or card and we deliver.",
   applicationName: config.name,
   appleWebApp: {
     capable: true,

@@ -67,7 +67,7 @@ export default async function ShopPage({
 
   const facetWhere: Prisma.ProductWhereInput = { published: true, ...(kind && { kind }) };
 
-  const [products, total, categories, brands, strengths, packs] = await retryQuery(() =>
+  const [products, total, categories, brands] = await retryQuery(() =>
     Promise.all([
       db.product.findMany({
         where,
@@ -79,8 +79,6 @@ export default async function ShopPage({
       db.product.count({ where }),
       db.category.findMany({ where: kind ? { kind } : {}, orderBy: { name: "asc" } }),
       db.product.findMany({ where: { ...facetWhere, brand: { not: null } }, select: { brand: true }, distinct: ["brand"], orderBy: { brand: "asc" } }),
-      db.product.findMany({ where: { ...facetWhere, strength: { not: null } }, select: { strength: true }, distinct: ["strength"], orderBy: { strength: "asc" } }),
-      db.product.findMany({ where: { ...facetWhere, packSize: { not: null } }, select: { packSize: true }, distinct: ["packSize"], orderBy: { packSize: "asc" } }),
     ])
   );
 
@@ -93,89 +91,119 @@ export default async function ShopPage({
   };
 
   const heading =
-    kind === "MEDICINE" ? "Medicines" : kind === "EQUIPMENT" ? "Hospital equipment" : "All products";
+    kind === "MEDICINE" ? "Medicines" : kind === "EQUIPMENT" ? "Equipment" : "Shop";
+
+  // Type tabs keep the search and sort, but drop category and brand,
+  // since those differ between medicines and equipment.
+  const tab = (k?: "MEDICINE" | "EQUIPMENT") => {
+    const next = new URLSearchParams();
+    if (k) next.set("kind", k);
+    if (sp.q) next.set("q", sp.q);
+    if (sp.sort) next.set("sort", sp.sort);
+    const qs = next.toString();
+    return qs ? `/shop?${qs}` : "/shop";
+  };
+  const tabs = [
+    { label: "All", k: undefined, active: !kind },
+    { label: "Medicines", k: "MEDICINE" as const, active: kind === "MEDICINE" },
+    { label: "Equipment", k: "EQUIPMENT" as const, active: kind === "EQUIPMENT" },
+  ];
+
+  const categoryName = categories.find((c) => c.slug === sp.category)?.name;
+  const sortLabel: Record<string, string> = {
+    price_asc: "Price: low to high",
+    price_desc: "Price: high to low",
+    name: "Name A–Z",
+  };
+  const chips = [
+    sp.q && { label: `“${sp.q}”`, href: link({ q: undefined, page: undefined }) },
+    categoryName && { label: categoryName, href: link({ category: undefined, page: undefined }) },
+    sp.brand && { label: sp.brand, href: link({ brand: undefined, page: undefined }) },
+    sp.strength && { label: sp.strength, href: link({ strength: undefined, page: undefined }) },
+    sp.pack && { label: sp.pack, href: link({ pack: undefined, page: undefined }) },
+    sp.sort && sortLabel[sp.sort] && { label: sortLabel[sp.sort], href: link({ sort: undefined, page: undefined }) },
+  ].filter(Boolean) as { label: string; href: string }[];
+  const filterCount = [sp.category, sp.brand, sp.sort].filter(Boolean).length;
 
   return (
     <div className="container-page py-10">
-      <h1 className="text-3xl font-semibold sm:text-4xl">{heading}</h1>
-      <p className="mt-1 text-sm text-muted">{total} products</p>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h1 className="text-3xl font-semibold sm:text-4xl">{heading}</h1>
+          <p className="mt-1 text-sm text-muted">
+            {total} {total === 1 ? "product" : "products"}
+          </p>
+        </div>
+        <nav className="flex gap-1 rounded-full border border-line bg-card p-1 text-sm font-medium" aria-label="Product type">
+          {tabs.map((t) => (
+            <Link
+              key={t.label}
+              href={tab(t.k)}
+              aria-current={t.active ? "page" : undefined}
+              className={`rounded-full px-4 py-1.5 transition ${t.active ? "bg-brand text-white" : "text-muted hover:text-brand"}`}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
 
-      <div className="mt-6 grid gap-5 lg:mt-8 lg:grid-cols-[260px_1fr] lg:gap-8">
-        {/* Filters: a plain GET form, so it works without JavaScript */}
-        <aside>
-          <FilterToggle activeCount={[sp.q, sp.category, sp.brand, sp.strength, sp.pack, sp.sort].filter(Boolean).length}>
-            <form action="/shop" className="card space-y-4 p-4 sm:p-5">
+      {/* Search and filters: a plain GET form, so it works without JavaScript */}
+      <form action="/shop" className="mt-6 flex gap-2">
+        {kind && <input type="hidden" name="kind" value={kind} />}
+        <label htmlFor="q" className="sr-only">Search products</label>
+        <input id="q" name="q" type="search" defaultValue={sp.q} placeholder="Search products" className="input min-w-0 flex-1" />
+        <FilterToggle activeCount={filterCount}>
+          <div className="space-y-4">
+            <div>
+              <label className="label" htmlFor="category">Category</label>
+              <select id="category" name="category" defaultValue={sp.category ?? ""} className="input">
+                <option value="">All categories</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.slug}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            {brands.length > 0 && (
               <div>
-                <label className="label" htmlFor="q">Search</label>
-                <input id="q" name="q" defaultValue={sp.q} placeholder="Name or brand" className="input" />
-              </div>
-              <div>
-                <label className="label" htmlFor="kind">Type</label>
-                <select id="kind" name="kind" defaultValue={kind ?? ""} className="input">
-                  <option value="">All</option>
-                  <option value="MEDICINE">Medicines</option>
-                  <option value="EQUIPMENT">Equipment</option>
-                </select>
-              </div>
-              <div>
-                <label className="label" htmlFor="category">Category</label>
-                <select id="category" name="category" defaultValue={sp.category ?? ""} className="input">
-                  <option value="">All</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.slug}>{c.name}</option>
+                <label className="label" htmlFor="brand">Brand</label>
+                <select id="brand" name="brand" defaultValue={sp.brand ?? ""} className="input">
+                  <option value="">All brands</option>
+                  {brands.map((b) => (
+                    <option key={b.brand} value={b.brand!}>{b.brand}</option>
                   ))}
                 </select>
               </div>
-              {brands.length > 0 && (
-                <div>
-                  <label className="label" htmlFor="brand">Brand</label>
-                  <select id="brand" name="brand" defaultValue={sp.brand ?? ""} className="input">
-                    <option value="">All</option>
-                    {brands.map((b) => (
-                      <option key={b.brand} value={b.brand!}>{b.brand}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              {strengths.length > 0 && (
-                <div>
-                  <label className="label" htmlFor="strength">Strength</label>
-                  <select id="strength" name="strength" defaultValue={sp.strength ?? ""} className="input">
-                    <option value="">All</option>
-                    {strengths.map((s) => (
-                      <option key={s.strength} value={s.strength!}>{s.strength}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              {packs.length > 0 && (
-                <div>
-                  <label className="label" htmlFor="pack">Pack size</label>
-                  <select id="pack" name="pack" defaultValue={sp.pack ?? ""} className="input">
-                    <option value="">All</option>
-                    {packs.map((p) => (
-                      <option key={p.packSize} value={p.packSize!}>{p.packSize}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              <div>
-                <label className="label" htmlFor="sort">Sort by</label>
-                <select id="sort" name="sort" defaultValue={sp.sort ?? ""} className="input">
-                  <option value="">Newest</option>
-                  <option value="price_asc">Price: low to high</option>
-                  <option value="price_desc">Price: high to low</option>
-                  <option value="name">Name</option>
-                </select>
-              </div>
-              <div className="flex gap-2">
-                <button className="btn btn-primary flex-1">Apply</button>
-                <Link href="/shop" className="btn btn-ghost">Reset</Link>
-              </div>
-            </form>
-          </FilterToggle>
-        </aside>
+            )}
+            <div>
+              <label className="label" htmlFor="sort">Sort by</label>
+              <select id="sort" name="sort" defaultValue={sp.sort ?? ""} className="input">
+                <option value="">Newest first</option>
+                <option value="price_asc">Price: low to high</option>
+                <option value="price_desc">Price: high to low</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </div>
+            <div className="flex gap-2">
+              <button className="btn btn-primary flex-1">Show results</button>
+              <Link href={tab(kind)} className="btn btn-ghost">Clear</Link>
+            </div>
+          </div>
+        </FilterToggle>
+        <button className="btn btn-primary shrink-0 !px-4 max-sm:hidden">Search</button>
+      </form>
 
+      {chips.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+          {chips.map((c) => (
+            <Link key={c.label} href={c.href} className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-brand hover:underline" aria-label={`Remove ${c.label}`}>
+              {c.label} <span aria-hidden>×</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-6">
         <section>
           {products.length === 0 ? (
             <div className="card p-10 text-center text-muted">
@@ -185,7 +213,7 @@ export default async function ShopPage({
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {products.map((p) => (
                 <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} />
               ))}

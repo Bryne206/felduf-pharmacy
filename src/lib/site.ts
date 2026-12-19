@@ -13,9 +13,9 @@ export type About = {
 export const DEFAULT_ABOUT: About = {
   title: `About ${config.name}`,
   summary:
-    "We are a licensed pharmacy serving homes, clinics and hospitals with genuine medicines and medical equipment, delivered to your door.",
+    "We are a pharmacy in Offinso-Boamang. We sell medicines, supplements and medical equipment to families, clinics and hospitals, and deliver around the area.",
   body:
-    "We are a licensed pharmacy serving homes, clinics and hospitals with genuine medicines and medical equipment.\n\nEvery product comes from licensed suppliers and is tracked by batch and expiry date, so you always get stock you can trust.\n\nOur pharmacists are happy to advise you by phone or WhatsApp.",
+    "We are a pharmacy in Offinso-Boamang, Ghana. We sell everyday medicines, supplements and medical equipment to families, clinics and hospitals.\n\nWe buy only from licensed suppliers and record the batch and expiry date of everything we stock.\n\nIf you are not sure what you need, call or WhatsApp us and a pharmacist will help.",
   imageUrl: "/images/hero-pharmacy.webp",
   showOnHome: true,
 };

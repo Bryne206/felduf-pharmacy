@@ -6,8 +6,7 @@ import MobileMenu from "./MobileMenu";
 import ThemeToggle from "./ThemeToggle";
 
 const links = [
-  { href: "/shop?kind=MEDICINE", label: "Medicines" },
-  { href: "/shop?kind=EQUIPMENT", label: "Equipment" },
+  { href: "/shop", label: "Shop" },
   { href: "/news", label: "News & offers" },
   { href: "/quote", label: "Request a quote" },
   { href: "/about", label: "About us" },

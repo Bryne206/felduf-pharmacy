@@ -14,15 +14,14 @@ export default function Footer() {
             <p className="font-display text-xl font-semibold text-white">{config.name}</p>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-relaxed">
-            Genuine medicines and hospital equipment, paid for securely and
-            delivered to your door.
+            Pharmacy in {config.address.split(",")[0]}. Medicines, supplements and
+            equipment for homes and clinics.
           </p>
         </div>
         <div className="text-sm">
           <p className="mb-3 font-semibold text-white">Shop</p>
           <ul className="space-y-2">
-            <li><Link href="/shop?kind=MEDICINE" className="hover:text-white">Medicines</Link></li>
-            <li><Link href="/shop?kind=EQUIPMENT" className="hover:text-white">Hospital equipment</Link></li>
+            <li><Link href="/shop" className="hover:text-white">All products</Link></li>
             <li><Link href="/quote" className="hover:text-white">Bulk &amp; hospital orders</Link></li>
             <li><Link href="/news" className="hover:text-white">News &amp; offers</Link></li>
             <li><Link href="/track" className="hover:text-white">Track your order</Link></li>

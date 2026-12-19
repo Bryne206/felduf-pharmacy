@@ -9,6 +9,7 @@ import AnnouncementBar from "@/components/AnnouncementBar";
 import SiteChrome from "@/components/SiteChrome";
 import InstallPrompt from "@/components/InstallPrompt";
 import ServiceWorker from "@/components/ServiceWorker";
+import AppSplash, { splashHeadScript } from "@/components/AppSplash";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -51,6 +52,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})();`,
           }}
         />
+        {/* Show the white launch screen when opened from the home-screen icon. */}
+        <script dangerouslySetInnerHTML={{ __html: splashHeadScript }} />
+        <link rel="preload" as="image" href="/icons/app/icon-512.png" />
         {/* Keep the browser's install offer if it arrives before the page has loaded. */}
         <script
           dangerouslySetInnerHTML={{
@@ -59,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="flex min-h-screen flex-col">
+        <AppSplash />
         <SiteChrome
           top={
             <>

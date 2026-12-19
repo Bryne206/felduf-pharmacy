@@ -17,11 +17,10 @@ const links = [
 export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
-      <div className="container-page flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-4">
+      <div className="container-page flex h-16 items-center justify-between gap-2 sm:h-[4.5rem] sm:gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label={config.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/felduf-mark.svg" alt="" className="h-9 w-auto shrink-0 sm:h-10" />
-          <span className="truncate font-display text-base font-semibold leading-tight sm:text-lg">{config.name}</span>
+          <img src="/brand/felduf-logo-full.svg" alt={config.name} className="h-12 w-auto shrink-0 sm:h-14" />
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium md:flex">

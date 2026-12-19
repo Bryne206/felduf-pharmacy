@@ -50,7 +50,6 @@
     0 calc(4 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.7);
   transform-style: preserve-3d;
   transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   text-align: center;
   font-family: var(--font-body), system-ui, sans-serif;
   font-weight: 900;
@@ -222,54 +221,28 @@
 }
 
 /* ---------- The assembly ----------
-   .armed is added by JS only when motion is allowed, so without JS (or with
-   reduced motion) the finished sign shows. .play brings everything home. */
+   StorefrontSign.tsx moves the pieces with scrolling (inline transforms).
+   Without JS, or with reduced motion, nothing moves and the finished sign
+   shows. Only the lights and the cross use CSS here. */
+
+.armed .piece {
+  will-change: transform, opacity;
+}
+
+.armed .glow,
+.armed .floor {
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+.armed.lit .glow,
+.armed.lit .floor {
+  opacity: 1;
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .armed .piece {
-    opacity: 0;
-    transform: translate3d(var(--x), var(--y), var(--z)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz))
-      scale(var(--sc));
-    will-change: transform, opacity;
-  }
-
-  .armed .board {
-    transform: translateY(calc(6 * var(--u))) rotateX(38deg) scale(0.92);
-  }
-
-  .armed .glow,
-  .armed .floor {
-    opacity: 0;
-  }
-
-  .armed.play .piece {
-    opacity: 1;
-    transform: none;
-    will-change: auto;
-    transition:
-      transform 1.15s cubic-bezier(0.16, 0.9, 0.24, 1) var(--d),
-      opacity 0.45s ease-out var(--d);
-  }
-
-  .armed.play .board {
-    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-    transition: transform 1.4s cubic-bezier(0.16, 0.9, 0.24, 1);
-  }
-
-  /* Lights come up after the last piece lands. */
-  .armed.play .glow,
-  .armed.play .floor {
-    opacity: 1;
-    transition: opacity 0.9s ease-out 1.7s;
-  }
-
-  .armed.play .cross {
-    animation: crossOn 0.7s steps(1, end) 1.55s both, crossPulse 3.2s ease-in-out 2.4s infinite;
-  }
-
-  /* After it has landed, the board follows the mouse quickly. */
-  .armed.play .board:hover {
-    transition: transform 0.25s ease-out;
+  .armed.lit .cross {
+    animation: crossOn 0.7s steps(1, end) both, crossPulse 3.2s ease-in-out 0.9s infinite;
   }
 }
 

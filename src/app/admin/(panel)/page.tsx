@@ -142,13 +142,6 @@ export default async function AdminOrders({
     return qs ? `/admin?${qs}` : "/admin";
   };
 
-  const tiles = [
-    { label: "To prepare", value: viewCount("todo"), href: "/admin?view=todo", tone: "text-blue-700" },
-    { label: "Awaiting payment", value: viewCount("unpaid"), href: "/admin?view=unpaid", tone: "text-amber-700" },
-    { label: "Out for delivery", value: viewCount("delivery"), href: "/admin?view=delivery", tone: "text-purple-700" },
-    { label: "Paid today", value: formatMoney(paidSum), sub: paidSub, href: "/admin?view=paid", tone: "text-ink" },
-  ];
-
   return (
     <div className="space-y-6">
       <AutoRefresh seconds={60} />
@@ -161,39 +154,27 @@ export default async function AdminOrders({
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">Only an owner can open that page.</p>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-semibold">Orders</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Orders</h1>
+          <p className="mt-0.5 text-sm text-muted">
+            <Link href="/admin?view=paid" className="hover:text-brand">
+              <span className="font-semibold text-ink">{formatMoney(paidSum)}</span> paid today
+            </Link>
+            {paidSub && <span> · {paidSub}</span>}
+          </p>
+        </div>
         <form action="/admin" className="flex w-full gap-2 sm:w-auto">
           <input
             name="q"
             type="search"
             defaultValue={q}
             placeholder="Reference, name, phone or email"
-            className="input sm:w-80"
+            className="input sm:w-72"
             aria-label="Search orders"
           />
-          <button className="btn btn-primary">Search</button>
+          <button className="btn btn-ghost">Search</button>
         </form>
-      </div>
-
-      {/* At a glance */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((t) => {
-          const body = (
-            <>
-              <div className="text-xs font-medium uppercase tracking-wide text-muted">{t.label}</div>
-              <div className={`mt-1 text-2xl font-semibold ${t.tone}`}>{t.value}</div>
-              {t.sub && <div className="text-xs text-muted">{t.sub}</div>}
-            </>
-          );
-          return t.href ? (
-            <Link key={t.label} href={t.href} className="card p-4 transition hover:border-brand">
-              {body}
-            </Link>
-          ) : (
-            <div key={t.label} className="card p-4">{body}</div>
-          );
-        })}
       </div>
 
       {/* Tabs */}
@@ -268,9 +249,9 @@ export default async function AdminOrders({
 
       {pages > 1 && (
         <nav className="flex items-center justify-center gap-3 text-sm" aria-label="Pagination">
-          {page > 1 && <Link className="btn btn-ghost" href={link({ page: String(page - 1) })}>← Newer</Link>}
+          {page > 1 && <Link className="btn btn-ghost" href={link({ page: String(page - 1) })}>Newer</Link>}
           <span className="text-muted">Page {page} of {pages}</span>
-          {page < pages && <Link className="btn btn-ghost" href={link({ page: String(page + 1) })}>Older →</Link>}
+          {page < pages && <Link className="btn btn-ghost" href={link({ page: String(page + 1) })}>Older</Link>}
         </nav>
       )}
 

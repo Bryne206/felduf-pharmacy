@@ -24,7 +24,7 @@ export default async function AdminCategories({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold">Categories</h1>
+        <h1 className="text-2xl font-semibold">Categories</h1>
         <p className="text-sm text-muted">Every product belongs to one category, for example “Pain relief” or “Hospital beds”.</p>
       </div>
 

@@ -25,7 +25,7 @@ export default async function AdminZones() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold">Delivery zones</h1>
+        <h1 className="text-2xl font-semibold">Delivery zones</h1>
         <p className="text-sm text-muted">
           Flat fee per area. Leave “Free over” empty to always charge the fee.
         </p>

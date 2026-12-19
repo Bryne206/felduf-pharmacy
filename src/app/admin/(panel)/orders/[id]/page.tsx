@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import { config } from "@/lib/config";
-import { confirmPayment, updateOrderStatus } from "../../../actions";
+import { confirmPayment, recheckPaystack, updateOrderStatus } from "../../../actions";
 
 const STATUSES = [
   ["PENDING_PAYMENT", "Awaiting payment"],
@@ -21,11 +21,11 @@ export default async function AdminOrderPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; checked?: string }>;
 }) {
   await requireAdmin();
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, checked } = await searchParams;
   const order = await db.order.findUnique({
     where: { id },
     include: { items: true, zone: true },
@@ -142,6 +142,21 @@ export default async function AdminOrderPage({
                 <span className="text-muted"> · {order.paidAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Accra" })}</span>
               )}
             </p>
+            {checked && (
+              <p role="status" className={`rounded-xl p-3 ${checked === "paid" ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800"}`}>
+                {checked === "paid"
+                  ? "Paystack confirms this order was paid."
+                  : `Paystack says this payment is "${checked}". The order is marked unpaid, so it no longer counts as money received.`}
+              </p>
+            )}
+            {error === "paystack-unreachable" && (
+              <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">Couldn&apos;t reach Paystack. Please try again in a minute.</p>
+            )}
+            {order.paymentMethod === "PAYSTACK" && order.paymentStatus === "PAID" && (
+              <form action={recheckPaystack.bind(null, order.id)}>
+                <SubmitButton className="btn btn-ghost w-full">Re-check with Paystack</SubmitButton>
+              </form>
+            )}
             {order.paymentStatus === "PAID" && order.status === "CANCELLED" && (
               <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">
                 Paid after it was cancelled, and the stock was gone. Refund the customer or arrange the items.

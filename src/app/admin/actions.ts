@@ -223,6 +223,27 @@ export async function confirmPayment(orderId: string) {
   revalidatePath("/admin", "layout");
 }
 
+// Paystack orders: make our record match Paystack. If Paystack has no
+// successful payment for an order we show as paid (for example it was marked
+// paid by hand before this check existed), it goes back to unpaid.
+export async function recheckPaystack(orderId: string) {
+  const staff = await requireAdmin();
+  const order = await db.order.findUnique({ where: { id: orderId } });
+  if (!order || order.paymentMethod !== "PAYSTACK" || !paystackConfigured()) return;
+  const tx = await verifyTransaction(order.reference).catch(() => null);
+  if (!tx) redirect(`/admin/orders/${orderId}?error=paystack-unreachable`);
+  if (tx.status === "success") {
+    await markPaid(order.reference, tx.amount, tx.currency);
+    redirect(`/admin/orders/${orderId}?checked=paid`);
+  }
+  if (order.paymentStatus === "PAID") {
+    await db.order.update({ where: { id: orderId }, data: { paymentStatus: "UNPAID", paidAt: null } });
+    await audit(staff, "order.payment-reverted", order.reference, { paystackStatus: tx.status });
+  }
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/orders/${orderId}?checked=${encodeURIComponent(tx.status)}`);
+}
+
 /* ---------- Products ---------- */
 
 function slugify(s: string) {

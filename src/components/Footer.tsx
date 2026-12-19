@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { config, whatsappLink } from "@/lib/config";
 import InstallLink from "./InstallLink";
+import StaffDoor from "./StaffDoor";
 
 export default function Footer() {
   return (
@@ -44,10 +45,10 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 px-4 py-5 pb-24 text-center text-xs text-white/50 md:pb-5">
+      <StaffDoor className="select-none border-t border-white/10 px-4 py-5 pb-24 text-center text-xs text-white/50 md:pb-5">
         © {new Date().getFullYear()} {config.name}. Prescription-only medicines are
         dispensed against a valid prescription.
-      </div>
+      </StaffDoor>
     </footer>
   );
 }

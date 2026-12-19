@@ -9,6 +9,7 @@ import ProductImage from "@/components/ProductImage";
 import ProductCard from "@/components/ProductCard";
 import AddToCart from "@/components/AddToCart";
 import { WhatsAppIcon } from "@/components/Icons";
+import BackBar from "@/components/BackBar";
 
 // Cached and refreshed every minute; admin changes refresh it straight away.
 export const revalidate = 60;
@@ -73,12 +74,15 @@ export default async function ProductPage({ params }: Params) {
   return (
     <div className="container-page py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <nav className="text-sm text-muted">
-        <Link href="/shop" className="hover:text-brand">Shop</Link> /{" "}
-        <Link href={`/shop?category=${product.category.slug}`} className="hover:text-brand">
-          {product.category.name}
-        </Link>
-      </nav>
+      <BackBar
+        fallback="/shop"
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "Shop", href: "/shop" },
+          { label: product.category.name, href: `/shop?category=${product.category.slug}` },
+          { label: product.name },
+        ]}
+      />
 
       <div className="mt-5 grid gap-6 md:mt-6 md:grid-cols-2 md:gap-10">
         <div className="card aspect-[4/3] overflow-hidden sm:aspect-square">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { livePostWhere } from "@/lib/posts";
 import PostCard from "@/components/PostCard";
+import BackBar from "@/components/BackBar";
 
 export const metadata = { title: "News & offers" };
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export default async function NewsPage({
 
   return (
     <div className="container-page py-10">
+      <BackBar crumbs={[{ label: "Home", href: "/" }, { label: "News & offers" }]} className="mb-6" />
       <h1 className="text-3xl font-semibold sm:text-4xl">News &amp; offers</h1>
       <p className="mt-2 text-muted">Promotions, new stock and updates from our pharmacy.</p>
 

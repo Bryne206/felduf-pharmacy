@@ -303,3 +303,46 @@
     linear-gradient(to bottom, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 55%),
     linear-gradient(135deg, rgb(58 112 184), rgb(72 132 204));
 }
+
+/* Launch screen for the installed app (see components/AppSplash.tsx).
+   Always white, in light and dark mode. */
+#app-splash {
+  display: none;
+}
+html.app-splash #app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  transition: opacity 400ms ease;
+}
+html.app-splash body {
+  overflow: hidden;
+}
+#app-splash img {
+  width: min(46vw, 200px);
+  height: auto;
+  animation: app-splash-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html.app-splash-out #app-splash {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes app-splash-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app-splash img {
+    animation: none;
+  }
+}

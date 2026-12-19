@@ -151,15 +151,15 @@ export default async function HomePage() {
 
       {/* Hospital CTA */}
       <section className="container-page py-10 sm:py-14">
-        <div className="overflow-hidden rounded-3xl bg-felduf-gradient p-6 text-white text-sign-shadow sm:p-12 dark:bg-none dark:bg-[#323C4B] dark:ring-1 dark:ring-white/10 dark:[text-shadow:none]">
+        <div className="overflow-hidden rounded-3xl bg-felduf-gradient p-6 text-white text-sign-shadow sm:p-12 dark:ring-1 dark:ring-white/10">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-semibold sm:text-4xl">Equipping a clinic or hospital?</h2>
-            <p className="mt-4 text-white/70">
-              Tell us what you need , beds, patient monitors, oxygen
+            <p className="mt-4 text-white/85">
+              Tell us what you need: beds, patient monitors, oxygen
               concentrators and more. We reply with a quote, usually the same day.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/quote" className="btn bg-white text-ink-fixed hover:bg-[#E4F0FD]">Request a quote</Link>
+              <Link href="/quote" className="btn bg-white text-ink-fixed [text-shadow:none] hover:bg-[#E4F0FD]">Request a quote</Link>
             </div>
           </div>
         </div>

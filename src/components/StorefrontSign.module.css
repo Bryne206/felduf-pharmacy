@@ -1,0 +1,295 @@
+/* Night shop sign in 3D. See StorefrontSign.tsx for how it plays. */
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(3.5rem, 10vw, 7rem) 0 clamp(1.5rem, 5vw, 3.5rem);
+  background: #04070d;
+  /* 1u = 1% of the sign width, so the whole sign scales as one piece. */
+  --u: min(0.9vw, 9.6px);
+}
+
+@media (max-width: 640px) {
+  .scene {
+    --u: 0.93vw;
+  }
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 55% at 50% 42%, rgb(26 48 92 / 0.55), transparent 70%),
+    radial-gradient(40% 30% at 50% 100%, rgb(246 160 41 / 0.1), transparent 70%),
+    linear-gradient(180deg, #060a13 0%, #04070d 60%, #020409 100%);
+}
+
+.stage {
+  perspective: calc(140 * var(--u));
+  perspective-origin: 50% 40%;
+  display: grid;
+  justify-items: center;
+}
+
+/* The facade the letters are mounted on. */
+.board {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  width: calc(100 * var(--u));
+  padding: calc(5 * var(--u)) calc(4 * var(--u)) calc(4.5 * var(--u));
+  border-radius: calc(1.2 * var(--u));
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 22%),
+    linear-gradient(180deg, #0d121c, #080b12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04),
+    0 calc(4 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.7);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  text-align: center;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Strip light along the top edge, like the real sign. */
+.board::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  border-radius: 2px;
+}
+
+/* Halo that comes up when the sign switches on. */
+.glow {
+  position: absolute;
+  inset: -20% -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 40% at 50% 58%, rgb(255 168 40 / 0.28), transparent 70%),
+    radial-gradient(30% 25% at 42% 22%, rgb(60 130 255 / 0.25), transparent 70%);
+  filter: blur(calc(2 * var(--u)));
+}
+
+.rowTop,
+.rowMain,
+.word {
+  transform-style: preserve-3d;
+}
+
+.rowTop {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(3.5 * var(--u));
+  margin-bottom: calc(1.6 * var(--u));
+  /* Nudge left, as on the shop front. */
+  padding-right: calc(4 * var(--u));
+}
+
+.rowMain {
+  display: flex;
+  justify-content: center;
+  letter-spacing: -0.01em;
+}
+
+.piece {
+  display: inline-block;
+  position: relative;
+}
+
+/* ---------- The letters ---------- */
+
+.orange,
+.blue {
+  /* The base colour plus stacked shadows give the letters real depth;
+     the gradient face sits on top in ::after. */
+  color: var(--edge);
+}
+
+.orange::after,
+.blue::after {
+  content: attr(data-l);
+  position: absolute;
+  inset: 0;
+  background: var(--face);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+.orange {
+  --edge: #c4680a;
+  --face: linear-gradient(180deg, #ffe680 0%, #ffc93a 38%, #f9a21e 70%, #ee8a12 100%);
+  font-size: calc(16.4 * var(--u));
+  text-shadow:
+    0 1px 0 #b45f08,
+    0 2px 0 #a65506,
+    0 3px 0 #984d05,
+    0 calc(0.6 * var(--u)) 0 #8a4504,
+    0 calc(0.9 * var(--u)) calc(0.4 * var(--u)) rgb(0 0 0 / 0.5),
+    0 0 calc(4 * var(--u)) rgb(255 170 40 / 0.45);
+}
+
+.blue {
+  --edge: #123f9e;
+  --face: linear-gradient(180deg, #8fdcff 0%, #4aa8ff 45%, #2a6ff0 100%);
+  font-size: calc(9 * var(--u));
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 1px 0 #10378a,
+    0 2px 0 #0d2f78,
+    0 calc(0.45 * var(--u)) 0 #0a2866,
+    0 calc(0.7 * var(--u)) calc(0.3 * var(--u)) rgb(0 0 0 / 0.5),
+    0 0 calc(3 * var(--u)) rgb(70 140 255 / 0.55);
+}
+
+.tagline {
+  margin-top: calc(2.2 * var(--u));
+  font-size: calc(3 * var(--u));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4b95ff;
+  text-shadow:
+    0 1px 0 #143e94,
+    0 0 calc(1.6 * var(--u)) rgb(70 140 255 / 0.6);
+}
+
+.emblem {
+  width: calc(17 * var(--u));
+  margin-bottom: calc(-0.4 * var(--u));
+  filter: drop-shadow(0 0 calc(1.6 * var(--u)) rgb(255 180 60 / 0.35));
+}
+
+.emblem img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Neon green cross: white core, green tube, soft halo. */
+.cross {
+  --t: calc(2.6 * var(--u));
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  margin-bottom: calc(1 * var(--u));
+}
+
+.cross::before,
+.cross::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: calc(0.5 * var(--u));
+  background: #f2fff4;
+  box-shadow:
+    0 0 0 calc(0.45 * var(--u)) #34e06a,
+    0 0 calc(2 * var(--u)) calc(0.4 * var(--u)) rgb(52 224 106 / 0.75),
+    0 0 calc(6 * var(--u)) rgb(52 224 106 / 0.45);
+}
+
+.cross::before {
+  width: var(--t);
+  height: 100%;
+}
+
+.cross::after {
+  width: 100%;
+  height: var(--t);
+}
+
+/* Warm light spilling onto the ground under the sign. */
+.floor {
+  width: calc(110 * var(--u));
+  height: calc(10 * var(--u));
+  margin-top: calc(1 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 30%, rgb(255 168 40 / 0.22), rgb(60 130 255 / 0.06) 55%, transparent 75%);
+  filter: blur(calc(1.5 * var(--u)));
+}
+
+/* ---------- The assembly ----------
+   .armed is added by JS only when motion is allowed, so without JS (or with
+   reduced motion) the finished sign shows. .play brings everything home. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .armed .piece {
+    opacity: 0;
+    transform: translate3d(var(--x), var(--y), var(--z)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz))
+      scale(var(--sc));
+    will-change: transform, opacity;
+  }
+
+  .armed .board {
+    transform: translateY(calc(6 * var(--u))) rotateX(38deg) scale(0.92);
+  }
+
+  .armed .glow,
+  .armed .floor {
+    opacity: 0;
+  }
+
+  .armed.play .piece {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+    transition:
+      transform 1.15s cubic-bezier(0.16, 0.9, 0.24, 1) var(--d),
+      opacity 0.45s ease-out var(--d);
+  }
+
+  .armed.play .board {
+    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition: transform 1.4s cubic-bezier(0.16, 0.9, 0.24, 1);
+  }
+
+  /* Lights come up after the last piece lands. */
+  .armed.play .glow,
+  .armed.play .floor {
+    opacity: 1;
+    transition: opacity 0.9s ease-out 1.7s;
+  }
+
+  .armed.play .cross {
+    animation: crossOn 0.7s steps(1, end) 1.55s both, crossPulse 3.2s ease-in-out 2.4s infinite;
+  }
+
+  /* After it has landed, the board follows the mouse quickly. */
+  .armed.play .board:hover {
+    transition: transform 0.25s ease-out;
+  }
+}
+
+@keyframes crossOn {
+  0% { filter: brightness(0.35); }
+  20% { filter: brightness(1.15); }
+  35% { filter: brightness(0.5); }
+  55% { filter: brightness(1.1); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes crossPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+
+/* Phones: a touch more size for the small line so it stays readable. */
+@media (max-width: 640px) {
+  .tagline {
+    font-size: calc(3.4 * var(--u));
+    letter-spacing: 0.04em;
+  }
+}

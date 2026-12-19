@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getAbout, safeImageUrl } from "@/lib/site";
 import { config, whatsappLink } from "@/lib/config";
+import SafeImg from "@/components/SafeImg";
 
 export const revalidate = 3600;
 
@@ -20,7 +21,7 @@ export default async function AboutPage() {
       <section className="relative overflow-hidden bg-ink-fixed text-white">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <SafeImg src={img} alt="" className="absolute inset-0 h-full w-full object-cover" />
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/40" />
         <div className="container-page relative py-20 sm:py-28">

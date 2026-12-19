@@ -3,7 +3,7 @@ import { config, whatsappLink } from "@/lib/config";
 
 export default function Footer() {
   return (
-    <footer className="mt-20 border-t border-line bg-ink-fixed text-white/80">
+    <footer className="mt-20 border-t border-white/10 bg-ink-fixed text-white/80">
       <div className="container-page grid grid-cols-2 gap-8 py-10 md:grid-cols-4 md:gap-10 md:py-12">
         <div className="col-span-2">
           <div className="flex items-center gap-3">

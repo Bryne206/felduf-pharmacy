@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { EquipmentIcon, PillIcon } from "./Icons";
 
 // Shows the product photo if `imageUrl` is set, otherwise a tidy placeholder.
@@ -14,13 +17,16 @@ export default function ProductImage({
   kind: "MEDICINE" | "EQUIPMENT";
   className?: string;
 }) {
-  if (src) {
+  // If the photo can't be loaded, fall back to the tidy placeholder below.
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={src}
         alt={alt}
         loading="lazy"
+        onError={() => setFailed(true)}
         className={`h-full w-full object-cover ${className}`}
       />
     );

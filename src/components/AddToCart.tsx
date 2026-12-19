@@ -19,9 +19,12 @@ export default function AddToCart({
   // The result is shown only AFTER the cart has finished updating, so the
   // "Added" message never appears before the button stops loading.
   const result = useRef<{ text: string; ok: boolean } | null>(null);
+  // The header cart count updates at the same moment, not while the button
+  // still says "Adding…".
   useEffect(() => {
     if (!pending && result.current) {
       setMessage(result.current);
+      if (result.current.ok) window.dispatchEvent(new Event("cart:changed"));
       result.current = null;
     }
   }, [pending]);
@@ -70,7 +73,6 @@ export default function AddToCart({
                 "error" in res && res.error
                   ? { text: res.error, ok: false }
                   : { text: "Added to your cart.", ok: true };
-              window.dispatchEvent(new Event("cart:changed"));
             })
           }
         >

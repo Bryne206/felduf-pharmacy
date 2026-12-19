@@ -153,7 +153,7 @@ export default async function HomePage() {
               concentrators and more. We reply with a quote, usually the same day.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/quote" className="btn bg-white text-ink hover:bg-brand-soft">Request a quote</Link>
+              <Link href="/quote" className="btn bg-white text-ink-fixed hover:bg-[#E4F0FD]">Request a quote</Link>
             </div>
           </div>
         </div>

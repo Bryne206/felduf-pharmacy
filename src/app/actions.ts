@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { config } from "@/lib/config";
 import { stockOf } from "@/lib/stock";
 import { clearCart, getCartLines, readCart, writeCart } from "@/lib/cart";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cancelOrder, createOrder, deliveryFee, maybeExpireStaleOrders } from "@/lib/orders";
 import { initializeTransaction, paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { grantOrderAccessNow } from "@/lib/orderAccess";
@@ -102,6 +102,16 @@ async function releaseAbandonedOrder() {
   } catch (err) {
     console.error("[release abandoned order]", err);
   }
+}
+
+// The address the customer is using right now (live domain, or a Vercel
+// preview), so Paystack sends them back to the same site. Falls back to SITE_URL.
+async function currentOrigin() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host) return config.siteUrl;
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
 }
 
 async function placeOrderInner(formData: FormData): Promise<FormState> {
@@ -211,7 +221,7 @@ async function placeOrderInner(formData: FormData): Promise<FormState> {
         email: order.email,
         amountMinor: order.totalMinor,
         reference: order.reference,
-        callbackUrl: `${config.siteUrl}/api/paystack/callback`,
+        callbackUrl: `${await currentOrigin()}/api/paystack/callback`,
       });
       redirect(tx.authorization_url);
     } catch (err) {

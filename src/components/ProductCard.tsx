@@ -47,12 +47,12 @@ export default function ProductCard({
         <p className="mt-1 line-clamp-1 text-xs text-muted">
           {[product.strength, product.packSize].filter(Boolean).join(" · ")}
         </p>
-        <p className="mt-auto pt-3 text-lg font-bold text-brand sm:text-xl">
+        <p className={`mt-auto pt-3 font-bold text-brand ${product.quoteOnly ? "text-sm sm:text-base" : "text-base sm:text-xl"}`}>
           {product.quoteOnly ? "Price on request" : formatMoney(product.priceMinor)}
         </p>
         <div className="mt-3">
           {product.quoteOnly ? (
-            <Link href={`/quote?product=${product.slug}`} className="btn btn-ghost w-full !py-2 text-sm">
+            <Link href={`/quote?product=${product.slug}`} className="btn btn-ghost w-full whitespace-nowrap !px-2 !py-2 text-[13px] sm:text-sm">
               Get a quote
             </Link>
           ) : (

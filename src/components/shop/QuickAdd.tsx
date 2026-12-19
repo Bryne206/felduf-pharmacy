@@ -13,14 +13,14 @@ export default function QuickAdd({ productId, stock, href }: { productId: string
 
   if (stock <= 0) {
     return (
-      <button type="button" className="btn btn-ghost w-full !py-2 text-sm" disabled>
+      <button type="button" className="btn btn-ghost w-full whitespace-nowrap !px-2 !py-2 text-[13px] sm:text-sm" disabled>
         Out of stock
       </button>
     );
   }
   if (state === "added") {
     return (
-      <Link href="/cart" className="btn btn-ghost w-full !py-2 text-sm text-brand">
+      <Link href="/cart" className="btn btn-ghost w-full whitespace-nowrap !px-2 !py-2 text-[13px] text-brand sm:text-sm">
         Added · View cart
       </Link>
     );
@@ -30,7 +30,7 @@ export default function QuickAdd({ productId, stock, href }: { productId: string
       <button
         type="button"
         disabled={pending}
-        className="btn btn-primary w-full !py-2 text-sm"
+        className="btn btn-primary w-full gap-1.5 whitespace-nowrap !px-2 !py-2 text-[13px] sm:text-sm"
         onClick={() =>
           start(async () => {
             const res = await addToCart(productId, 1);
@@ -42,7 +42,7 @@ export default function QuickAdd({ productId, stock, href }: { productId: string
           })
         }
       >
-        {pending ? <Spinner /> : <CartIcon className="h-4 w-4" />}
+        {pending ? <Spinner /> : <CartIcon className="h-4 w-4 shrink-0" />}
         {pending ? "Adding…" : "Add to cart"}
       </button>
       {state !== "idle" && (

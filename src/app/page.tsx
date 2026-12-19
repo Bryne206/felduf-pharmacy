@@ -69,9 +69,16 @@ export default async function HomePage() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden bg-slate-600 text-white min-h-[24rem] md:min-h-[30rem]">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/hero-pharmacy.webp')" }}
+        {/* A real <img> (not a CSS background) so the browser starts loading it straight away */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-pharmacy.webp"
+          alt=""
+          width={1920}
+          height={1280}
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/40" />
 
@@ -131,7 +138,7 @@ export default async function HomePage() {
         <SectionHead title="Just in" href="/shop" cta="Shop all" />
         <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-4">
           {featured.map((p) => (
-            <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} />
+            <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} priority />
           ))}
         </div>
         {featured.length === 0 && (

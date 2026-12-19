@@ -11,11 +11,13 @@ export default function ProductImage({
   alt,
   kind,
   className = "",
+  priority = false,
 }: {
   src?: string | null;
   alt: string;
   kind: "MEDICINE" | "EQUIPMENT";
   className?: string;
+  priority?: boolean; // on screen when the page opens: load straight away
 }) {
   // If the photo can't be loaded, fall back to the tidy placeholder below.
   const [failed, setFailed] = useState(false);
@@ -25,7 +27,9 @@ export default function ProductImage({
       <img
         src={src}
         alt={alt}
-        loading="lazy"
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
         onError={() => setFailed(true)}
         className={`h-full w-full object-cover ${className}`}
       />

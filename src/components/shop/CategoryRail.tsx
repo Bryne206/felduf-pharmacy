@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRef } from "react";
 import type { NavCategory } from "@/lib/nav";
+import { useAutoScroll } from "./useAutoScroll";
 import { EquipmentIcon, PillIcon } from "../Icons";
 
 // Round category tiles in a row that scrolls sideways. Arrows on wider screens,
-// swipe on phones. Each tile uses a photo of a product from that category.
+// swipe on phones. Moves along by itself until someone touches it. Each tile uses a photo of a product from that category.
 export default function CategoryRail({ categories }: { categories: NavCategory[] }) {
   const rail = useRef<HTMLDivElement>(null);
+  useAutoScroll(rail, { every: 3000 });
   const move = (dir: 1 | -1) =>
     rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: "smooth" });
 

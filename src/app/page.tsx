@@ -7,6 +7,7 @@ import AboutSection from "@/components/AboutSection";
 import StorefrontSign from "@/components/StorefrontSign";
 import ProductCard from "@/components/ProductCard";
 import CategoryRail from "@/components/shop/CategoryRail";
+import Rail from "@/components/shop/Rail";
 import { getNavCategories } from "@/lib/nav";
 import { config, whatsappLink } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
@@ -47,7 +48,7 @@ export default async function HomePage() {
         where: { published: true },
         include: { batches: true },
         orderBy: { createdAt: "desc" },
-        take: 4,
+        take: 8, // phones scroll through 8; desktop shows the first 4
       }),
       db.post.findMany({
         where: livePostWhere(),
@@ -136,10 +137,13 @@ export default async function HomePage() {
       {/* A few products, then the shop */}
       <section className="container-page pt-10 sm:pt-14">
         <SectionHead title="Just in" href="/shop" cta="Shop all" />
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-4">
-          {featured.map((p) => (
-            <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} priority />
-          ))}
+        {/* Phones: one row that moves along by itself. Desktop: the first four in a grid. */}
+        <div className="mt-5 sm:mt-6">
+          <Rail label="New products" auto maxOnGrid={4}>
+            {featured.map((p, i) => (
+              <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} priority={i < 4} />
+            ))}
+          </Rail>
         </div>
         {featured.length === 0 && (
           <p className="mt-6 text-muted">No products yet. Add some in the admin area.</p>
@@ -164,10 +168,13 @@ export default async function HomePage() {
       {posts.length > 0 && (
         <section className="container-page pt-12 sm:pt-16">
           <SectionHead title="News & offers" href="/news" cta="See all" />
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((p) => (
-              <PostCard key={p.id} post={p} />
-            ))}
+          {/* Phones: one row to swipe through. Desktop: three side by side. */}
+          <div className="mt-6">
+            <Rail label="News and offers" itemClass="w-[82%] sm:w-[48%]" gridClass="md:grid md:grid-cols-3 md:gap-5">
+              {posts.map((p) => (
+                <PostCard key={p.id} post={p} />
+              ))}
+            </Rail>
           </div>
         </section>
       )}

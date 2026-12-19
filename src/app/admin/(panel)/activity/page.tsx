@@ -22,7 +22,7 @@ export default async function ActivityPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold">Activity</h1>
+        <h1 className="text-2xl font-semibold">Activity</h1>
         <p className="mt-1 text-sm text-muted">Who changed what in the admin area, newest first.</p>
       </div>
       <div className="card overflow-hidden">
@@ -46,9 +46,9 @@ export default async function ActivityPage({
       </div>
       {pages > 1 && (
         <nav className="flex items-center justify-center gap-3 text-sm" aria-label="Pagination">
-          {page > 1 && <Link className="btn btn-ghost" href={`/admin/activity?page=${page - 1}`}>← Newer</Link>}
+          {page > 1 && <Link className="btn btn-ghost" href={`/admin/activity?page=${page - 1}`}>Newer</Link>}
           <span className="text-muted">Page {page} of {pages}</span>
-          {page < pages && <Link className="btn btn-ghost" href={`/admin/activity?page=${page + 1}`}>Older →</Link>}
+          {page < pages && <Link className="btn btn-ghost" href={`/admin/activity?page=${page + 1}`}>Older</Link>}
         </nav>
       )}
     </div>

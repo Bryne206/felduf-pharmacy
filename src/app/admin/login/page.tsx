@@ -8,7 +8,7 @@ import Link from "next/link";
 function BackLink() {
   return (
     <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-brand">
-      ← Back to website
+      Back to website
     </Link>
   );
 }

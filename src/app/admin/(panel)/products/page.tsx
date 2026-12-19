@@ -19,8 +19,8 @@ export default async function AdminProducts({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-semibold">Products</h1>
-        <Link href="/admin/products/new" className="btn btn-primary">+ Add product</Link>
+        <h1 className="text-2xl font-semibold">Products</h1>
+        <Link href="/admin/products/new" className="btn btn-primary">Add product</Link>
       </div>
       {deleted && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Product deleted.</p>}
       <div className="card overflow-hidden">
@@ -34,16 +34,29 @@ export default async function AdminProducts({
               return (
                 <tr key={p.id}>
                   <td data-label="">
-                    <Link href={`/admin/products/${p.id}`} className="font-semibold text-brand hover:underline">{p.name}</Link>
-                    <div className="text-xs text-muted">{[p.brand, p.strength, p.packSize].filter(Boolean).join(" · ")}</div>
+                    <Link href={`/admin/products/${p.id}`} className="group flex items-center gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white">
+                        {p.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={p.imageUrl} alt="" loading="lazy" className="h-full w-full object-contain p-0.5" />
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold group-hover:text-brand">{p.name}</span>
+                        <span className="block text-xs text-muted">{[p.brand, p.strength, p.packSize].filter(Boolean).join(" · ")}</span>
+                      </span>
+                    </Link>
                   </td>
                   <td data-label="Category">{p.category.name}</td>
                   <td data-label="Price">{p.quoteOnly ? "Quote only" : formatMoney(p.priceMinor)}</td>
                   <td data-label="Stock" className={!p.quoteOnly && stock <= 5 ? "font-semibold text-red-600" : ""}>{p.quoteOnly ? "—" : stock}</td>
                   <td data-label="Status">
                     <span>
-                    <span className={`badge ${p.published ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}`}>
-                      {p.published ? "Published" : "Hidden"}
+                    <span className={`inline-flex items-center gap-1.5 text-sm ${p.published ? "text-ink" : "text-muted"}`}>
+                      <span className={`h-2 w-2 rounded-full ${p.published ? "bg-green-500" : "bg-slate-300"}`} aria-hidden />
+                      {p.published ? "Live" : "Hidden"}
                     </span>
                     {p.requiresPrescription && <span className="badge ml-1 bg-ink-fixed text-white dark:bg-white/20">Rx</span>}
                     </span>

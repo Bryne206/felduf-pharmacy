@@ -3,8 +3,11 @@
 // orders must be live), and only the offline page plus static files that never
 // change are kept on the phone. Admin, checkout, account, order, Paystack and
 // API traffic is never touched.
-const VERSION = "v3";
+const VERSION = "v4";
 const STATIC_CACHE = `felduf-static-${VERSION}`;
+// Product photos live in their own cache, kept across app updates.
+const IMAGE_CACHE = "felduf-images-v1";
+const IMAGE_LIMIT = 300; // oldest photos are dropped beyond this
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [
   OFFLINE_URL,
@@ -12,8 +15,9 @@ const PRECACHE = [
   "/icons/app/icon-192.png",
 ];
 
-// Paths the worker must leave completely alone.
-const BYPASS = [/^\/admin/, /^\/api\//, /^\/checkout/, /^\/account/, /^\/order/, /^\/cart/, /^\/media\//];
+// Paths the worker must leave completely alone. Product photos under
+// /media/products/ are public and handled below; nothing else under /media is.
+const BYPASS = [/^\/admin/, /^\/api\//, /^\/checkout/, /^\/account/, /^\/order/, /^\/cart/, /^\/media\/(?!products\/)/];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -24,7 +28,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("felduf-") && k !== STATIC_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("felduf-") && k !== STATIC_CACHE && k !== IMAGE_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -57,4 +61,36 @@ self.addEventListener("fetch", (event) => {
       })
     );
   }
+
+  // Product photos. Uploaded ones (/media/products/) get a new name whenever they
+  // change, so a saved copy is always right: use it and skip the network.
+  // Photos in /images/ can be replaced under the same name, so show the saved
+  // copy at once and refresh it in the background.
+  const isUpload = /^\/media\/products\/[a-f0-9-]+\.(jpg|png|webp)$/i.test(url.pathname);
+  const isShopImage = url.pathname.startsWith("/images/");
+  if (isUpload || isShopImage) {
+    event.respondWith(
+      caches.open(IMAGE_CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        const refresh = fetch(req)
+          .then((res) => {
+            if (res.ok && res.type === "basic") {
+              cache.put(req, res.clone()).then(() => trim(cache));
+            }
+            return res;
+          })
+          .catch(() => hit || Response.error());
+        if (hit) {
+          if (isShopImage) event.waitUntil(refresh);
+          return hit;
+        }
+        return refresh;
+      })
+    );
+  }
 });
+
+async function trim(cache) {
+  const keys = await cache.keys();
+  for (let i = 0; i < keys.length - IMAGE_LIMIT; i++) await cache.delete(keys[i]);
+}

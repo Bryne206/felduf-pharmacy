@@ -33,7 +33,7 @@ function SectionHead({ title, href, cta }: { title: string; href: string; cta: s
         {title}
       </h2>
       <Link href={href} className="btn btn-ghost shrink-0 !py-1.5 text-sm">
-        {cta} →
+        {cta}
       </Link>
     </div>
   );

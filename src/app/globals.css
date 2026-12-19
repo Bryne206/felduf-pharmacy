@@ -160,11 +160,33 @@
   }
 
   .table-admin th {
-    @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+    @apply bg-paper/60 px-3 py-2 text-left text-xs font-medium text-muted;
   }
 
   .table-admin td {
-    @apply border-t border-line px-3 py-3 align-top text-sm;
+    @apply border-t border-line px-3 py-2.5 align-middle text-sm;
+  }
+
+  .table-admin tbody tr {
+    @apply transition-colors hover:bg-paper/50;
+  }
+
+  /* Row titles in admin tables read as text, turning blue only on hover */
+  .table-admin td a.text-brand {
+    color: rgb(var(--c-ink));
+    text-decoration: none;
+  }
+  .table-admin td a.text-brand:hover {
+    color: rgb(var(--c-brand));
+  }
+
+  /* Admin: plain sans-serif titles, a step smaller than the shop's, so pages read like a tool */
+  .admin-main h1 {
+    @apply font-body text-2xl font-semibold tracking-tight;
+  }
+  .admin-main h2,
+  .admin-main h3 {
+    @apply font-body tracking-normal;
   }
 
   /* Mobile: add class "table-stack" to a .table-admin table and a data-label="Name"

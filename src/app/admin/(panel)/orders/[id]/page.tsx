@@ -48,10 +48,10 @@ export default async function AdminOrderPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/admin" className="text-sm text-muted hover:text-brand">← All orders</Link>
+      <Link href="/admin" className="text-sm text-muted hover:text-brand">Back to orders</Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold">{order.customerName}</h1>
+          <h1 className="text-2xl font-semibold">{order.customerName}</h1>
           <p className="mt-1 text-sm text-muted">
             <span className="font-mono">{order.reference}</span> · placed{" "}
             {order.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · {order.zone.name}

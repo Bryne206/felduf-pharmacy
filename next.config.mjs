@@ -24,6 +24,14 @@ const nextConfig = {
         ],
       },
       {
+        // Shop photos and brand files: the browser keeps them for a week and quietly
+        // re-checks in the background after that, so moving between pages never
+        // re-downloads them. Replacing a file under the same name shows up within a week
+        // (or straight away for anyone whose copy is older than that).
+        source: "/:dir(images|brand|icons)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+      },
+      {
         // Admin pages are never kept in the browser's back/forward memory
         source: "/admin/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],

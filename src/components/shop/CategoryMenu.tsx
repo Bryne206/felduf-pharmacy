@@ -66,7 +66,7 @@ export default function CategoryMenu({ categories }: { categories: NavCategory[]
               ))}
               <li>
                 <Link href={g.all} onClick={() => setOpen(false)} className="block px-2 py-1.5 text-sm font-semibold text-brand hover:underline">
-                  See all →
+                  See all
                 </Link>
               </li>
             </ul>

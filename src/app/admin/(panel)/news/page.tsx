@@ -18,12 +18,12 @@ export default async function AdminNews() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold">News &amp; promos</h1>
+          <h1 className="text-2xl font-semibold">News &amp; promos</h1>
           <p className="text-sm text-muted">
             Posts appear on the website under “News &amp; offers”. Tick “Show in top banner” to feature a promo on every page.
           </p>
         </div>
-        <Link href="/admin/news/new" className="btn btn-primary">+ New post</Link>
+        <Link href="/admin/news/new" className="btn btn-primary">New post</Link>
       </div>
 
       <div className="card overflow-hidden">
@@ -49,7 +49,7 @@ export default async function AdminNews() {
                   <td data-label="Banner">{p.showBanner ? "Yes" : "—"}</td>
                   <td data-label="Dates" className="text-xs text-muted">
                     {p.startsAt || p.endsAt
-                      ? `${p.startsAt ? p.startsAt.toLocaleDateString("en-GB") : "…"} → ${p.endsAt ? p.endsAt.toLocaleDateString("en-GB") : "…"}`
+                      ? `${p.startsAt ? p.startsAt.toLocaleDateString("en-GB") : "…"} – ${p.endsAt ? p.endsAt.toLocaleDateString("en-GB") : "…"}`
                       : "No end date"}
                   </td>
                 </tr>

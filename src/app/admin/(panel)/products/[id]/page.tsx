@@ -41,8 +41,8 @@ export default async function AdminProductPage({
 
   return (
     <div className="space-y-8">
-      <Link href="/admin/products" className="text-sm text-muted hover:text-brand">← All products</Link>
-      <h1 className="text-3xl font-semibold">{isNew ? "Add product" : product!.name}</h1>
+      <Link href="/admin/products" className="text-sm text-muted hover:text-brand">Back to products</Link>
+      <h1 className="text-2xl font-semibold">{isNew ? "Add product" : product!.name}</h1>
 
       {saved && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Saved.</p>}
       {hidden && (

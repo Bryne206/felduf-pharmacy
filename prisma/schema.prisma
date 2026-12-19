@@ -207,6 +207,12 @@ model User {
   // Bumped to sign this person out everywhere (password change, "sign out all devices", deactivation).
   sessionVersion Int        @default(0)
   lastLoginAt    DateTime?
+  // Profile, shown to the owner on the Staff page. The photo lives in R2 under
+  // staff/ and is only served to signed-in staff (see /admin/avatars).
+  avatarKey      String?
+  jobTitle       String?
+  phone          String?
+  bio            String?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
   auditLogs      AuditLog[]

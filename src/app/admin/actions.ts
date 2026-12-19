@@ -18,7 +18,7 @@ import { paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { parseMoney } from "@/lib/money";
 import { sendOrderEmail } from "@/lib/mail";
 import { safeUrl } from "@/lib/posts";
-import { saveProductImage } from "@/lib/storage";
+import { STAFF_AVATAR_KEY, saveProductImage, saveStaffAvatar } from "@/lib/storage";
 import { allow, clearLimit } from "@/lib/ratelimit";
 import { safeImageUrl } from "@/lib/site";
 import { wipe, type WipeScope } from "@/lib/wipe";
@@ -156,6 +156,56 @@ export async function updateStaff(userId: string, formData: FormData) {
     passwordReset: Boolean(newPassword),
   });
   redirect("/admin/staff?saved=1");
+}
+
+/* ---------- Staff profiles ---------- */
+
+// Receives a profile photo already shrunk and squared by the browser.
+export async function uploadAvatar(formData: FormData): Promise<{ key?: string; error?: string }> {
+  await requireAdmin();
+  if (!(await allow("avatar-upload", 30, 60 * 60))) return { error: "Too many uploads. Please wait a bit." };
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "No photo selected." };
+  try {
+    const saved = await saveStaffAvatar(file);
+    return "error" in saved ? { error: saved.error } : { key: saved.key };
+  } catch (err) {
+    console.error("[upload avatar]", err);
+    return { error: "Could not save the photo. Please try again." };
+  }
+}
+
+const clip = (v: FormDataEntryValue | null, max: number) => {
+  const s = String(v ?? "").trim().slice(0, max);
+  return s || null;
+};
+
+// Everyone edits their own profile; the owner can also edit anyone's.
+export async function saveProfile(userId: string, formData: FormData) {
+  const me = await requireAdmin();
+  const self = userId === me.id;
+  if (!self && me.role !== "OWNER") redirect("/admin?error=owner-only");
+  const back = self ? "/admin/account" : `/admin/staff/${userId}`;
+
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  if (name.length < 2) redirect(`${back}?error=name`);
+  const rawKey = String(formData.get("avatarKey") ?? "");
+  const avatarKey = STAFF_AVATAR_KEY.test(rawKey) ? rawKey : null;
+
+  const before = await db.user.findUniqueOrThrow({ where: { id: userId } });
+  await db.user.update({
+    where: { id: userId },
+    data: {
+      name,
+      avatarKey,
+      jobTitle: clip(formData.get("jobTitle"), 60),
+      phone: clip(formData.get("phone"), 30),
+      bio: clip(formData.get("bio"), 500),
+    },
+  });
+  await audit(me, "staff.profile", before.email, { photo: avatarKey !== before.avatarKey ? "changed" : "same" });
+  revalidatePath("/admin", "layout");
+  redirect(`${back}?profile=1`);
 }
 
 /* ---------- Orders ---------- */

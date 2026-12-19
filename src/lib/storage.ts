@@ -171,3 +171,47 @@ export async function getProductImage(
     return null;
   }
 }
+
+/* ---------- Staff profile photos ---------- */
+
+// Kept under staff/, which no public route serves. Only signed-in staff can
+// see them, through /admin/avatars.
+export const STAFF_AVATAR_KEY = /^staff\/[a-f0-9-]+\.(jpg|png|webp)$/i;
+
+export async function saveStaffAvatar(
+  file: File,
+): Promise<{ key: string } | { error: string }> {
+  if (!IMAGE_TYPES[file.type]) return { error: "Photo must be a JPG, PNG or WebP image." };
+  if (file.size > MAX_IMAGE_BYTES) return { error: "That photo is too large. Please try again." };
+  const bucket = process.env.R2_BUCKET;
+  if (!bucket) return { error: "Storage bucket is not configured." };
+
+  const body = Buffer.from(await file.arrayBuffer());
+  const real = sniff(body);
+  if (!real || real === "pdf") return { error: "That file doesn't look like a real photo." };
+  const key = `staff/${randomUUID()}.${real}`;
+  await getR2Client().send(
+    new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: CONTENT_TYPES[real] }),
+  );
+  return { key };
+}
+
+export async function getStaffAvatar(
+  name: string,
+): Promise<{ body: Uint8Array; contentType: string } | null> {
+  const bucket = process.env.R2_BUCKET;
+  if (!bucket) return null;
+  const key = `staff/${name}`;
+  if (!STAFF_AVATAR_KEY.test(key)) return null;
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  try {
+    const res = await getR2Client().send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+    if (!res.Body) return null;
+    return {
+      body: await res.Body.transformToByteArray(),
+      contentType: res.ContentType ?? CONTENT_TYPES[ext] ?? "application/octet-stream",
+    };
+  } catch {
+    return null;
+  }
+}

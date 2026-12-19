@@ -4,6 +4,7 @@ import { stockOf } from "@/lib/stock";
 import { livePostWhere } from "@/lib/posts";
 import PostCard from "@/components/PostCard";
 import AboutSection from "@/components/AboutSection";
+import StorefrontSign from "@/components/StorefrontSign";
 import ProductCard from "@/components/ProductCard";
 import { EquipmentIcon, PillIcon, ShieldIcon, TruckIcon, PhoneIcon } from "@/components/Icons";
 
@@ -140,6 +141,11 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Our night shop sign in 3D: builds itself when scrolled into view */}
+      <div className="mt-10 sm:mt-14">
+        <StorefrontSign />
+      </div>
 
       <AboutSection />
 

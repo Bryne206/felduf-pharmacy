@@ -4,6 +4,7 @@ import { formatMoney } from "@/lib/money";
 import ProductImage from "@/components/ProductImage";
 import { whatsappLink } from "@/lib/config";
 import CartLineControls from "@/components/CartLineControls";
+import { currentCustomer } from "@/lib/customerAuth";
 
 export const metadata = { title: "Your cart" };
 export const dynamic = "force-dynamic";
@@ -37,7 +38,8 @@ export default async function CartPage({
   searchParams: Promise<{ payment?: string }>;
 }) {
   const { payment } = await searchParams;
-  const { lines, subtotalMinor } = await getCartLines();
+  const [{ lines, subtotalMinor }, me] = await Promise.all([getCartLines(), currentCustomer()]);
+  const signedIn = Boolean(me);
 
   if (lines.length === 0) {
     return (
@@ -104,6 +106,9 @@ export default async function CartPage({
             <button className="btn btn-primary mt-6 w-full" disabled>Fix stock issues to continue</button>
           ) : (
             <Link href="/checkout" className="btn btn-primary mt-6 w-full">Checkout</Link>
+          )}
+          {!signedIn && !blocked && (
+            <p className="mt-2 text-center text-xs text-muted">You&apos;ll sign in or create an account first.</p>
           )}
           <Link href="/shop" className="mt-3 block text-center text-sm text-muted hover:text-brand">
             Continue shopping

@@ -244,9 +244,12 @@ model Customer {
   sessionVersion Int       @default(0)
   address        String?
   zoneId         String?
-  // Password reset: only a hash of the emailed token is stored.
+  avatarKey      String?
+  // Password reset: only a hash of the 6-digit code (sent by SMS, or email
+  // when SMS isn't set up) is stored. resetAttempts counts wrong guesses.
   resetTokenHash String?
   resetExpiresAt DateTime?
+  resetAttempts  Int       @default(0)
   lastLoginAt    DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt

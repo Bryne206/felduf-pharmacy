@@ -178,8 +178,21 @@ export async function getProductImage(
 // see them, through /admin/avatars.
 export const STAFF_AVATAR_KEY = /^staff\/[a-f0-9-]+\.(jpg|png|webp)$/i;
 
-export async function saveStaffAvatar(
+export const CUSTOMER_AVATAR_KEY = /^customers\/[a-f0-9-]+\.(jpg|png|webp)$/i;
+
+export async function saveStaffAvatar(file: File) {
+  return saveAvatar(file, "staff");
+}
+
+// Customer photos live under customers/, served by /account/photo only to that
+// customer and to signed-in staff.
+export async function saveCustomerAvatar(file: File) {
+  return saveAvatar(file, "customers");
+}
+
+async function saveAvatar(
   file: File,
+  folder: "staff" | "customers",
 ): Promise<{ key: string } | { error: string }> {
   if (!IMAGE_TYPES[file.type]) return { error: "Photo must be a JPG, PNG or WebP image." };
   if (file.size > MAX_IMAGE_BYTES) return { error: "That photo is too large. Please try again." };
@@ -189,21 +202,28 @@ export async function saveStaffAvatar(
   const body = Buffer.from(await file.arrayBuffer());
   const real = sniff(body);
   if (!real || real === "pdf") return { error: "That file doesn't look like a real photo." };
-  const key = `staff/${randomUUID()}.${real}`;
+  const key = `${folder}/${randomUUID()}.${real}`;
   await getR2Client().send(
     new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: CONTENT_TYPES[real] }),
   );
   return { key };
 }
 
-export async function getStaffAvatar(
-  name: string,
+export async function getStaffAvatar(name: string) {
+  return getAvatar(`staff/${name}`);
+}
+
+export async function getCustomerAvatar(name: string) {
+  return getAvatar(`customers/${name}`);
+}
+
+async function getAvatar(
+  key: string,
 ): Promise<{ body: Uint8Array; contentType: string } | null> {
   const bucket = process.env.R2_BUCKET;
   if (!bucket) return null;
-  const key = `staff/${name}`;
-  if (!STAFF_AVATAR_KEY.test(key)) return null;
-  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  if (!STAFF_AVATAR_KEY.test(key) && !CUSTOMER_AVATAR_KEY.test(key)) return null;
+  const ext = key.split(".").pop()?.toLowerCase() ?? "";
   try {
     const res = await getR2Client().send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     if (!res.Body) return null;

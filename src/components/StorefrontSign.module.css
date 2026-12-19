@@ -266,3 +266,76 @@
     letter-spacing: 0.04em;
   }
 }
+
+/* ---------- Dark mode: a daylight version of the sign ----------
+   The section stands out from the page: dark sign on the light theme,
+   light sign on the dark theme. */
+
+:global(.dark) .scene {
+  background: #e6ebf2;
+}
+
+:global(.dark) .sky {
+  background:
+    radial-gradient(60% 55% at 50% 42%, rgb(255 255 255 / 0.9), transparent 70%),
+    radial-gradient(40% 30% at 50% 100%, rgb(246 160 41 / 0.12), transparent 70%),
+    linear-gradient(180deg, #edf1f6 0%, #e3e9f1 60%, #d9e0ea 100%);
+}
+
+:global(.dark) .board {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.9), transparent 30%),
+    linear-gradient(180deg, #fbfcfe, #eef2f7);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 0 0 1px rgb(15 28 50 / 0.06),
+    0 calc(3 * var(--u)) calc(8 * var(--u)) rgb(15 28 50 / 0.18);
+}
+
+:global(.dark) .board::before {
+  background: linear-gradient(90deg, transparent, rgb(246 160 41 / 0.6), transparent);
+}
+
+:global(.dark) .glow {
+  background:
+    radial-gradient(45% 40% at 50% 58%, rgb(255 180 60 / 0.18), transparent 70%),
+    radial-gradient(30% 25% at 42% 22%, rgb(60 130 255 / 0.12), transparent 70%);
+}
+
+:global(.dark) .orange {
+  text-shadow:
+    0 1px 0 #b45f08,
+    0 2px 0 #a65506,
+    0 3px 0 #984d05,
+    0 calc(0.6 * var(--u)) 0 #8a4504,
+    0 calc(1 * var(--u)) calc(0.8 * var(--u)) rgb(120 60 0 / 0.25);
+}
+
+:global(.dark) .blue {
+  text-shadow:
+    0 1px 0 #10378a,
+    0 2px 0 #0d2f78,
+    0 calc(0.45 * var(--u)) 0 #0a2866,
+    0 calc(0.8 * var(--u)) calc(0.6 * var(--u)) rgb(10 40 102 / 0.25);
+}
+
+:global(.dark) .tagline {
+  color: #1f6ad2;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+:global(.dark) .emblem {
+  filter: drop-shadow(0 calc(0.5 * var(--u)) calc(0.8 * var(--u)) rgb(15 28 50 / 0.18));
+}
+
+:global(.dark) .cross::before,
+:global(.dark) .cross::after {
+  background: #3ad46c;
+  box-shadow:
+    0 0 0 calc(0.45 * var(--u)) #1fae4f,
+    0 calc(0.4 * var(--u)) calc(1.2 * var(--u)) rgb(20 120 60 / 0.35);
+}
+
+:global(.dark) .floor {
+  background: radial-gradient(50% 50% at 50% 30%, rgb(15 28 50 / 0.16), transparent 75%);
+}

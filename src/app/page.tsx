@@ -6,6 +6,8 @@ import PostCard from "@/components/PostCard";
 import AboutSection from "@/components/AboutSection";
 import StorefrontSign from "@/components/StorefrontSign";
 import ProductCard from "@/components/ProductCard";
+import CategoryRail from "@/components/shop/CategoryRail";
+import { getNavCategories } from "@/lib/nav";
 import { config, whatsappLink } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
 
@@ -22,10 +24,25 @@ async function retryQuery<T>(fn: () => Promise<T>, retries = 2, delayMs = 500): 
   }
 }
 
+// Heading with a short brand-coloured bar on the left and a pill link on the right.
+function SectionHead({ title, href, cta }: { title: string; href: string; cta: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <h2 className="flex items-center gap-3 text-xl font-semibold sm:text-3xl">
+        <span className="h-7 w-1.5 rounded-full bg-brand sm:h-8" aria-hidden />
+        {title}
+      </h2>
+      <Link href={href} className="btn btn-ghost shrink-0 !py-1.5 text-sm">
+        {cta} →
+      </Link>
+    </div>
+  );
+}
+
 export default async function HomePage() {
   const [categories, featured, posts, zones] = await retryQuery(() =>
     Promise.all([
-      db.category.findMany({ orderBy: { name: "asc" } }),
+      getNavCategories(),
       db.product.findMany({
         where: { published: true },
         include: { batches: true },
@@ -99,14 +116,19 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      {/* Shop by category */}
+      {categories.length > 0 && (
+        <section className="container-page pt-10 sm:pt-14">
+          <SectionHead title="Shop by category" href="/shop" cta="All products" />
+          <div className="mt-6">
+            <CategoryRail categories={categories} />
+          </div>
+        </section>
+      )}
+
       {/* A few products, then the shop */}
       <section className="container-page pt-10 sm:pt-14">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold sm:text-3xl">Just in</h2>
-          <Link href="/shop" className="text-sm font-semibold text-brand hover:underline">
-            See all products →
-          </Link>
-        </div>
+        <SectionHead title="Just in" href="/shop" cta="Shop all" />
         <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-4">
           {featured.map((p) => (
             <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} />
@@ -114,23 +136,6 @@ export default async function HomePage() {
         </div>
         {featured.length === 0 && (
           <p className="mt-6 text-muted">No products yet. Add some in the admin area.</p>
-        )}
-
-        {categories.length > 0 && (
-          <div className="mt-8">
-            <p className="text-sm font-semibold">Or browse by category</p>
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-              {categories.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/shop?category=${c.slug}`}
-                  className="btn btn-ghost shrink-0 !py-1.5 text-sm"
-                >
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-          </div>
         )}
       </section>
 
@@ -151,12 +156,7 @@ export default async function HomePage() {
       {/* News & offers */}
       {posts.length > 0 && (
         <section className="container-page pt-12 sm:pt-16">
-          <div className="flex items-end justify-between">
-            <h2 className="text-2xl font-semibold sm:text-3xl">News &amp; offers</h2>
-            <Link href="/news" className="text-sm font-semibold text-brand hover:underline">
-              See all →
-            </Link>
-          </div>
+          <SectionHead title="News & offers" href="/news" cta="See all" />
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => (
               <PostCard key={p.id} post={p} />

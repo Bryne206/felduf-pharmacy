@@ -10,12 +10,12 @@ export default async function AboutSection() {
   const img = safeImageUrl(about.imageUrl);
   return (
     <section className="container-page py-10 sm:py-14" aria-labelledby="about-heading">
-      <div className="relative overflow-hidden rounded-3xl bg-ink-fixed text-white dark:bg-[#2A2F39] dark:ring-1 dark:ring-white/10">
+      <div className="relative overflow-hidden rounded-3xl bg-ink-fixed text-white dark:bg-[#363C47] dark:ring-1 dark:ring-white/10">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
           <SafeImg src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/30 dark:from-[#2A2F39]/95 dark:via-[#2A2F39]/80 dark:to-[#2A2F39]/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/30 dark:from-[#363C47]/95 dark:via-[#363C47]/80 dark:to-[#363C47]/30" />
         <div className="relative max-w-2xl p-6 sm:p-12">
           <p className="text-sm font-medium text-sky-300 dark:text-[#A9C8EC]">About us</p>
           <h2 id="about-heading" className="mt-2 text-2xl font-semibold sm:text-4xl">{about.title}</h2>

@@ -25,14 +25,14 @@
     /* Soft charcoal, low saturation: calm at night, brand blue only as an accent. */
     --c-brand: 110 165 226;
     --c-brand-dark: 160 196 238;
-    --c-brand-soft: 38 47 62;
+    --c-brand-soft: 50 59 75;
     --c-accent: 230 165 80;
     --c-teal: 110 182 200;
     --c-ink: 226 230 236;
-    --c-paper: 24 27 33;
-    --c-card: 33 37 45;
-    --c-muted: 160 168 182;
-    --c-line: 60 66 78;
+    --c-paper: 34 38 45;
+    --c-card: 44 49 58;
+    --c-muted: 170 178 192;
+    --c-line: 72 79 92;
   }
 
   html {
@@ -259,8 +259,8 @@
 /* Dark mode form fields: a lighter well with a clear border, so every input,
    select and textarea stands out from the card it sits on. */
 .dark .input {
-  background-color: rgb(43 48 58);
-  border-color: rgb(84 92 108);
+  background-color: rgb(55 61 72);
+  border-color: rgb(98 106 122);
   color: rgb(var(--c-ink));
 }
 .dark .input::placeholder { color: rgb(150 158 172); }
@@ -269,10 +269,10 @@
 .dark .input:-webkit-autofill:hover,
 .dark .input:-webkit-autofill:focus {
   -webkit-text-fill-color: rgb(var(--c-ink));
-  box-shadow: 0 0 0 1000px rgb(43 48 58) inset;
+  box-shadow: 0 0 0 1000px rgb(55 61 72) inset;
   caret-color: rgb(var(--c-ink));
 }
-.dark select.input option { background-color: rgb(43 48 58); }
+.dark select.input option { background-color: rgb(55 61 72); }
 .dark input[type="checkbox"], .dark input[type="radio"] { accent-color: rgb(var(--c-brand)); }
 
 /* Dark mode buttons and plaques: same shapes, quieter blue. */

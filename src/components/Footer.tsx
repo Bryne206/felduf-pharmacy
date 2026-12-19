@@ -5,7 +5,7 @@ import StaffDoor from "./StaffDoor";
 
 export default function Footer() {
   return (
-    <footer className="mt-20 border-t border-white/10 bg-ink-fixed text-white/80 dark:bg-[#121419]">
+    <footer className="mt-20 border-t border-white/10 bg-ink-fixed text-white/80 dark:bg-[#1E2127]">
       <div className="container-page grid grid-cols-2 gap-8 py-10 md:grid-cols-4 md:gap-10 md:py-12">
         <div className="col-span-2">
           <div className="flex items-center gap-3">

@@ -23,8 +23,8 @@ export default async function AboutPage() {
           // eslint-disable-next-line @next/next/no-img-element
           <SafeImg src={img} alt="" className="absolute inset-0 h-full w-full object-cover" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/40 dark:from-[#363C47]/95 dark:via-[#363C47]/80 dark:to-[#363C47]/40" />
-        <div className="container-page relative py-20 sm:py-28">
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/45 to-transparent" />
+        <div className="container-page relative py-20 [text-shadow:0_1px_3px_rgb(0_0_0/0.55)] sm:py-28">
           <p className="text-sm font-medium text-sky-300 dark:text-[#A9C8EC]">About us</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">{about.title}</h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-200">{about.summary}</p>

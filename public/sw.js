@@ -3,7 +3,7 @@
 // orders must be live), and only the offline page plus static files that never
 // change are kept on the phone. Admin, checkout, account, order, Paystack and
 // API traffic is never touched.
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `felduf-static-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [

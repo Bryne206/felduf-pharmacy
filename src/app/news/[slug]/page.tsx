@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { livePostWhere, safeUrl } from "@/lib/posts";
 import { fmtDate } from "@/components/PostCard";
 import SafeImg from "@/components/SafeImg";
+import BackBar from "@/components/BackBar";
 
 // Cached and refreshed every minute; admin changes refresh it straight away.
 export const revalidate = 60;
@@ -37,7 +38,14 @@ export default async function PostPage({ params }: Params) {
 
   return (
     <article className="container-page max-w-3xl py-10">
-      <Link href="/news" className="text-sm text-muted hover:text-brand">← News &amp; offers</Link>
+      <BackBar
+        fallback="/news"
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "News & offers", href: "/news" },
+          { label: post.title },
+        ]}
+      />
 
       <div className="mt-4 flex items-center gap-3">
         <span className={`badge ${post.kind === "PROMO" ? "bg-accent text-ink-fixed" : "bg-brand-soft text-brand"}`}>

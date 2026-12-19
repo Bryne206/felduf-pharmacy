@@ -10,7 +10,7 @@ export default function Footer() {
         <div className="col-span-2">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/felduf-logo.webp" alt="" className="h-24 w-auto" />
+            <img src="/brand/felduf-logo-sm.webp" alt="" width={275} height={240} loading="lazy" className="h-24 w-auto" />
             <p className="font-display text-xl font-semibold text-white">{config.name}</p>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-relaxed">

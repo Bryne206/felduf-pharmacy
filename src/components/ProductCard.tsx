@@ -7,9 +7,11 @@ import QuickAdd from "./shop/QuickAdd";
 export default function ProductCard({
   product,
   stock,
+  priority = false,
 }: {
   product: Product;
   stock: number;
+  priority?: boolean; // first row on screen: load the photo straight away
 }) {
   const href = `/product/${product.slug}`;
   return (
@@ -20,6 +22,7 @@ export default function ProductCard({
             src={product.imageUrl}
             alt={product.name}
             kind={product.kind}
+            priority={priority}
             className="rounded-lg !object-contain transition duration-500 group-hover:scale-105"
           />
         </div>

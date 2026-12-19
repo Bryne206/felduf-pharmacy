@@ -47,7 +47,7 @@ export default async function Header() {
       <div className="container-page flex h-16 items-center gap-3 sm:h-[4.5rem] sm:gap-6">
         <Link href="/" className="shrink-0" aria-label={config.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/felduf-logo.webp" alt={config.name} className="h-12 w-auto sm:h-14" />
+          <img src="/brand/felduf-logo-sm.webp" alt={config.name} width={275} height={240} fetchPriority="high" className="h-12 w-auto sm:h-14" />
         </Link>
 
         <SearchBox id="header-search" className="hidden flex-1 md:block md:max-w-2xl md:mx-auto" />

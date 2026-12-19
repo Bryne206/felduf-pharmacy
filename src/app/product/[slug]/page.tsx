@@ -86,7 +86,7 @@ export default async function ProductPage({ params }: Params) {
 
       <div className="mt-5 grid gap-6 md:mt-6 md:grid-cols-2 md:gap-10">
         <div className="card aspect-[4/3] overflow-hidden sm:aspect-square">
-          <ProductImage src={product.imageUrl} alt={product.name} kind={product.kind} />
+          <ProductImage src={product.imageUrl} alt={product.name} kind={product.kind} priority />
         </div>
 
         <div>

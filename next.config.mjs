@@ -16,6 +16,14 @@ const nextConfig = {
         ],
       },
       {
+        // The service worker must always be re-checked, so updates reach phones quickly
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+      {
         // Admin pages are never kept in the browser's back/forward memory
         source: "/admin/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],

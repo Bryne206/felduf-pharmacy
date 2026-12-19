@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { config, whatsappLink } from "@/lib/config";
+import InstallLink from "./InstallLink";
 
 export default function Footer() {
   return (
@@ -26,6 +27,7 @@ export default function Footer() {
             <li><Link href="/track" className="hover:text-white">Track your order</Link></li>
             <li><Link href="/account" className="hover:text-white">My account</Link></li>
             <li><Link href="/about" className="hover:text-white">About us</Link></li>
+            <InstallLink className="hover:text-white" />
           </ul>
         </div>
         <div className="text-sm">

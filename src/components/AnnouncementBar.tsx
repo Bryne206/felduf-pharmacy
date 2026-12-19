@@ -30,7 +30,7 @@ export default async function AnnouncementBar() {
   const external = href.startsWith("http");
 
   return (
-    <div className="bg-felduf-gradient text-white dark:bg-none dark:bg-[#26303E] dark:text-[#DCE6F2]">
+    <div className="bg-felduf-gradient text-white dark:bg-none dark:bg-[#323C4B] dark:text-[#DCE6F2]">
       <div className="container-page flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 py-2 text-center text-sm">
         <span className="font-semibold">{post.title}</span>
         {post.summary && <span className="hidden text-white/85 md:inline">{post.summary}</span>}

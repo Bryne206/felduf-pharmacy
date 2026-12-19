@@ -145,7 +145,7 @@ export default async function HomePage() {
 
       {/* Hospital CTA */}
       <section className="container-page py-10 sm:py-14">
-        <div className="overflow-hidden rounded-3xl bg-felduf-gradient p-6 text-white text-sign-shadow sm:p-12 dark:bg-none dark:bg-[#26303E] dark:ring-1 dark:ring-white/10 dark:[text-shadow:none]">
+        <div className="overflow-hidden rounded-3xl bg-felduf-gradient p-6 text-white text-sign-shadow sm:p-12 dark:bg-none dark:bg-[#323C4B] dark:ring-1 dark:ring-white/10 dark:[text-shadow:none]">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-semibold sm:text-4xl">Equipping a clinic or hospital?</h2>
             <p className="mt-4 text-white/70">

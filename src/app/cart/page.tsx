@@ -63,7 +63,7 @@ export default async function CartPage({
         <ul className="space-y-4">
           {lines.map(({ product, qty, available, stock }) => (
             <li key={product.id} className="card flex gap-3 p-3 sm:gap-4 sm:p-4">
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-24">
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-white p-1.5 sm:h-24 sm:w-24">
                 <ProductImage src={product.imageUrl} alt={product.name} kind={product.kind} />
               </div>
               <div className="flex min-w-0 flex-1 flex-col">

@@ -511,6 +511,15 @@ export async function uploadImage(
     return "error" in saved ? { error: saved.error } : { url: saved.url };
   } catch (err) {
     console.error("[upload image]", err);
+    // Staff-only screen: say why, without exposing any keys.
+    const e = err as { name?: string; message?: string; Code?: string };
+    if (e?.message?.startsWith("Missing R2 environment variables")) {
+      return { error: `Could not save the photo: ${e.message} on this deployment.` };
+    }
+    const code = e?.Code ?? e?.name;
+    if (code && /AccessDenied|InvalidAccessKeyId|SignatureDoesNotMatch|NoSuchBucket|Unauthorized/i.test(code)) {
+      return { error: `Could not save the photo: storage refused it (${code}). Check the R2 keys and bucket name.` };
+    }
     return { error: "Could not save the photo. Please try again." };
   }
 }

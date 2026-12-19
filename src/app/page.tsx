@@ -6,7 +6,10 @@ import PostCard from "@/components/PostCard";
 import AboutSection from "@/components/AboutSection";
 import StorefrontSign from "@/components/StorefrontSign";
 import ProductCard from "@/components/ProductCard";
-import { EquipmentIcon, PillIcon, ShieldIcon, TruckIcon, PhoneIcon } from "@/components/Icons";
+import CategoryRail from "@/components/shop/CategoryRail";
+import { getNavCategories } from "@/lib/nav";
+import { config, whatsappLink } from "@/lib/config";
+import { formatMoney } from "@/lib/money";
 
 // Cached and refreshed every minute; admin changes refresh it straight away.
 export const revalidate = 60;
@@ -21,100 +24,111 @@ async function retryQuery<T>(fn: () => Promise<T>, retries = 2, delayMs = 500): 
   }
 }
 
+// Heading with a short brand-coloured bar on the left and a pill link on the right.
+function SectionHead({ title, href, cta }: { title: string; href: string; cta: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <h2 className="flex items-center gap-3 text-xl font-semibold sm:text-3xl">
+        <span className="h-7 w-1.5 rounded-full bg-brand sm:h-8" aria-hidden />
+        {title}
+      </h2>
+      <Link href={href} className="btn btn-ghost shrink-0 !py-1.5 text-sm">
+        {cta} →
+      </Link>
+    </div>
+  );
+}
+
 export default async function HomePage() {
-  const [categories, featured, posts] = await retryQuery(() =>
+  const [categories, featured, posts, zones] = await retryQuery(() =>
     Promise.all([
-      db.category.findMany({ orderBy: { name: "asc" } }),
+      getNavCategories(),
       db.product.findMany({
         where: { published: true },
         include: { batches: true },
         orderBy: { createdAt: "desc" },
-        take: 8,
+        take: 4,
       }),
       db.post.findMany({
         where: livePostWhere(),
         orderBy: { publishedAt: "desc" },
         take: 3,
       }),
+      db.deliveryZone.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     ])
   );
+
+  // Real numbers from the delivery zones, so the promise on the page matches checkout.
+  const lowestFee = zones.length ? Math.min(...zones.map((z) => z.feeMinor)) : null;
+  const freeFrom = zones
+    .map((z) => z.freeOverMinor)
+    .filter((n): n is number => typeof n === "number" && n > 0);
+  const lowestFree = freeFrom.length ? Math.min(...freeFrom) : null;
 
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-slate-600 text-white min-h-[26rem] md:min-h-[34rem]">
-        {/* Background Image */}
+      <section className="relative overflow-hidden bg-slate-600 text-white min-h-[24rem] md:min-h-[30rem]">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('/images/hero-pharmacy.webp')" }}
         />
-
-        {/* Dark/Gradient Overlay for Readability */}
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/40" />
 
-        {/* Hero Content (kept above the overlay with relative z-10) */}
-        <div className="relative z-10 px-6 py-16 md:px-12 md:py-24 max-w-2xl">
-          <p className="text-sm font-medium text-sky-300 dark:text-[#A9C8EC]">
-            Felduf · Licensed pharmacy · Pay online · We deliver
-          </p>
-          <h1 className="mt-7 mb-8 text-4xl font-bold tracking-tight sm:text-5xl">
-            Medicines and medical equipment, delivered to your door.
+        <div className="relative z-10 px-6 py-14 md:px-12 md:py-20 max-w-2xl">
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            Your pharmacy in {config.address.split(",")[0]}, now online.
           </h1>
-          <p className="mt-4 text-base text-slate-200">
-            Order everyday medicines or equip your clinic. Pay securely with mobile money or card, and we bring it to you.
+          <p className="mt-5 text-base text-slate-200 sm:text-lg">
+            Order medicines, supplements and clinic equipment here, pay with mobile money or card,
+            and we&apos;ll bring them to you.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/shop" className="btn btn-primary !px-6 !py-3">Shop now</Link>
-            <Link href="/quote" className="btn !px-6 !py-3 border border-white/60 text-white hover:bg-white/10">
-              Request a quote
-            </Link>
+            <Link href="/shop" className="btn btn-primary !px-6 !py-3">Go to the shop</Link>
+            <a
+              href={whatsappLink("Hello, I have a question about a medicine.")}
+              target="_blank"
+              rel="noopener"
+              className="btn !px-6 !py-3 border border-white/60 text-white hover:bg-white/10"
+            >
+              Ask us on WhatsApp
+            </a>
           </div>
         </div>
       </section>
 
-      {/* Trust */}
-      <section className="container-page grid gap-3 py-4 sm:grid-cols-3 sm:gap-4">
-        {[
-          { Icon: ShieldIcon, t: "Genuine products", d: "Sourced from licensed suppliers, with batch and expiry tracking." },
-          { Icon: TruckIcon, t: "Delivered to you", d: "Simple delivery fees by area, free above a set order value." },
-          { Icon: PhoneIcon, t: "Real people to talk to", d: "Call or WhatsApp us for advice, bulk orders and hospital quotes." },
-        ].map(({ Icon, t, d }) => (
-          <div key={t} className="card flex gap-3 p-4 sm:gap-4 sm:p-5">
-            <Icon className="h-8 w-8 shrink-0 text-brand" />
-            <div>
-              <p className="font-semibold">{t}</p>
-              <p className="mt-1 text-sm text-muted">{d}</p>
-            </div>
-          </div>
-        ))}
+      {/* Plain facts, one line each, instead of icon cards */}
+      <section className="container-page">
+        <ul className="flex flex-col gap-2 border-b border-line py-5 text-sm text-muted sm:flex-row sm:flex-wrap sm:gap-x-8">
+          {lowestFee !== null && (
+            <li>
+              <span className="font-semibold text-ink">Delivery from {formatMoney(lowestFee)}</span>
+              {lowestFree !== null && <>, free on orders over {formatMoney(lowestFree)}</>}
+            </li>
+          )}
+          <li>
+            <span className="font-semibold text-ink">Pay</span> with MoMo, card or cash on delivery
+          </li>
+          <li>
+            <span className="font-semibold text-ink">Questions?</span>{" "}
+            <a href={`tel:${config.phone.replace(/\s/g, "")}`} className="hover:text-brand">{config.phone}</a>
+          </li>
+        </ul>
       </section>
 
-      {/* Categories */}
+      {/* Shop by category */}
       {categories.length > 0 && (
-        <section className="container-page py-10 sm:py-14">
-          <h2 className="text-2xl font-semibold sm:text-3xl">Shop by category</h2>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {categories.map((c) => (
-              <Link
-                key={c.id}
-                href={`/shop?category=${c.slug}`}
-                className="btn btn-ghost"
-              >
-                {c.name}
-              </Link>
-            ))}
+        <section className="container-page pt-10 sm:pt-14">
+          <SectionHead title="Shop by category" href="/shop" cta="All products" />
+          <div className="mt-6">
+            <CategoryRail categories={categories} />
           </div>
         </section>
       )}
 
-      {/* Featured */}
-      <section className="container-page pb-6">
-        <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-semibold sm:text-3xl">New arrivals</h2>
-          <Link href="/shop" className="text-sm font-semibold text-brand hover:underline">
-            View all →
-          </Link>
-        </div>
+      {/* A few products, then the shop */}
+      <section className="container-page pt-10 sm:pt-14">
+        <SectionHead title="Just in" href="/shop" cta="Shop all" />
         <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-4">
           {featured.map((p) => (
             <ProductCard key={p.id} product={p} stock={stockOf(p.batches)} />
@@ -125,15 +139,24 @@ export default async function HomePage() {
         )}
       </section>
 
+      {/* Hospital and bulk orders */}
+      <section className="container-page pt-12 sm:pt-16">
+        <div className="card flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="max-w-xl">
+            <h2 className="text-xl font-semibold sm:text-2xl">Buying for a clinic or hospital?</h2>
+            <p className="mt-2 text-muted">
+              Beds, patient monitors, oxygen concentrators or a bulk medicine order: send us your list
+              and we&apos;ll come back with prices and delivery.
+            </p>
+          </div>
+          <Link href="/quote" className="btn btn-primary shrink-0 !px-6 !py-3">Send your list</Link>
+        </div>
+      </section>
+
       {/* News & offers */}
       {posts.length > 0 && (
-        <section className="container-page pt-10 sm:pt-14">
-          <div className="flex items-end justify-between">
-            <h2 className="text-2xl font-semibold sm:text-3xl">News &amp; offers</h2>
-            <Link href="/news" className="text-sm font-semibold text-brand hover:underline">
-              See all →
-            </Link>
-          </div>
+        <section className="container-page pt-12 sm:pt-16">
+          <SectionHead title="News & offers" href="/news" cta="See all" />
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => (
               <PostCard key={p.id} post={p} />
@@ -142,49 +165,12 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Our night shop sign in 3D: builds itself when scrolled into view */}
-      <div className="mt-10 sm:mt-14">
+      {/* Our night shop sign in 3D */}
+      <div className="mt-12 sm:mt-16">
         <StorefrontSign />
       </div>
 
       <AboutSection />
-
-      {/* Hospital CTA */}
-      <section className="container-page py-10 sm:py-14">
-        <div className="overflow-hidden rounded-3xl bg-felduf-gradient p-6 text-white text-sign-shadow sm:p-12 dark:ring-1 dark:ring-white/10">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold sm:text-4xl">Equipping a clinic or hospital?</h2>
-            <p className="mt-4 text-white/85">
-              Tell us what you need: beds, patient monitors, oxygen
-              concentrators and more. We reply with a quote, usually the same day.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/quote" className="btn bg-white text-ink-fixed [text-shadow:none] hover:bg-[#E4F0FD]">Request a quote</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="container-page pb-6">
-        <h2 className="text-center text-2xl font-semibold sm:text-3xl">How it works</h2>
-        <ol className="mt-8 grid gap-4 sm:grid-cols-3">
-          {[
-            { icon: "step-choose", title: "Choose your items" },
-            { icon: "step-pay", title: "Pay online or on delivery" },
-            { icon: "step-deliver", title: "We deliver to your door" },
-          ].map((st) => (
-            <li key={st.title} className="card flex items-center gap-4 p-4 text-left sm:block sm:p-6 sm:text-center">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-soft sm:mx-auto sm:h-14 sm:w-14">
-                {/* To use your own icon, replace the file in public/icons with the same name */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons/${st.icon}.svg`} alt="" className="h-6 w-6 sm:h-7 sm:w-7" />
-              </span>
-              <p className="font-semibold sm:mt-3">{st.title}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
     </>
   );
 }

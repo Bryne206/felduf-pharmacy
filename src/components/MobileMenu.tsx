@@ -4,10 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
+import type { NavCategory } from "@/lib/nav";
 
 // Phone menu. The three bars turn into an X, and the panel fades and slides
 // down. Closes after a link is tapped, on Escape, and when tapping outside.
-export default function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
+export default function MobileMenu({
+  links,
+  categories = [],
+}: {
+  links: { href: string; label: string }[];
+  categories?: NavCategory[];
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -66,6 +73,25 @@ export default function MobileMenu({ links }: { links: { href: string; label: st
             {l.label}
           </Link>
         ))}
+        {categories.length > 0 && (
+          <>
+            <div className="my-1 border-t border-line" />
+            <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted">Categories</p>
+            <div className="max-h-56 overflow-y-auto">
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/shop?category=${c.slug}`}
+                  onClick={() => setOpen(false)}
+                  tabIndex={open ? 0 : -1}
+                  className="block rounded-lg px-3 py-1.5 text-sm hover:bg-brand-soft"
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
         <div className="my-1 border-t border-line" />
         <ThemeToggle variant="row" />
       </div>

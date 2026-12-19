@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: config.name,
     short_name: "Felduf",
     description:
-      "Order genuine medicines and hospital equipment online. Pay securely and get it delivered to your door.",
+      "Order genuine medicines and hospital equipment online. Pay with mobile money or card and we deliver.",
     start_url: "/?source=app",
     scope: "/",
     display: "standalone",
@@ -23,7 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/app/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Medicines", url: "/shop?kind=MEDICINE", icons: [{ src: "/icons/app/icon-192.png", sizes: "192x192" }] },
+      { name: "Shop", url: "/shop", icons: [{ src: "/icons/app/icon-192.png", sizes: "192x192" }] },
       { name: "Track my order", url: "/track", icons: [{ src: "/icons/app/icon-192.png", sizes: "192x192" }] },
       { name: "My account", url: "/account", icons: [{ src: "/icons/app/icon-192.png", sizes: "192x192" }] },
     ],

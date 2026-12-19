@@ -86,7 +86,7 @@ export default async function LoginPage({
       <BackLink />
       <form action={login} className="card w-full space-y-4 p-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/felduf-logo-full.svg" alt="Felduf Pharmacy" className="mx-auto mb-2 h-24 w-auto" />
+        <img src="/brand/felduf-logo.webp" alt="Felduf Pharmacy" className="mx-auto mb-2 h-24 w-auto" />
         <h1 className="text-3xl font-semibold">Admin</h1>
         <div>
           <label className="label" htmlFor="email">Email</label>

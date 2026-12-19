@@ -20,7 +20,7 @@ export default function Header() {
       <div className="container-page flex h-16 items-center justify-between gap-2 sm:h-[4.5rem] sm:gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label={config.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/felduf-logo-full.svg" alt={config.name} className="h-12 w-auto shrink-0 sm:h-14" />
+          <img src="/brand/felduf-logo.webp" alt={config.name} className="h-12 w-auto shrink-0 sm:h-14" />
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium md:flex">

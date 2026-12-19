@@ -68,7 +68,7 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-slate-600 text-white min-h-[24rem] md:min-h-[30rem]">
+      <section className="relative overflow-hidden bg-slate-600 text-white min-h-[24rem] md:min-h-[30rem]">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('/images/hero-pharmacy.webp')" }}

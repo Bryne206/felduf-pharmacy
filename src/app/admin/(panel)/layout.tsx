@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { leaveAdmin, logout } from "../actions";
 import SubmitButton from "@/components/SubmitButton";
 import AdminNav from "@/components/AdminNav";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata = { robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -37,15 +38,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-card/95 backdrop-blur">
         <div className="container-page flex items-center gap-4">
-          <Link href="/admin" className="flex shrink-0 items-center gap-2 py-3" aria-label="Admin home">
+          <Link href="/admin" className="flex shrink-0 items-center gap-2 py-2" aria-label="Admin home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/felduf-mark.svg" alt="" className="h-7 w-7" />
+            <img src="/brand/felduf-logo-full.svg" alt="" className="h-10 w-auto" />
             <span className="hidden font-display font-semibold sm:inline">Admin</span>
           </Link>
           <div className="hidden min-w-0 flex-1 md:block">
             <AdminNav links={links} />
           </div>
-          <details className="relative ml-auto shrink-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+          <details className="relative shrink-0">
             <summary
               className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand"
               aria-label="Account menu"
@@ -67,6 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </form>
             </div>
           </details>
+          </div>
         </div>
         <div className="container-page md:hidden">
           <AdminNav links={links} />

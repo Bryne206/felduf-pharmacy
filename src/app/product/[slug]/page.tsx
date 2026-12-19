@@ -96,7 +96,7 @@ export default async function ProductPage({ params }: Params) {
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {product.requiresPrescription && (
-              <span className="badge bg-ink text-white">Prescription required</span>
+              <span className="badge bg-ink-fixed text-white dark:bg-white/20">Prescription required</span>
             )}
             {product.warrantyMonths ? (
               <span className="badge bg-brand-soft text-brand">

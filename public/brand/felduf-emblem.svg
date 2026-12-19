@@ -1,31 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 80 500 394" role="img" aria-label="Felduf Pharmacy">
-
-  <defs>
-    <linearGradient id="gBlue" gradientUnits="userSpaceOnUse" x1="291.8" y1="304.7" x2="348.2" y2="515.3"><stop offset="0" stop-color="#3885E3"/><stop offset="0.55" stop-color="#4BAFEC"/><stop offset="1" stop-color="#40E8FC"/></linearGradient>
-    <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8B73D"/><stop offset="1" stop-color="#F6A029"/></linearGradient>
-    <linearGradient id="gCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8F4FF"/><stop offset="1" stop-color="#37A9F0"/></linearGradient>
-    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F5FD0"/><stop offset="1" stop-color="#2F86E8"/></linearGradient>
-    <linearGradient id="gBlade" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#A6E0FF"/><stop offset="1" stop-color="#2E9BEA"/></linearGradient>
-    <clipPath id="mClip"><rect x="-112" y="-48" width="224" height="96" rx="48"/></clipPath>
-  </defs>
-  <path d="M150 362 V272 A170 170 0 0 1 490 272 V362" fill="none" stroke="url(#gOrange)" stroke-width="24"/>
-  <g transform="translate(320 211) scale(0.66) translate(-222 -228)">
-  <g transform="translate(206 236) rotate(-38)">
-    <g clip-path="url(#mClip)">
-      <rect x="-112" y="-48" width="112" height="96" fill="#FFFFFF"/>
-      <rect x="0" y="-48" width="112" height="96" fill="url(#gCap)"/>
-      <rect x="-112" y="-48" width="224" height="24" fill="#FFFFFF" opacity="0.30"/>
-      <rect x="-5" y="-48" width="10" height="96" fill="#1F4F9A" opacity="0.07"/>
-    </g>
-    <rect x="-112" y="-48" width="224" height="96" rx="48" fill="none" stroke="#B7D2F3" stroke-width="4"/>
-  </g>
-  <g transform="translate(30 34)">
-  <path d="M112 208 C104 152 146 104 226 70 C216 124 186 184 112 208 Z" fill="url(#gBlade)" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M122 190 C128 146 160 108 212 84" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
-  <path d="M68 118 C70 154 106 168 142 148 C118 150 92 142 68 118 Z" fill="url(#gLeaf)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="108" cy="84" r="18" fill="url(#gLeaf)"/>
-  </g></g>
-  
-  <rect x="92" y="358" width="456" height="104" rx="16" fill="url(#gBlue)" stroke="url(#gOrange)" stroke-width="12"/>
-  <rect x="98" y="364" width="444" height="46" rx="10" fill="#FFFFFF" opacity="0.10"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 14 296 212" role="img" aria-label="Felduf Pharmacy"><defs>
+<linearGradient id="fdArch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDB63C"/><stop offset="1" stop-color="#EE8E12"/></linearGradient>
+<linearGradient id="fdWhite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE6EF"/></linearGradient>
+<linearGradient id="fdCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B4F0FF"/><stop offset=".45" stop-color="#4CC6F2"/><stop offset="1" stop-color="#1C93DC"/></linearGradient>
+<linearGradient id="fdFig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F86E8"/><stop offset="1" stop-color="#1A5FC8"/></linearGradient>
+<linearGradient id="fdBan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CCBF6"/><stop offset="1" stop-color="#1C86E2"/></linearGradient>
+</defs><path d="M34 214V150A126 126 0 0 1 286 150V214" fill="none" stroke="#C46F08" stroke-width="17" stroke-linecap="round" transform="translate(1.5 2)"/>
+<path d="M34 214V150A126 126 0 0 1 286 150V214" fill="none" stroke="url(#fdArch)" stroke-width="16" stroke-linecap="round"/>
+<path d="M28 214V150A132 132 0 0 1 292 150" fill="none" stroke="#FFD37A" stroke-width="2" opacity=".8"/><g transform="translate(158 130) rotate(-27) scale(1.14)">
+<path d="M-2 -26H-39A26 26 0 0 0 -39 26H-2Z" fill="url(#fdWhite)" stroke="#B7C6D6" stroke-width="1.6"/>
+<path d="M2 -26H39A26 26 0 0 1 39 26H2Z" fill="url(#fdCap)" stroke="#1878C4" stroke-width="1.6"/>
+<path d="M8 -18H38A17 17 0 0 1 52 -10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+<path d="M-8 -17H-38A17 17 0 0 0 -52 -6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+</g><circle cx="176" cy="46" r="9.5" fill="url(#fdFig)"/>
+<path d="M204 46C201 74 184 94 154 104C163 80 179 60 204 46Z" fill="url(#fdFig)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M134 70C141 83 153 88 167 84C155 93 141 92 134 70Z" fill="url(#fdFig)"/></svg>

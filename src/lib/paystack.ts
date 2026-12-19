@@ -17,6 +17,7 @@ export async function initializeTransaction(args: {
   amountMinor: number;
   reference: string;
   callbackUrl: string;
+  cancelUrl?: string;
 }) {
   const res = await fetch(`${BASE}/transaction/initialize`, {
     method: "POST",
@@ -30,6 +31,8 @@ export async function initializeTransaction(args: {
       currency: "GHS",
       reference: args.reference,
       callback_url: args.callbackUrl,
+      // Where Paystack sends the customer if they press "Cancel payment".
+      ...(args.cancelUrl && { metadata: { cancel_action: args.cancelUrl } }),
     }),
   });
   const json = await res.json();

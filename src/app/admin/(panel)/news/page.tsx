@@ -41,7 +41,7 @@ export default async function AdminNews() {
                     <div className="text-xs text-muted">{p.summary.slice(0, 80)}</div>
                   </td>
                   <td data-label="Type">
-                    <span className={`badge ${p.kind === "PROMO" ? "bg-accent text-ink" : "bg-brand-soft text-brand"}`}>
+                    <span className={`badge ${p.kind === "PROMO" ? "bg-accent text-ink-fixed" : "bg-brand-soft text-brand"}`}>
                       {p.kind === "PROMO" ? "Promo" : "News"}
                     </span>
                   </td>

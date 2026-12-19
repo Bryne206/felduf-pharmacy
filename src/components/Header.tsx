@@ -3,6 +3,7 @@ import { config } from "@/lib/config";
 import { CartIcon } from "./Icons";
 import CartBadge from "./CartBadge";
 import MobileMenu from "./MobileMenu";
+import ThemeToggle from "./ThemeToggle";
 
 const links = [
   { href: "/shop?kind=MEDICINE", label: "Medicines" },
@@ -16,11 +17,10 @@ const links = [
 export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
-      <div className="container-page flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-4">
+      <div className="container-page flex h-16 items-center justify-between gap-2 sm:h-[4.5rem] sm:gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label={config.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/felduf-mark.svg" alt="" className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
-          <span className="truncate font-display text-base font-semibold leading-tight sm:text-lg">{config.name}</span>
+          <img src="/brand/felduf-logo-full.svg" alt={config.name} className="h-12 w-auto shrink-0 sm:h-14" />
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
@@ -32,6 +32,7 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <Link href="/account" className="btn btn-ghost !px-3" aria-label="My account" title="My account">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5" aria-hidden>
               <circle cx="12" cy="8" r="4" />

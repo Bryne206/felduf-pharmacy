@@ -20,6 +20,15 @@ export default function CartLineControls({
   const [removing, setRemoving] = useState(false);
   const [pending, start] = useTransition();
   const inflight = useRef(0);
+  const saved = useRef(false);
+
+  // Update the header count once saving and the page refresh have finished.
+  useEffect(() => {
+    if (!pending && saved.current) {
+      saved.current = false;
+      window.dispatchEvent(new Event("cart:changed"));
+    }
+  }, [pending]);
 
   // Take the server's number again, but never while clicks are still being saved
   useEffect(() => {
@@ -33,7 +42,7 @@ export default function CartLineControls({
     start(async () => {
       try {
         await setCartQty(productId, next);
-        window.dispatchEvent(new Event("cart:changed"));
+        saved.current = true;
       } finally {
         inflight.current -= 1;
       }

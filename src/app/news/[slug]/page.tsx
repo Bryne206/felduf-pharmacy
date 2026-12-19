@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { livePostWhere, safeUrl } from "@/lib/posts";
 import { fmtDate } from "@/components/PostCard";
+import SafeImg from "@/components/SafeImg";
 
 // Cached and refreshed every minute; admin changes refresh it straight away.
 export const revalidate = 60;
@@ -39,7 +40,7 @@ export default async function PostPage({ params }: Params) {
       <Link href="/news" className="text-sm text-muted hover:text-brand">← News &amp; offers</Link>
 
       <div className="mt-4 flex items-center gap-3">
-        <span className={`badge ${post.kind === "PROMO" ? "bg-accent text-ink" : "bg-brand-soft text-brand"}`}>
+        <span className={`badge ${post.kind === "PROMO" ? "bg-accent text-ink-fixed" : "bg-brand-soft text-brand"}`}>
           {post.kind === "PROMO" ? "Offer" : "News"}
         </span>
         <span className="text-sm text-muted">{fmtDate(post.publishedAt)}</span>
@@ -55,7 +56,7 @@ export default async function PostPage({ params }: Params) {
 
       {post.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.imageUrl} alt="" className="card mt-8 w-full object-cover" />
+        <SafeImg src={post.imageUrl} alt="" className="card mt-8 w-full object-cover" />
       )}
 
       <div className="mt-8 space-y-4 leading-relaxed">

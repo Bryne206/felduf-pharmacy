@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import SiteChrome from "@/components/SiteChrome";
+import InstallPrompt from "@/components/InstallPrompt";
+import ServiceWorker from "@/components/ServiceWorker";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -27,6 +29,12 @@ export const metadata: Metadata = {
   },
   description:
     "Order genuine medicines and hospital equipment online. Pay securely and get it delivered to your door.",
+  applicationName: config.name,
+  appleWebApp: {
+    capable: true,
+    title: "Felduf",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
@@ -35,7 +43,21 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Set the theme before the page paints, so there's no light flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})();`,
+          }}
+        />
+        {/* Keep the browser's install offer if it arrives before the page has loaded. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__felBip=e;window.dispatchEvent(new Event('felduf:bip'))});window.addEventListener('appinstalled',function(){window.__felBip=null});`,
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col">
         <SiteChrome
           top={
@@ -48,11 +70,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <>
               <Footer />
               <WhatsAppFloat />
+              <InstallPrompt />
             </>
           }
         >
           {children}
         </SiteChrome>
+        <ServiceWorker />
       </body>
     </html>
   );

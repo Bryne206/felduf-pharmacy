@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import { config } from "@/lib/config";
-import { confirmPayment, updateOrderStatus } from "../../../actions";
+import { confirmPayment, recheckPaystack, updateOrderStatus } from "../../../actions";
 
 const STATUSES = [
   ["PENDING_PAYMENT", "Awaiting payment"],
@@ -18,11 +18,14 @@ const STATUSES = [
 
 export default async function AdminOrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string; checked?: string }>;
 }) {
   await requireAdmin();
   const { id } = await params;
+  const { error, checked } = await searchParams;
   const order = await db.order.findUnique({
     where: { id },
     include: { items: true, zone: true },
@@ -116,8 +119,15 @@ export default async function AdminOrderPage({
         <aside className="space-y-6">
           <form action={updateOrderStatus.bind(null, order.id)} className="card space-y-3 p-6">
             <h2 className="text-xl font-semibold">Status</h2>
+            {error === "unpaid" && (
+              <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+                This order is not paid yet. Confirm the payment first, then move it on.
+              </p>
+            )}
             <select name="status" defaultValue={order.status} className="input">
-              {STATUSES.map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
+              {STATUSES.filter(([v]) => order.paymentStatus === "PAID" || order.paymentMethod === "PAY_ON_DELIVERY" || ["PENDING_PAYMENT", "CANCELLED"].includes(v) || v === order.status).map(([v, l]) => (
+                <option key={v} value={v}>{l}</option>
+              ))}
             </select>
             <SubmitButton className="btn btn-primary w-full">Update status</SubmitButton>
             <p className="text-xs text-muted">Customers get an email when you mark an order out for delivery or delivered.</p>
@@ -128,15 +138,44 @@ export default async function AdminOrderPage({
             <p>
               {order.paymentMethod.replaceAll("_", " ").toLowerCase()} ·{" "}
               <b>{order.paymentStatus === "PAID" ? "Paid" : "Unpaid"}</b>
+              {order.paidAt && (
+                <span className="text-muted"> · {order.paidAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Accra" })}</span>
+              )}
             </p>
+            {checked && (
+              <p role="status" className={`rounded-xl p-3 ${checked === "paid" ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800"}`}>
+                {checked === "paid"
+                  ? "Paystack confirms this order was paid."
+                  : `Paystack says this payment is "${checked}". The order is marked unpaid, so it no longer counts as money received.`}
+              </p>
+            )}
+            {error === "paystack-unreachable" && (
+              <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">Couldn&apos;t reach Paystack. Please try again in a minute.</p>
+            )}
+            {order.paymentMethod === "PAYSTACK" && order.paymentStatus === "PAID" && (
+              <form action={recheckPaystack.bind(null, order.id)}>
+                <SubmitButton className="btn btn-ghost w-full">Re-check with Paystack</SubmitButton>
+              </form>
+            )}
             {order.paymentStatus === "PAID" && order.status === "CANCELLED" && (
               <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">
                 Paid after it was cancelled, and the stock was gone. Refund the customer or arrange the items.
               </p>
             )}
             {order.paymentStatus === "UNPAID" && order.status !== "CANCELLED" && (
-              <form action={confirmPayment.bind(null, order.id)}>
-                <SubmitButton className="btn btn-ghost w-full">Mark as paid</SubmitButton>
+              <form action={confirmPayment.bind(null, order.id)} className="space-y-2">
+                {error === "not-paid" && (
+                  <p role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-800">
+                    Paystack has no successful payment for this order yet.
+                  </p>
+                )}
+                <SubmitButton className="btn btn-ghost w-full">
+                  {order.paymentMethod === "PAYSTACK"
+                    ? "Check payment with Paystack"
+                    : order.paymentMethod === "BANK_TRANSFER"
+                      ? "Confirm bank transfer received"
+                      : "Confirm cash/MoMo received"}
+                </SubmitButton>
               </form>
             )}
           </div>

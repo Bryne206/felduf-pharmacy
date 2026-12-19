@@ -77,7 +77,10 @@ export async function createOrder(input: NewOrder) {
     });
   });
 
-  await sendOrderEmail(order, "We received your order");
+  // Paystack orders: no email until Paystack confirms the money (markPaid
+  // sends it then), so abandoned checkouts don't email anyone. Bank transfer
+  // and pay on delivery get it now, since no online payment is coming.
+  if (order.paymentMethod !== "PAYSTACK") await sendOrderEmail(order, "We received your order");
   return order;
 }
 
@@ -150,7 +153,10 @@ export async function markPaid(
       `Order ${reference} was paid (${paidAmountMinor ?? updated.totalMinor} pesewas) after it had been cancelled, and the stock is no longer available. Please refund the customer or arrange the items.`,
     );
   } else {
-    await sendOrderEmail(updated, "Payment received");
+    await sendOrderEmail(
+      updated,
+      updated.paymentMethod === "PAYSTACK" ? "Order confirmed – payment received" : "Payment received",
+    );
   }
   return updated;
 }

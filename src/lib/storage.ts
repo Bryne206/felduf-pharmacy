@@ -36,7 +36,12 @@ function getR2Client() {
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
   if (!accountId || !accessKeyId || !secretAccessKey) {
-    throw new Error("Missing R2 environment variables.");
+    const missing = [
+      !accountId && "R2_ACCOUNT_ID",
+      !accessKeyId && "R2_ACCESS_KEY_ID",
+      !secretAccessKey && "R2_SECRET_ACCESS_KEY",
+    ].filter(Boolean);
+    throw new Error(`Missing R2 environment variables: ${missing.join(", ")}`);
   }
 
   client = new S3Client({

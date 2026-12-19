@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AutoRefresh from "@/components/AutoRefresh";
 import type { OrderStatus, Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth";
 import { maybeExpireStaleOrders } from "@/lib/orders";
@@ -31,6 +32,7 @@ const VIEWS = {
   delivery: { label: "Out for delivery", statuses: ["OUT_FOR_DELIVERY"] },
   done: { label: "Delivered", statuses: ["DELIVERED"] },
   cancelled: { label: "Cancelled", statuses: ["CANCELLED"] },
+  paid: { label: "Paid today", statuses: null },
   all: { label: "All", statuses: null },
 } satisfies Record<string, { label: string; statuses: OrderStatus[] | null }>;
 type View = keyof typeof VIEWS;
@@ -63,8 +65,17 @@ export default async function AdminOrders({
   const statuses = VIEWS[view].statuses as OrderStatus[] | null;
 
   const digits = q?.replace(/\D/g, "") ?? "";
+  const now = new Date();
+  const startOfDay = new Date(now);
+  startOfDay.setHours(0, 0, 0, 0);
+  // Money counts only when the payment itself is confirmed: Paystack said
+  // "success" (webhook, callback or a check), or staff confirmed a bank
+  // transfer. Changing an order's status never changes these figures.
+  const paidToday: Prisma.OrderWhereInput = { paymentStatus: "PAID", paidAt: { gte: startOfDay } };
+
   const where: Prisma.OrderWhereInput = {
     ...(statuses && { status: { in: statuses } }),
+    ...(view === "paid" && paidToday),
     ...(q && {
       OR: [
         { reference: { contains: q, mode: "insensitive" } },
@@ -74,10 +85,6 @@ export default async function AdminOrders({
       ],
     }),
   };
-
-  const now = new Date();
-  const startOfDay = new Date(now);
-  startOfDay.setHours(0, 0, 0, 0);
 
   const [orders, total, counts, today, products] = await Promise.all([
     db.order.findMany({
@@ -89,8 +96,9 @@ export default async function AdminOrders({
     }),
     db.order.count({ where }),
     db.order.groupBy({ by: ["status"], _count: true }),
-    db.order.aggregate({
-      where: { paymentStatus: "PAID", paidAt: { gte: startOfDay } },
+    db.order.groupBy({
+      by: ["paymentMethod"],
+      where: paidToday,
       _sum: { totalMinor: true },
       _count: true,
     }),
@@ -105,6 +113,15 @@ export default async function AdminOrders({
     const st = VIEWS[v].statuses as OrderStatus[] | null;
     return st ? st.reduce((n, s) => n + countOf(s), 0) : counts.reduce((n, c) => n + c._count, 0);
   };
+  const paidBy = (m: string) => today.find((t) => t.paymentMethod === m);
+  const paidSum = today.reduce((n, t) => n + (t._sum.totalMinor ?? 0), 0);
+  const paidCount = today.reduce((n, t) => n + t._count, 0);
+  const online = paidBy("PAYSTACK")?._sum.totalMinor ?? 0;
+  const manual = paidSum - online;
+  const paidSub = [
+    `${paidCount} payment${paidCount === 1 ? "" : "s"}`,
+    manual > 0 ? `${formatMoney(online)} Paystack, ${formatMoney(manual)} confirmed by staff` : null,
+  ].filter(Boolean).join(" · ");
 
   const low = products.filter(
     (p) => p.batches.filter((b) => !b.expiryDate || b.expiryDate > now).reduce((s, b) => s + b.quantity, 0) <= 5,
@@ -129,11 +146,12 @@ export default async function AdminOrders({
     { label: "To prepare", value: viewCount("todo"), href: "/admin?view=todo", tone: "text-blue-700" },
     { label: "Awaiting payment", value: viewCount("unpaid"), href: "/admin?view=unpaid", tone: "text-amber-700" },
     { label: "Out for delivery", value: viewCount("delivery"), href: "/admin?view=delivery", tone: "text-purple-700" },
-    { label: "Paid today", value: formatMoney(today._sum.totalMinor ?? 0), sub: `${today._count} orders`, tone: "text-ink" },
+    { label: "Paid today", value: formatMoney(paidSum), sub: paidSub, href: "/admin?view=paid", tone: "text-ink" },
   ];
 
   return (
     <div className="space-y-6">
+      <AutoRefresh seconds={60} />
       {sp.welcome && (
         <p role="status" className="rounded-xl bg-green-50 p-4 text-sm text-green-800">
           Your owner account is ready. Add your team under <Link href="/admin/staff" className="underline">Staff</Link>.
@@ -201,7 +219,7 @@ export default async function AdminOrders({
               >
                 {VIEWS[v].label}
                 <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-xs ${on ? "bg-brand-soft" : "bg-line/60"}`}>
-                  {viewCount(v)}
+                  {v === "paid" ? paidCount : viewCount(v)}
                 </span>
               </Link>
             );

@@ -4,12 +4,44 @@
 
 
 @layer base {
+  /* Brand colours as RGB channels, so Tailwind's /opacity still works.
+     Light values first; .dark swaps them for the night palette. */
+  :root {
+    color-scheme: light;
+    --c-brand: 31 106 210;
+    --c-brand-dark: 22 78 160;
+    --c-brand-soft: 228 240 253;
+    --c-accent: 246 160 41;
+    --c-teal: 21 166 196;
+    --c-ink: 15 28 50;
+    --c-paper: 247 250 254;
+    --c-card: 255 255 255;
+    --c-muted: 92 108 128;
+    --c-line: 223 230 240;
+  }
+
+  .dark {
+    color-scheme: dark;
+    /* Soft charcoal, low saturation: calm at night, brand blue only as an accent. */
+    --c-brand: 110 165 226;
+    --c-brand-dark: 160 196 238;
+    --c-brand-soft: 38 47 62;
+    --c-accent: 230 165 80;
+    --c-teal: 110 182 200;
+    --c-ink: 226 230 236;
+    --c-paper: 24 27 33;
+    --c-card: 33 37 45;
+    --c-muted: 160 168 182;
+    --c-line: 60 66 78;
+  }
+
   html {
     scroll-behavior: smooth;
   }
 
   body {
     @apply bg-paper font-body text-ink antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1,
@@ -201,4 +233,48 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton, [class*="animate-"] { animation: none !important; }
+}
+
+/* Dark mode: the light status chips (green "paid", red errors, amber notices)
+   become deep, see-through tints with light text, so they don't glare. */
+.dark .bg-red-50 { background-color: rgb(127 29 29 / 0.28); }
+.dark .bg-red-100, .dark .hover\:bg-red-50:hover, .dark .hover\:bg-red-100:hover { background-color: rgb(127 29 29 / 0.4); }
+.dark .border-red-200 { border-color: rgb(153 27 27 / 0.6); }
+.dark .text-red-700 { color: rgb(252 165 165); }
+.dark .text-red-600 { color: rgb(248 113 113); }
+.dark .bg-green-50 { background-color: rgb(20 83 45 / 0.32); }
+.dark .bg-green-100 { background-color: rgb(20 83 45 / 0.45); }
+.dark .text-green-800, .dark .text-green-700 { color: rgb(134 239 172); }
+.dark .bg-amber-50 { background-color: rgb(120 53 15 / 0.32); }
+.dark .bg-amber-100 { background-color: rgb(120 53 15 / 0.45); }
+.dark .text-amber-800, .dark .text-amber-700 { color: rgb(252 211 77); }
+.dark .bg-gray-100 { background-color: rgb(51 65 85 / 0.55); }
+.dark .text-gray-600 { color: rgb(203 213 225); }
+.dark .text-purple-700 { color: rgb(216 180 254); }
+.dark .text-blue-700 { color: rgb(147 197 253); }
+
+/* Dark mode form fields: a lighter well with a clear border, so every input,
+   select and textarea stands out from the card it sits on. */
+.dark .input {
+  background-color: rgb(43 48 58);
+  border-color: rgb(84 92 108);
+  color: rgb(var(--c-ink));
+}
+.dark .input::placeholder { color: rgb(150 158 172); }
+.dark .input:focus { border-color: rgb(var(--c-brand)); }
+.dark .input:-webkit-autofill,
+.dark .input:-webkit-autofill:hover,
+.dark .input:-webkit-autofill:focus {
+  -webkit-text-fill-color: rgb(var(--c-ink));
+  box-shadow: 0 0 0 1000px rgb(43 48 58) inset;
+  caret-color: rgb(var(--c-ink));
+}
+.dark select.input option { background-color: rgb(43 48 58); }
+.dark input[type="checkbox"], .dark input[type="radio"] { accent-color: rgb(var(--c-brand)); }
+
+/* Dark mode buttons and plaques: same shapes, quieter blue. */
+.dark .btn-primary {
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 55%),
+    linear-gradient(135deg, rgb(58 112 184), rgb(72 132 204));
 }

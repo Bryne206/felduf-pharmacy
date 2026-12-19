@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getAbout, safeImageUrl } from "@/lib/site";
 import { config, whatsappLink } from "@/lib/config";
+import SafeImg from "@/components/SafeImg";
 
 export const revalidate = 3600;
 
@@ -17,14 +18,14 @@ export default async function AboutPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-ink text-white">
+      <section className="relative overflow-hidden bg-ink-fixed text-white dark:bg-[#2A2F39]">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <SafeImg src={img} alt="" className="absolute inset-0 h-full w-full object-cover" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/40 dark:from-[#2A2F39]/95 dark:via-[#2A2F39]/80 dark:to-[#2A2F39]/40" />
         <div className="container-page relative py-20 sm:py-28">
-          <p className="text-sm font-medium text-sky-300">About us</p>
+          <p className="text-sm font-medium text-sky-300 dark:text-[#A9C8EC]">About us</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">{about.title}</h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-200">{about.summary}</p>
         </div>

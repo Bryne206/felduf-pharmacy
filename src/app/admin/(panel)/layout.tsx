@@ -40,7 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="container-page flex items-center gap-4">
           <Link href="/admin" className="flex shrink-0 items-center gap-2 py-3" aria-label="Admin home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/felduf-mark.svg" alt="" className="h-7 w-7" />
+            <img src="/brand/felduf-mark.svg" alt="" className="h-7 w-auto" />
             <span className="hidden font-display font-semibold sm:inline">Admin</span>
           </Link>
           <div className="hidden min-w-0 flex-1 md:block">

@@ -19,6 +19,9 @@ import { allow } from "@/lib/ratelimit";
 export type FormState = {
   error?: string;
   ok?: boolean;
+  // Paystack checkout page. The browser goes there itself (a full page load),
+  // so coming back from Paystack (Cancel or Back) loads our pages cleanly.
+  payUrl?: string;
   // What the customer typed, sent back on errors so the form doesn't empty itself.
   values?: Record<string, string>;
   // Changes on every attempt, so the form re-fills with `values`.
@@ -107,6 +110,8 @@ async function releaseAbandonedOrder() {
 // The address the customer is using right now (live domain, or a Vercel
 // preview), so Paystack sends them back to the same site. Falls back to SITE_URL.
 async function currentOrigin() {
+  // Live site: always the real address, never a per-deployment vercel.app one.
+  if (process.env.VERCEL_ENV === "production" && process.env.SITE_URL) return config.siteUrl;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   if (!host) return config.siteUrl;
@@ -222,8 +227,9 @@ async function placeOrderInner(formData: FormData): Promise<FormState> {
         amountMinor: order.totalMinor,
         reference: order.reference,
         callbackUrl: `${await currentOrigin()}/api/paystack/callback`,
+        cancelUrl: `${await currentOrigin()}/api/paystack/callback?reference=${encodeURIComponent(order.reference)}`,
       });
-      redirect(tx.authorization_url);
+      return { ok: true, payUrl: tx.authorization_url };
     } catch (err) {
       // redirect() throws a special error that must be re-thrown
       if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;

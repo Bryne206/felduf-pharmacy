@@ -53,7 +53,7 @@ export default async function HomePage() {
 
         {/* Hero Content (kept above the overlay with relative z-10) */}
         <div className="relative z-10 px-6 py-16 md:px-12 md:py-24 max-w-2xl">
-          <p className="text-sm font-medium text-sky-300">
+          <p className="text-sm font-medium text-sky-300 dark:text-[#A9C8EC]">
             Felduf · Licensed pharmacy · Pay online · We deliver
           </p>
           <h1 className="mt-7 mb-8 text-4xl font-bold tracking-tight sm:text-5xl">
@@ -145,7 +145,7 @@ export default async function HomePage() {
 
       {/* Hospital CTA */}
       <section className="container-page py-10 sm:py-14">
-        <div className="overflow-hidden rounded-3xl bg-felduf-gradient p-6 text-white text-sign-shadow sm:p-12">
+        <div className="overflow-hidden rounded-3xl bg-felduf-gradient p-6 text-white text-sign-shadow sm:p-12 dark:bg-none dark:bg-[#26303E] dark:ring-1 dark:ring-white/10 dark:[text-shadow:none]">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-semibold sm:text-4xl">Equipping a clinic or hospital?</h2>
             <p className="mt-4 text-white/70">

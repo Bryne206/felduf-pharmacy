@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { placeOrder, type FormState } from "@/app/actions";
 import { formatMoney } from "@/lib/money";
 import Spinner from "./Spinner";
@@ -27,7 +27,21 @@ export default function CheckoutForm({
   // Saved details of a signed-in customer.
   prefill?: { name: string; phone: string; email: string; address: string; zoneId: string };
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(placeOrder, {});
+  const [state, action, isPending] = useActionState<FormState, FormData>(placeOrder, {});
+  // Online payment: go to Paystack with a normal page load.
+  useEffect(() => {
+    if (state.payUrl) window.location.assign(state.payUrl);
+  }, [state.payUrl]);
+  // Back button from Paystack can restore this page from the browser's cache
+  // with the button still saying "Opening Paystack…". Load it fresh instead.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+  const pending = isPending || Boolean(state.payUrl);
   const [zoneId, setZoneId] = useState(
     prefill?.zoneId && zones.some((z) => z.id === prefill.zoneId) ? prefill.zoneId : (zones[0]?.id ?? ""),
   );
@@ -199,7 +213,7 @@ export default function CheckoutForm({
         )}
         <button className="btn btn-primary w-full !py-3" disabled={pending || methods.length === 0}>
           {pending && <Spinner />}
-          {pending ? "Placing order…" : selected === "PAYSTACK" ? "Pay now" : "Place order"}
+          {state.payUrl ? "Opening Paystack…" : pending ? "Placing order…" : selected === "PAYSTACK" ? "Pay now" : "Place order"}
         </button>
       </aside>
     </form>

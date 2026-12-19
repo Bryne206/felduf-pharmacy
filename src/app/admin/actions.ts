@@ -14,6 +14,7 @@ import {
 import { audit } from "@/lib/audit";
 import { dummyHash, hashPassword, passwordProblem, verifyPassword } from "@/lib/password";
 import { cancelOrder, markPaid } from "@/lib/orders";
+import { paystackConfigured, verifyTransaction } from "@/lib/paystack";
 import { parseMoney } from "@/lib/money";
 import { sendOrderEmail } from "@/lib/mail";
 import { safeUrl } from "@/lib/posts";
@@ -173,9 +174,16 @@ export async function updateOrderStatus(orderId: string, formData: FormData) {
   const status = String(formData.get("status")) as OrderStatus;
   if (!STATUSES.includes(status)) return;
 
-  const before = await db.order.findUnique({ where: { id: orderId }, select: { reference: true, status: true } });
+  const before = await db.order.findUnique({ where: { id: orderId }, select: { reference: true, status: true, paymentStatus: true, paymentMethod: true } });
   if (!before) return;
   await audit(staff, "order.status", before.reference, { from: before.status, to: status });
+
+  // Paystack and bank orders only move past "Awaiting payment" once the
+  // payment is confirmed. Pay-on-delivery orders are paid at the door.
+  const paidStatuses: OrderStatus[] = ["PAID", "PROCESSING", "OUT_FOR_DELIVERY", "DELIVERED"];
+  if (before.paymentStatus !== "PAID" && before.paymentMethod !== "PAY_ON_DELIVERY" && paidStatuses.includes(status)) {
+    redirect(`/admin/orders/${orderId}?error=unpaid`);
+  }
 
   if (status === "CANCELLED") {
     await cancelOrder(orderId);
@@ -196,14 +204,22 @@ export async function updateOrderStatus(orderId: string, formData: FormData) {
   revalidatePath("/admin", "layout");
 }
 
-// For bank transfers: confirm you have seen the money.
+// Bank transfers: staff confirm they have seen the money.
+// Paystack: we ask Paystack, and only mark it paid if Paystack says it was.
 export async function confirmPayment(orderId: string) {
   const staff = await requireAdmin();
   const order = await db.order.findUnique({ where: { id: orderId } });
-  if (order) {
+  if (!order) return;
+  if (order.paymentMethod === "PAYSTACK") {
+    const tx = paystackConfigured() ? await verifyTransaction(order.reference).catch(() => null) : null;
+    if (tx?.status !== "success") {
+      redirect(`/admin/orders/${orderId}?error=not-paid`);
+    }
+    await markPaid(order.reference, tx.amount, tx.currency);
+  } else {
     await markPaid(order.reference);
-    await audit(staff, "order.mark-paid", order.reference, { method: order.paymentMethod, totalMinor: order.totalMinor });
   }
+  await audit(staff, "order.mark-paid", order.reference, { method: order.paymentMethod, totalMinor: order.totalMinor });
   revalidatePath("/admin", "layout");
 }
 

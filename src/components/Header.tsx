@@ -20,7 +20,7 @@ export default function Header() {
       <div className="container-page flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label={config.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/felduf-mark.svg" alt="" className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
+          <img src="/brand/felduf-mark.svg" alt="" className="h-9 w-auto shrink-0 sm:h-10" />
           <span className="truncate font-display text-base font-semibold leading-tight sm:text-lg">{config.name}</span>
         </Link>
 

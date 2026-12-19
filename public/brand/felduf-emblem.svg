@@ -1,48 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Felduf Pharmacy mark">
-  <defs>
-    <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F9BE44"/>
-      <stop offset="1" stop-color="#F09A1E"/>
-    </linearGradient>
-    <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8CEAF5"/>
-      <stop offset="1" stop-color="#139FC0"/>
-    </linearGradient>
-    <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3C8FEA"/>
-      <stop offset="1" stop-color="#1C5CC0"/>
-    </linearGradient>
-    <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#E7EEF5"/>
-    </linearGradient>
-    <clipPath id="capClip">
-      <rect x="166" y="168" width="180" height="74" rx="37"/>
-    </clipPath>
-  </defs>
-
-  <!-- Orange arch -->
-  <path d="M120 342 C120 214 176 150 256 150 C336 150 392 214 392 342"
-        fill="none" stroke="url(#gOrange)" stroke-width="50" stroke-linecap="round"/>
-  <path d="M120 342 C120 214 176 150 256 150 C336 150 392 214 392 342"
-        fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.25"
-        transform="translate(0 -17)"/>
-
-  <!-- Blue swoosh above the capsule -->
-  <g>
-    <path d="M196 150 C206 112 250 96 296 110 C268 116 236 130 222 162 C216 174 202 170 196 150 Z"
-          fill="url(#gBlue)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
-    <circle cx="312" cy="104" r="17" fill="url(#gBlue)" stroke="#FFFFFF" stroke-width="5"/>
-  </g>
-
-  <!-- Capsule, tilted -->
-  <g transform="rotate(-33 256 206)">
-    <g clip-path="url(#capClip)">
-      <rect x="166" y="168" width="90" height="74" fill="url(#gWhite)"/>
-      <rect x="256" y="168" width="90" height="74" fill="url(#gTeal)"/>
-      <rect x="166" y="168" width="180" height="22" fill="#FFFFFF" opacity="0.28"/>
-      <rect x="251" y="168" width="10" height="74" fill="#BFE4EE" opacity="0.5"/>
-    </g>
-    <rect x="166" y="168" width="180" height="74" rx="37" fill="none" stroke="#0C6E82" stroke-width="3" opacity="0.18"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 14 296 212" role="img" aria-label="Felduf Pharmacy"><defs>
+<linearGradient id="fdArch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDB63C"/><stop offset="1" stop-color="#EE8E12"/></linearGradient>
+<linearGradient id="fdWhite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE6EF"/></linearGradient>
+<linearGradient id="fdCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B4F0FF"/><stop offset=".45" stop-color="#4CC6F2"/><stop offset="1" stop-color="#1C93DC"/></linearGradient>
+<linearGradient id="fdFig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F86E8"/><stop offset="1" stop-color="#1A5FC8"/></linearGradient>
+<linearGradient id="fdBan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CCBF6"/><stop offset="1" stop-color="#1C86E2"/></linearGradient>
+</defs><path d="M34 214V150A126 126 0 0 1 286 150V214" fill="none" stroke="#C46F08" stroke-width="17" stroke-linecap="round" transform="translate(1.5 2)"/>
+<path d="M34 214V150A126 126 0 0 1 286 150V214" fill="none" stroke="url(#fdArch)" stroke-width="16" stroke-linecap="round"/>
+<path d="M28 214V150A132 132 0 0 1 292 150" fill="none" stroke="#FFD37A" stroke-width="2" opacity=".8"/><g transform="translate(158 130) rotate(-27) scale(1.14)">
+<path d="M-2 -26H-39A26 26 0 0 0 -39 26H-2Z" fill="url(#fdWhite)" stroke="#B7C6D6" stroke-width="1.6"/>
+<path d="M2 -26H39A26 26 0 0 1 39 26H2Z" fill="url(#fdCap)" stroke="#1878C4" stroke-width="1.6"/>
+<path d="M8 -18H38A17 17 0 0 1 52 -10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+<path d="M-8 -17H-38A17 17 0 0 0 -52 -6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+</g><circle cx="176" cy="46" r="9.5" fill="url(#fdFig)"/>
+<path d="M204 46C201 74 184 94 154 104C163 80 179 60 204 46Z" fill="url(#fdFig)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M134 70C141 83 153 88 167 84C155 93 141 92 134 70Z" fill="url(#fdFig)"/></svg>

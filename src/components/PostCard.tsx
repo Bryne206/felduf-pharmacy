@@ -13,7 +13,7 @@ export default function PostCard({ post }: { post: Post }) {
       href={`/news/${post.slug}`}
       className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-brand/40"
     >
-      <div className="relative aspect-[16/9] overflow-hidden bg-felduf-gradient">
+      <div className="relative aspect-[16/9] overflow-hidden bg-felduf-gradient dark:bg-none dark:bg-[#2A2F39]">
         {post.imageUrl ? (
           <SafeImg
             src={post.imageUrl}
@@ -22,7 +22,7 @@ export default function PostCard({ post }: { post: Post }) {
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="grid h-full w-full place-items-center bg-felduf-gradient text-white/80">
+          <div className="grid h-full w-full place-items-center bg-felduf-gradient text-white/80 dark:bg-none dark:bg-[#2A2F39]">
             <MegaphoneIcon className="h-12 w-12" />
           </div>
         )}

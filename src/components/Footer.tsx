@@ -3,14 +3,12 @@ import { config, whatsappLink } from "@/lib/config";
 
 export default function Footer() {
   return (
-    <footer className="mt-20 border-t border-white/10 bg-ink-fixed text-white/80">
+    <footer className="mt-20 border-t border-white/10 bg-ink-fixed text-white/80 dark:bg-[#121419]">
       <div className="container-page grid grid-cols-2 gap-8 py-10 md:grid-cols-4 md:gap-10 md:py-12">
         <div className="col-span-2">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-white">
-              <img src="/brand/felduf-mark.svg" alt="" className="h-8 w-8 object-contain" />
-            </span>
+            <img src="/brand/felduf-logo-full.svg" alt="" className="h-24 w-auto rounded-2xl bg-white p-2" />
             <p className="font-display text-xl font-semibold text-white">{config.name}</p>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-relaxed">

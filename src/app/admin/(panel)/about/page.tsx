@@ -14,7 +14,7 @@ export default async function AdminAboutPage({ searchParams }: { searchParams: P
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold">About us</h1>
+        <h1 className="text-2xl font-semibold">About us</h1>
         <p className="mt-1 text-sm text-muted">
           Shown on the home page and on the <Link href="/about" target="_blank" className="text-brand underline">About us page</Link>.
         </p>

@@ -222,9 +222,9 @@ export default async function ShopPage({
 
           {pages > 1 && (
             <nav className="mt-8 flex items-center justify-center gap-3 text-sm" aria-label="Pagination">
-              {page > 1 && <Link className="btn btn-ghost" href={link({ page: String(page - 1) })}>← Previous</Link>}
+              {page > 1 && <Link className="btn btn-ghost" href={link({ page: String(page - 1) })}>Previous</Link>}
               <span className="text-muted">Page {page} of {pages}</span>
-              {page < pages && <Link className="btn btn-ghost" href={link({ page: String(page + 1) })}>Next →</Link>}
+              {page < pages && <Link className="btn btn-ghost" href={link({ page: String(page + 1) })}>Next</Link>}
             </nav>
           )}
         </section>

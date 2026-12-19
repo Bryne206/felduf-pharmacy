@@ -13,7 +13,7 @@ export default async function AdminQuotes() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">Quote requests</h1>
+      <h1 className="text-2xl font-semibold">Quote requests</h1>
       <div className="space-y-4">
         {quotes.map((q) => (
           <div key={q.id} className="card p-5">

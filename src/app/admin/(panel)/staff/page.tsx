@@ -26,7 +26,7 @@ export default async function StaffPage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-semibold">Staff</h1>
+        <h1 className="text-2xl font-semibold">Staff</h1>
         <p className="mt-1 text-sm text-muted">
           Everyone signs in with their own email and password. Owners can also manage staff.
           Deactivating someone, changing their role or resetting their password signs them out at once.

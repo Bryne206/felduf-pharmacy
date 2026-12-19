@@ -26,8 +26,8 @@ export default async function AdminPostPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/news" className="text-sm text-muted hover:text-brand">← All posts</Link>
-      <h1 className="text-3xl font-semibold">{isNew ? "New post" : post!.title}</h1>
+      <Link href="/admin/news" className="text-sm text-muted hover:text-brand">Back to posts</Link>
+      <h1 className="text-2xl font-semibold">{isNew ? "New post" : post!.title}</h1>
 
       {saved && (
         <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">

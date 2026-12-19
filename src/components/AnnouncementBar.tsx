@@ -36,11 +36,11 @@ export default async function AnnouncementBar() {
         {post.summary && <span className="hidden text-white/85 md:inline">{post.summary}</span>}
         {external ? (
           <a href={href} target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
-            {label} →
+            {label}
           </a>
         ) : (
           <Link href={href} className="font-semibold underline underline-offset-2">
-            {label} →
+            {label}
           </Link>
         )}
       </div>

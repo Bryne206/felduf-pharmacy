@@ -34,7 +34,7 @@ export default function PostCard({ post }: { post: Post }) {
         <p className="text-xs text-muted">{fmtDate(post.publishedAt)}</p>
         <h3 className="mt-1 font-display text-xl font-semibold leading-snug">{post.title}</h3>
         {post.summary && <p className="mt-2 line-clamp-3 text-sm text-muted">{post.summary}</p>}
-        <span className="mt-auto pt-4 text-sm font-semibold text-brand">Read more →</span>
+        <span className="mt-auto pt-4 text-sm font-semibold text-brand">Read more</span>
       </div>
     </Link>
   );

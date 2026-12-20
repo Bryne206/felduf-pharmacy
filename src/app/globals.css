@@ -366,3 +366,7 @@ html.app-splash-out #app-splash {
     transition: opacity 1.4s ease-in-out;
   }
 }
+
+/* Our own show-password button replaces the browser one (Edge on Windows). */
+input::-ms-reveal,
+input::-ms-clear { display: none; }

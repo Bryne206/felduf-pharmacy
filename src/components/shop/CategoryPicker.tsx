@@ -19,7 +19,7 @@ function Thumb({ c, size }: { c: Choice; size: "sm" | "lg" }) {
     <span className={`grid ${box} shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-line`}>
       {c.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={c.image} alt="" loading="lazy" className={`h-full w-full ${c.uploaded ? "object-cover" : "object-contain p-0.5"}`} />
+        <img src={c.image} alt="" loading="eager" decoding="async" className={`h-full w-full ${c.uploaded ? "object-cover" : "object-contain p-0.5"}`} />
       ) : (
         <CategoryIcon slug={c.slug} kind={c.kind} className={size === "sm" ? "h-3.5 w-3.5 text-brand" : "h-6 w-6 text-brand"} />
       )}
@@ -29,6 +29,7 @@ function Thumb({ c, size }: { c: Choice; size: "sm" | "lg" }) {
 
 // One "Category" button in the shop's search row. Tapping it opens the
 // categories with their pictures; picking one shows only those products.
+// Pictures load with the page, so they are ready before the panel opens.
 export default function CategoryPicker({ choices, active, allHref }: { choices: Choice[]; active?: string; allHref: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

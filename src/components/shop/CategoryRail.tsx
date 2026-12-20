@@ -9,6 +9,8 @@ import CategoryIcon from "./CategoryIcon";
 // Round category tiles in a row that scrolls sideways. Arrows on wider screens,
 // swipe on phones. Moves along by itself until someone touches it. Each tile
 // shows the picture uploaded in admin, else a product photo, else a drawing.
+// Pictures load straight away (not lazily): tiles off to the side of the row
+// would otherwise only start loading as the row scrolls to them, and pop in late.
 export default function CategoryRail({ categories }: { categories: NavCategory[] }) {
   const rail = useRef<HTMLDivElement>(null);
   useAutoScroll(rail, { every: 3000 });
@@ -41,7 +43,7 @@ export default function CategoryRail({ categories }: { categories: NavCategory[]
                 <img
                   src={c.image}
                   alt=""
-                  loading="lazy"
+                  loading="eager" decoding="async"
                   className={`h-full w-full ${c.uploaded ? "object-cover" : "object-contain"}`}
                 />
               ) : (

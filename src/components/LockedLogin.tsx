@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import PasswordInput from "@/components/PasswordInput";
 
 // Shown instead of the login form while a visitor is locked out.
 // Counts down, keeps everything disabled, then reopens the login page by itself.
@@ -32,7 +33,7 @@ export default function LockedLogin({ seconds }: { seconds: number }) {
       </div>
       <div>
         <label className="label" htmlFor="password">Password</label>
-        <input id="password" type="password" disabled placeholder="Locked" className="input" />
+        <PasswordInput id="password" disabled placeholder="Locked" className="input" />
       </div>
       <p role="alert" className="text-sm text-red-600">
         Too many wrong attempts. You can try again in{" "}

@@ -51,7 +51,7 @@ export default async function AdminOrderPage({
       <Link href="/admin" className="text-sm text-muted hover:text-brand">Back to orders</Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{order.customerName}</h1>
+          <h1 className="break-words text-xl font-semibold sm:text-2xl">{order.customerName}</h1>
           <p className="mt-1 text-sm text-muted">
             <span className="font-mono">{order.reference}</span> · placed{" "}
             {order.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · {order.zone.name}
@@ -88,16 +88,16 @@ export default async function AdminOrderPage({
 
           <div className="card p-4 sm:p-5 text-sm">
             <h2 className="text-base font-semibold">Customer</h2>
-            <dl className="mt-3 grid grid-cols-3 gap-y-2">
-              <dt className="text-muted">Name</dt><dd className="col-span-2">{order.customerName}</dd>
-              <dt className="text-muted">Phone</dt><dd className="col-span-2">{order.phone}</dd>
-              <dt className="text-muted">Email</dt><dd className="col-span-2">{order.email}</dd>
-              <dt className="text-muted">Address</dt><dd className="col-span-2 whitespace-pre-line">{order.address}</dd>
-              {order.notes && (<><dt className="text-muted">Notes</dt><dd className="col-span-2">{order.notes}</dd></>)}
+            <dl className="mt-3 grid grid-cols-[5rem_1fr] gap-x-3 gap-y-2 [&>dd]:min-w-0 [&>dd]:break-words">
+              <dt className="text-muted">Name</dt><dd>{order.customerName}</dd>
+              <dt className="text-muted">Phone</dt><dd>{order.phone}</dd>
+              <dt className="text-muted">Email</dt><dd>{order.email}</dd>
+              <dt className="text-muted">Address</dt><dd className="whitespace-pre-line">{order.address}</dd>
+              {order.notes && (<><dt className="text-muted">Notes</dt><dd>{order.notes}</dd></>)}
             </dl>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <a href={statusChat} target="_blank" rel="noopener" className="btn btn-whatsapp">Send status update on WhatsApp</a>
-              <a href={customerChat} target="_blank" rel="noopener" className="btn btn-ghost">Message customer</a>
+            <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
+              <a href={statusChat} target="_blank" rel="noopener" className="btn btn-whatsapp !py-2">Send status on WhatsApp</a>
+              <a href={customerChat} target="_blank" rel="noopener" className="btn btn-ghost !py-2">Message customer</a>
             </div>
           </div>
 

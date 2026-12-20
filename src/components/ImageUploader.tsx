@@ -37,11 +37,14 @@ export default function ImageUploader({
   name,
   defaultValue = "",
   maxSide,
+  round = false,
 }: {
   name: string;
   defaultValue?: string;
   // Wider for banner and background photos.
   maxSide?: number;
+  // Round preview, for pictures shown in a circle (categories).
+  round?: boolean;
 }) {
   const [url, setUrl] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
@@ -72,7 +75,7 @@ export default function ImageUploader({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-4">
-        <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-brand-soft text-xs text-muted">
+        <div className={`grid h-24 w-24 shrink-0 place-items-center overflow-hidden ${round ? "rounded-full" : "rounded-xl"} border border-line bg-brand-soft text-xs text-muted`}>
           {url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={url} alt="" className="h-full w-full object-cover" />

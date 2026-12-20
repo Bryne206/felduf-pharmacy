@@ -44,11 +44,13 @@ enum QuoteStatus {
 }
 
 model Category {
-  id       String      @id @default(cuid())
-  name     String
-  slug     String      @unique
-  kind     ProductKind
-  products Product[]
+  id        String      @id @default(cuid())
+  name      String
+  slug      String      @unique
+  kind      ProductKind
+  imageUrl  String? // round picture on the home page and shop, uploaded in admin
+  sortOrder Int         @default(0) // lower comes first
+  products  Product[]
 }
 
 model Product {

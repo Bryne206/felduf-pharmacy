@@ -47,7 +47,7 @@ export default async function AdminOrderPage({
   )}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Link href="/admin" className="text-sm text-muted hover:text-brand">Back to orders</Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -70,10 +70,10 @@ export default async function AdminOrderPage({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
-          <div className="card p-6">
-            <h2 className="text-xl font-semibold">Items</h2>
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-4">
+          <div className="card p-4 sm:p-5">
+            <h2 className="text-base font-semibold">Items</h2>
             <ul className="mt-3 divide-y divide-line text-sm">
               {order.items.map((i) => (
                 <li key={i.id} className="flex justify-between py-2">
@@ -86,8 +86,8 @@ export default async function AdminOrderPage({
             </ul>
           </div>
 
-          <div className="card p-6 text-sm">
-            <h2 className="text-xl font-semibold">Customer</h2>
+          <div className="card p-4 sm:p-5 text-sm">
+            <h2 className="text-base font-semibold">Customer</h2>
             <dl className="mt-3 grid grid-cols-3 gap-y-2">
               <dt className="text-muted">Name</dt><dd className="col-span-2">{order.customerName}</dd>
               <dt className="text-muted">Phone</dt><dd className="col-span-2">{order.phone}</dd>
@@ -102,8 +102,8 @@ export default async function AdminOrderPage({
           </div>
 
           {order.prescriptionFile && (
-            <div className="card p-6">
-              <h2 className="text-xl font-semibold">Prescription</h2>
+            <div className="card p-4 sm:p-5">
+              <h2 className="text-base font-semibold">Prescription</h2>
               <a
                 href={`/admin/files/${encodeURIComponent(order.prescriptionFile)}`}
                 target="_blank"
@@ -116,9 +116,9 @@ export default async function AdminOrderPage({
           )}
         </div>
 
-        <aside className="space-y-6">
-          <form action={updateOrderStatus.bind(null, order.id)} className="card space-y-3 p-6">
-            <h2 className="text-xl font-semibold">Status</h2>
+        <aside className="space-y-4">
+          <form action={updateOrderStatus.bind(null, order.id)} className="card space-y-3 p-4 sm:p-5">
+            <h2 className="text-base font-semibold">Status</h2>
             {error === "unpaid" && (
               <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
                 This order is not paid yet. Confirm the payment first, then move it on.
@@ -133,8 +133,8 @@ export default async function AdminOrderPage({
             <p className="text-xs text-muted">Customers get an email when you mark an order out for delivery or delivered.</p>
           </form>
 
-          <div className="card space-y-3 p-6 text-sm">
-            <h2 className="text-xl font-semibold">Payment</h2>
+          <div className="card space-y-3 p-4 sm:p-5 text-sm">
+            <h2 className="text-base font-semibold">Payment</h2>
             <p>
               {order.paymentMethod.replaceAll("_", " ").toLowerCase()} ·{" "}
               <b>{order.paymentStatus === "PAID" ? "Paid" : "Unpaid"}</b>

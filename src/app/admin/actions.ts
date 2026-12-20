@@ -490,6 +490,8 @@ export async function saveZone(zoneId: string | null, formData: FormData) {
   else await db.deliveryZone.create({ data });
   await audit(staff, zoneId ? "zone.update" : "zone.create", name, { feeMinor: data.feeMinor, active: data.active });
   revalidatePath("/admin/zones");
+  // Close the edit row once saved.
+  redirect("/admin/zones");
 }
 
 export async function deleteZone(zoneId: string) {

@@ -1,7 +1,8 @@
 import { requireAdmin } from "@/lib/auth";
 import SubmitButton from "@/components/SubmitButton";
 import { db } from "@/lib/db";
-import { toInputMoney } from "@/lib/money";
+import { formatMoney, toInputMoney } from "@/lib/money";
+import Link from "next/link";
 import { deleteZone, saveZone } from "../../actions";
 
 function ZoneFields({ zone }: { zone?: { name: string; feeMinor: number; freeOverMinor: number | null; active: boolean; sortOrder: number } }) {
@@ -18,40 +19,60 @@ function ZoneFields({ zone }: { zone?: { name: string; feeMinor: number; freeOve
   );
 }
 
-export default async function AdminZones() {
+export default async function AdminZones({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   await requireAdmin();
+  const { edit } = await searchParams;
   const zones = await db.deliveryZone.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-semibold">Delivery zones</h1>
-        <p className="text-sm text-muted">
-          Flat fee per area. Leave “Free over” empty to always charge the fee.
-        </p>
+        <p className="text-sm text-muted">Flat fee per area. Leave &ldquo;Free over&rdquo; empty to always charge the fee.</p>
       </div>
 
-      <div className="space-y-3">
+      <ul className="card divide-y divide-line">
         {zones.map((z) => (
-          <div key={z.id} className="card flex flex-wrap items-center gap-3 p-4">
-            <form action={saveZone.bind(null, z.id)} className="grid flex-1 items-center gap-3 sm:grid-cols-6">
-              <ZoneFields zone={z} />
-              <SubmitButton className="btn btn-ghost !py-2">Save</SubmitButton>
-            </form>
-            <form action={deleteZone.bind(null, z.id)}>
-              <SubmitButton className="btn btn-danger !py-2" confirm="Delete this delivery zone?">Delete</SubmitButton>
-            </form>
-          </div>
+          <li key={z.id} className="px-4 py-2.5">
+            <div className="flex items-center gap-3">
+              <div className={`min-w-0 flex-1 ${z.active ? "" : "opacity-60"}`}>
+                <p className="truncate text-sm font-semibold">
+                  {z.name}
+                  {!z.active && <span className="ml-2 rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted">Off</span>}
+                </p>
+                <p className="text-xs text-muted">
+                  {formatMoney(z.feeMinor)}
+                  {z.freeOverMinor != null && `, free over ${formatMoney(z.freeOverMinor)}`}
+                </p>
+              </div>
+              <Link href={edit === z.id ? "/admin/zones" : `/admin/zones?edit=${z.id}`} className="btn btn-ghost !px-3 !py-1.5 text-sm">
+                {edit === z.id ? "Close" : "Edit"}
+              </Link>
+              <form action={deleteZone.bind(null, z.id)}>
+                <SubmitButton className="btn btn-danger !px-3 !py-1.5 text-sm" confirm="Delete this delivery zone?">Delete</SubmitButton>
+              </form>
+            </div>
+            {edit === z.id && (
+              <form action={saveZone.bind(null, z.id)} className="mt-3 grid items-center gap-2 border-t border-line pt-3 sm:grid-cols-6">
+                <ZoneFields zone={z} />
+                <SubmitButton className="btn btn-primary !py-2">Save</SubmitButton>
+              </form>
+            )}
+          </li>
         ))}
-      </div>
+        {zones.length === 0 && <li className="p-8 text-center text-sm text-muted">No zones yet.</li>}
+      </ul>
 
-      <div className="card p-4">
-        <h2 className="mb-3 font-semibold">Add a zone</h2>
-        <form action={saveZone.bind(null, null)} className="grid items-center gap-3 sm:grid-cols-6">
+      <details className="card group">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          Add a zone
+          <span className="text-muted transition group-open:rotate-180" aria-hidden>⌄</span>
+        </summary>
+        <form action={saveZone.bind(null, null)} className="grid items-center gap-2 border-t border-line px-4 py-3 sm:grid-cols-6">
           <ZoneFields />
           <SubmitButton className="btn btn-primary !py-2">Add</SubmitButton>
         </form>
-      </div>
+      </details>
     </div>
   );
 }

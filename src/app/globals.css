@@ -346,3 +346,23 @@ html.app-splash-out #app-splash {
     animation: none;
   }
 }
+
+/* Home hero photos (HeroSlides.tsx): slow fade between photos, each one
+   easing out of a slight zoom while it is showing. */
+.hero-slide {
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 1.4s ease-in-out, transform 7.5s linear;
+  will-change: opacity, transform;
+}
+.hero-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide,
+  .hero-slide.is-active {
+    transform: none;
+    transition: opacity 1.4s ease-in-out;
+  }
+}

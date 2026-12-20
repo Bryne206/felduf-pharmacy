@@ -8,12 +8,21 @@ import StorefrontSign from "@/components/StorefrontSign";
 import ProductCard from "@/components/ProductCard";
 import CategoryRail from "@/components/shop/CategoryRail";
 import Rail from "@/components/shop/Rail";
+import HeroSlides from "@/components/home/HeroSlides";
 import { getNavCategories } from "@/lib/nav";
 import { config, whatsappLink } from "@/lib/config";
 import { formatMoney } from "@/lib/money";
 
 // Cached and refreshed every minute; admin changes refresh it straight away.
 export const revalidate = 60;
+
+// Hero background photos, shown in this order. Files live in public/images/ (2-4 are free Unsplash photos).
+const HERO_IMAGES = [
+  "/images/hero-pharmacy.webp",
+  "/images/hero/hero-2.webp",
+  "/images/hero/hero-3.webp",
+  "/images/hero/hero-4.webp",
+];
 
 async function retryQuery<T>(fn: () => Promise<T>, retries = 2, delayMs = 500): Promise<T> {
   try {
@@ -70,17 +79,8 @@ export default async function HomePage() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden bg-slate-600 text-white min-h-[24rem] md:min-h-[30rem]">
-        {/* A real <img> (not a CSS background) so the browser starts loading it straight away */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-pharmacy.webp"
-          alt=""
-          width={1920}
-          height={1280}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        {/* Four photos that fade into each other, round and round */}
+        <HeroSlides images={HERO_IMAGES} />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/40" />
 
         <div className="relative z-10 px-6 py-14 md:px-12 md:py-20 max-w-2xl">

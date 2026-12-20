@@ -1,65 +1,125 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import SubmitButton from "@/components/SubmitButton";
-import { deleteCategory, saveCategory } from "../../actions";
+import ImageUploader from "@/components/ImageUploader";
+import CategoryIcon from "@/components/shop/CategoryIcon";
+import { deleteCategory, moveCategory, saveCategory } from "../../actions";
+
+type Cat = { id: string; name: string; kind: "MEDICINE" | "EQUIPMENT"; imageUrl: string | null };
+
+// Name, type and picture. Used for adding and for changing a category.
+function CategoryForm({ cat, cancel }: { cat?: Cat; cancel?: boolean }) {
+  return (
+    <form action={saveCategory.bind(null, cat?.id ?? null)} className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-[1fr_15rem]">
+        <div>
+          <label className="label" htmlFor={`name-${cat?.id ?? "new"}`}>Name</label>
+          <input id={`name-${cat?.id ?? "new"}`} name="name" required defaultValue={cat?.name} placeholder="For example: First Aid" className="input" />
+        </div>
+        <div>
+          <label className="label" htmlFor={`kind-${cat?.id ?? "new"}`}>Type</label>
+          <select id={`kind-${cat?.id ?? "new"}`} name="kind" defaultValue={cat?.kind ?? "MEDICINE"} className="input">
+            <option value="MEDICINE">Medicine and wellness</option>
+            <option value="EQUIPMENT">Equipment</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <p className="label">Picture</p>
+        <ImageUploader name="imageUrl" defaultValue={cat?.imageUrl ?? ""} maxSide={800} round />
+        <p className="mt-2 text-xs text-muted">Shown in a circle, so a square photo with the item in the middle looks best.</p>
+      </div>
+      <div className="flex gap-2">
+        <SubmitButton className="btn btn-primary !py-2">{cat ? "Save changes" : "Add category"}</SubmitButton>
+        {cancel && <Link href="/admin/categories" className="btn btn-ghost !py-2">Cancel</Link>}
+      </div>
+    </form>
+  );
+}
 
 export default async function AdminCategories({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; deleted?: string; error?: string; edit?: string }>;
 }) {
   await requireAdmin();
-  const { saved, deleted, error } = await searchParams;
+  const { saved, deleted, error, edit } = await searchParams;
   const categories = await db.category.findMany({
-    orderBy: [{ kind: "asc" }, { name: "asc" }],
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     include: { _count: { select: { products: true } } },
   });
 
   const errors: Record<string, string> = {
     empty: "Please type a category name.",
     duplicate: "A category with that name already exists.",
-    used: "That category still has products. Move or delete them first.",
+    used: "That category still has products. Move them to another category first.",
   };
+  const notice = saved === "new" ? "Category added." : saved ? "Category saved." : deleted ? "Category deleted." : "";
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Categories</h1>
-        <p className="text-sm text-muted">Every product belongs to one category, for example “Pain relief” or “Hospital beds”.</p>
+        <p className="text-sm text-muted">
+          Every product belongs to one category. They show in this order on the home page, in the shop and in the menu.
+        </p>
       </div>
 
-      {(saved || deleted) && (
-        <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{saved ? "Category added." : "Category deleted."}</p>
-      )}
+      {notice && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{errors[error] ?? "Something went wrong."}</p>}
+
+      <div className="space-y-2">
+        {categories.map((c, i) => (
+          <div key={c.id} className="card p-3 sm:p-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-line">
+                {c.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.imageUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <CategoryIcon slug={c.slug} kind={c.kind} className="h-6 w-6 text-brand/70" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{c.name}</p>
+                <p className="text-xs text-muted">
+                  {c.kind === "MEDICINE" ? "Medicine and wellness" : "Equipment"}, {c._count.products} product{c._count.products === 1 ? "" : "s"}
+                  {!c.imageUrl && ", no picture yet"}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <form action={moveCategory.bind(null, c.id, -1)}>
+                  <button className="btn btn-ghost !px-2.5 !py-2" disabled={i === 0} aria-label={`Move ${c.name} up`} title="Move up">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden><path d="m6 15 6-6 6 6" /></svg>
+                  </button>
+                </form>
+                <form action={moveCategory.bind(null, c.id, 1)}>
+                  <button className="btn btn-ghost !px-2.5 !py-2" disabled={i === categories.length - 1} aria-label={`Move ${c.name} down`} title="Move down">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                </form>
+                <Link href={edit === c.id ? "/admin/categories" : `/admin/categories?edit=${c.id}`} className="btn btn-ghost !py-2">
+                  {edit === c.id ? "Close" : "Edit"}
+                </Link>
+                <form action={deleteCategory.bind(null, c.id)}>
+                  <SubmitButton className="btn btn-danger !py-2" confirm={`Delete ${c.name}?`}>Delete</SubmitButton>
+                </form>
+              </div>
+            </div>
+            {edit === c.id && (
+              <div className="mt-4 border-t border-line pt-4">
+                <CategoryForm cat={c} cancel />
+              </div>
+            )}
+          </div>
+        ))}
+        {categories.length === 0 && <p className="text-muted">No categories yet. Add one below.</p>}
+      </div>
 
       <div className="card p-4">
         <h2 className="mb-3 font-semibold">Add a category</h2>
-        <form action={saveCategory} className="grid items-center gap-3 sm:grid-cols-[1fr_12rem_auto]">
-          <input name="name" required placeholder="Category name" className="input" aria-label="Category name" />
-          <select name="kind" className="input" aria-label="Type">
-            <option value="MEDICINE">Medicine</option>
-            <option value="EQUIPMENT">Equipment</option>
-          </select>
-          <SubmitButton className="btn btn-primary !py-2">Add</SubmitButton>
-        </form>
-      </div>
-
-      <div className="space-y-3">
-        {categories.map((c) => (
-          <div key={c.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-            <div>
-              <p className="font-semibold">{c.name}</p>
-              <p className="text-xs text-muted">
-                {c.kind === "MEDICINE" ? "Medicine" : "Equipment"} · {c._count.products} product{c._count.products === 1 ? "" : "s"}
-              </p>
-            </div>
-            <form action={deleteCategory.bind(null, c.id)}>
-              <SubmitButton className="btn btn-danger !py-2" confirm="Delete this category?">Delete</SubmitButton>
-            </form>
-          </div>
-        ))}
-        {categories.length === 0 && <p className="text-muted">No categories yet. Add one above.</p>}
+        <CategoryForm />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 // Demo data so the site looks alive on first run. Safe to run more than once.
 //   npm run db:seed
 import { PrismaClient, type ProductKind } from "@prisma/client";
+import { CATEGORIES } from "../src/lib/categories";
 
 const db = new PrismaClient();
 
@@ -11,24 +12,14 @@ const months = (n: number) => {
 };
 
 async function main() {
-  const categories: [string, string, ProductKind][] = [
-    ["Pain & Fever", "pain-fever", "MEDICINE"],
-    ["Antibiotics", "antibiotics", "MEDICINE"],
-    ["Vitamins & Supplements", "vitamins", "MEDICINE"],
-    ["Diabetes Care", "diabetes-care", "MEDICINE"],
-    ["Patient Monitoring", "patient-monitoring", "EQUIPMENT"],
-    ["Respiratory", "respiratory", "EQUIPMENT"],
-    ["Hospital Furniture", "hospital-furniture", "EQUIPMENT"],
-    ["Diagnostics", "diagnostics", "EQUIPMENT"],
-  ];
   const cat: Record<string, string> = {};
-  for (const [name, slug, kind] of categories) {
-    const c = await db.category.upsert({
-      where: { slug },
+  for (const [i, c] of CATEGORIES.entries()) {
+    const row = await db.category.upsert({
+      where: { slug: c.slug },
       update: {},
-      create: { name, slug, kind },
+      create: { name: c.name, slug: c.slug, kind: c.kind, sortOrder: i },
     });
-    cat[slug] = c.id;
+    cat[c.slug] = row.id;
   }
 
   const zones = [
@@ -49,18 +40,18 @@ async function main() {
   };
 
   const products: Seed[] = [
-    { name: "Paracetamol Tablets", slug: "paracetamol-500mg", kind: "MEDICINE", category: "pain-fever", brand: "PharmaCo", strength: "500mg", packSize: "Pack of 20 tablets", price: 6.5, description: "Relief from mild to moderate pain and fever. Always follow the dosage on the leaflet.", batches: [{ batchNo: "PC-2411", qty: 120, expiry: months(14) }, { batchNo: "PC-2503", qty: 200, expiry: months(22) }] },
-    { name: "Ibuprofen Tablets", slug: "ibuprofen-400mg", kind: "MEDICINE", category: "pain-fever", brand: "PharmaCo", strength: "400mg", packSize: "Pack of 24 tablets", price: 14, description: "Anti-inflammatory pain relief. Take with food.", batches: [{ batchNo: "IB-2502", qty: 80, expiry: months(18) }] },
-    { name: "Amoxicillin Capsules", slug: "amoxicillin-500mg", kind: "MEDICINE", category: "antibiotics", brand: "MediGen", strength: "500mg", packSize: "Box of 21 capsules", price: 38, rx: true, description: "Antibiotic for bacterial infections. Prescription required.", batches: [{ batchNo: "AM-2410", qty: 40, expiry: months(10) }, { batchNo: "AM-2506", qty: 60, expiry: months(20) }] },
-    { name: "Vitamin C Effervescent", slug: "vitamin-c-1000mg", kind: "MEDICINE", category: "vitamins", brand: "VitaWell", strength: "1000mg", packSize: "Tube of 20 tablets", price: 28, description: "Daily immune support in a refreshing orange flavour.", batches: [{ batchNo: "VC-2412", qty: 90, expiry: months(16) }] },
-    { name: "Multivitamin Adult", slug: "multivitamin-adult", kind: "MEDICINE", category: "vitamins", brand: "VitaWell", packSize: "Bottle of 60 tablets", price: 55, description: "Complete daily multivitamin and mineral formula.", batches: [{ batchNo: "MV-2501", qty: 3, expiry: months(2) }, { batchNo: "MV-2507", qty: 50, expiry: months(24) }] },
-    { name: "Metformin Tablets", slug: "metformin-500mg", kind: "MEDICINE", category: "diabetes-care", brand: "MediGen", strength: "500mg", packSize: "Box of 60 tablets", price: 32, rx: true, description: "Used in the management of type 2 diabetes. Prescription required.", batches: [{ batchNo: "MF-2503", qty: 70, expiry: months(19) }] },
-    { name: "Blood Glucose Test Strips", slug: "glucose-test-strips", kind: "MEDICINE", category: "diabetes-care", brand: "GlucoCheck", packSize: "Box of 50 strips", price: 120, description: "Test strips compatible with GlucoCheck meters.", batches: [{ batchNo: "GS-2504", qty: 35, expiry: months(12) }] },
-    { name: "Digital Blood Pressure Monitor", slug: "digital-bp-monitor", kind: "EQUIPMENT", category: "diagnostics", brand: "CardioSense", price: 350, warranty: 12, description: "Upper-arm automatic blood pressure monitor with large display and memory for two users.", specs: { Display: "Large LCD", Memory: "2 × 90 readings", Power: "4 × AA or USB", Cuff: "22–42 cm" }, batches: [{ batchNo: "BP-2025-A", qty: 12 }] },
-    { name: "Oxygen Concentrator 5L", slug: "oxygen-concentrator-5l", kind: "EQUIPMENT", category: "respiratory", brand: "OxyLife", price: 6800, warranty: 24, description: "Continuous-flow oxygen concentrator for home and clinic use. Quiet operation.", specs: { "Flow rate": "0.5–5 L/min", Purity: "93% ± 3%", Power: "220V / 50Hz", Noise: "< 45 dB", Weight: "14 kg" }, batches: [{ batchNo: "OC-2025-B", qty: 4, serial: "OL5-00421…00424" }] },
-    { name: "Patient Monitor – 5 Parameter", slug: "patient-monitor-5-parameter", kind: "EQUIPMENT", category: "patient-monitoring", brand: "VitalView", price: 0, quoteOnly: true, warranty: 24, description: "Bedside monitor for ECG, SpO₂, NIBP, temperature and respiration. Ideal for wards and theatres. Contact us for hospital pricing.", specs: { Screen: "12.1″ colour TFT", Parameters: "ECG, SpO₂, NIBP, TEMP, RESP", Battery: "Up to 4 hours", Alarms: "Audio + visual" }, batches: [{ batchNo: "PM-2025-C", qty: 6 }] },
-    { name: "Electric Hospital Bed (3-function)", slug: "electric-hospital-bed-3-function", kind: "EQUIPMENT", category: "hospital-furniture", brand: "CareBed", price: 0, quoteOnly: true, warranty: 18, description: "Three-function electric bed with side rails, castors and mattress. Bulk and hospital orders welcome.", specs: { Functions: "Back, knee, height", "Safe working load": "250 kg", Frame: "Powder-coated steel", Rails: "Fold-down, both sides" }, batches: [{ batchNo: "HB-2025-D", qty: 10 }] },
-    { name: "Pulse Oximeter (Fingertip)", slug: "pulse-oximeter-fingertip", kind: "EQUIPMENT", category: "diagnostics", brand: "CardioSense", price: 120, warranty: 6, description: "Quick SpO₂ and pulse rate readings with an OLED display.", specs: { Display: "OLED", Range: "SpO₂ 70–100%", Power: "2 × AAA" }, batches: [{ batchNo: "PO-2025-E", qty: 40 }] },
+    { name: "Paracetamol Tablets", slug: "paracetamol-500mg", kind: "MEDICINE", category: "pain-management", brand: "PharmaCo", strength: "500mg", packSize: "Pack of 20 tablets", price: 6.5, description: "Relief from mild to moderate pain and fever. Always follow the dosage on the leaflet.", batches: [{ batchNo: "PC-2411", qty: 120, expiry: months(14) }, { batchNo: "PC-2503", qty: 200, expiry: months(22) }] },
+    { name: "Ibuprofen Tablets", slug: "ibuprofen-400mg", kind: "MEDICINE", category: "pain-management", brand: "PharmaCo", strength: "400mg", packSize: "Pack of 24 tablets", price: 14, description: "Anti-inflammatory pain relief. Take with food.", batches: [{ batchNo: "IB-2502", qty: 80, expiry: months(18) }] },
+    { name: "Amoxicillin Capsules", slug: "amoxicillin-500mg", kind: "MEDICINE", category: "cough-cold-flu", brand: "MediGen", strength: "500mg", packSize: "Box of 21 capsules", price: 38, rx: true, description: "Antibiotic for bacterial infections. Prescription required.", batches: [{ batchNo: "AM-2410", qty: 40, expiry: months(10) }, { batchNo: "AM-2506", qty: 60, expiry: months(20) }] },
+    { name: "Vitamin C Effervescent", slug: "vitamin-c-1000mg", kind: "MEDICINE", category: "vitamins-supplements", brand: "VitaWell", strength: "1000mg", packSize: "Tube of 20 tablets", price: 28, description: "Daily immune support in a refreshing orange flavour.", batches: [{ batchNo: "VC-2412", qty: 90, expiry: months(16) }] },
+    { name: "Multivitamin Adult", slug: "multivitamin-adult", kind: "MEDICINE", category: "vitamins-supplements", brand: "VitaWell", packSize: "Bottle of 60 tablets", price: 55, description: "Complete daily multivitamin and mineral formula.", batches: [{ batchNo: "MV-2501", qty: 3, expiry: months(2) }, { batchNo: "MV-2507", qty: 50, expiry: months(24) }] },
+    { name: "Metformin Tablets", slug: "metformin-500mg", kind: "MEDICINE", category: "diet-fitness", brand: "MediGen", strength: "500mg", packSize: "Box of 60 tablets", price: 32, rx: true, description: "Used in the management of type 2 diabetes. Prescription required.", batches: [{ batchNo: "MF-2503", qty: 70, expiry: months(19) }] },
+    { name: "Blood Glucose Test Strips", slug: "glucose-test-strips", kind: "MEDICINE", category: "medical-devices", brand: "GlucoCheck", packSize: "Box of 50 strips", price: 120, description: "Test strips compatible with GlucoCheck meters.", batches: [{ batchNo: "GS-2504", qty: 35, expiry: months(12) }] },
+    { name: "Digital Blood Pressure Monitor", slug: "digital-bp-monitor", kind: "EQUIPMENT", category: "medical-devices", brand: "CardioSense", price: 350, warranty: 12, description: "Upper-arm automatic blood pressure monitor with large display and memory for two users.", specs: { Display: "Large LCD", Memory: "2 × 90 readings", Power: "4 × AA or USB", Cuff: "22–42 cm" }, batches: [{ batchNo: "BP-2025-A", qty: 12 }] },
+    { name: "Oxygen Concentrator 5L", slug: "oxygen-concentrator-5l", kind: "EQUIPMENT", category: "medical-devices", brand: "OxyLife", price: 6800, warranty: 24, description: "Continuous-flow oxygen concentrator for home and clinic use. Quiet operation.", specs: { "Flow rate": "0.5–5 L/min", Purity: "93% ± 3%", Power: "220V / 50Hz", Noise: "< 45 dB", Weight: "14 kg" }, batches: [{ batchNo: "OC-2025-B", qty: 4, serial: "OL5-00421…00424" }] },
+    { name: "Patient Monitor – 5 Parameter", slug: "patient-monitor-5-parameter", kind: "EQUIPMENT", category: "medical-devices", brand: "VitalView", price: 0, quoteOnly: true, warranty: 24, description: "Bedside monitor for ECG, SpO₂, NIBP, temperature and respiration. Ideal for wards and theatres. Contact us for hospital pricing.", specs: { Screen: "12.1″ colour TFT", Parameters: "ECG, SpO₂, NIBP, TEMP, RESP", Battery: "Up to 4 hours", Alarms: "Audio + visual" }, batches: [{ batchNo: "PM-2025-C", qty: 6 }] },
+    { name: "Electric Hospital Bed (3-function)", slug: "electric-hospital-bed-3-function", kind: "EQUIPMENT", category: "medical-devices", brand: "CareBed", price: 0, quoteOnly: true, warranty: 18, description: "Three-function electric bed with side rails, castors and mattress. Bulk and hospital orders welcome.", specs: { Functions: "Back, knee, height", "Safe working load": "250 kg", Frame: "Powder-coated steel", Rails: "Fold-down, both sides" }, batches: [{ batchNo: "HB-2025-D", qty: 10 }] },
+    { name: "Pulse Oximeter (Fingertip)", slug: "pulse-oximeter-fingertip", kind: "EQUIPMENT", category: "medical-devices", brand: "CardioSense", price: 120, warranty: 6, description: "Quick SpO₂ and pulse rate readings with an OLED display.", specs: { Display: "OLED", Range: "SpO₂ 70–100%", Power: "2 × AAA" }, batches: [{ batchNo: "PO-2025-E", qty: 40 }] },
   ];
 
   for (const p of products) {

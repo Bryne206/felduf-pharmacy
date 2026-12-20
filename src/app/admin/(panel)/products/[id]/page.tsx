@@ -26,7 +26,7 @@ export default async function AdminProductPage({
           where: { id },
           include: { batches: { orderBy: { expiryDate: "asc" } } },
         }),
-    db.category.findMany({ orderBy: { name: "asc" } }),
+    db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
   ]);
   if (!isNew && !product) notFound();
 

@@ -23,7 +23,10 @@ export default function Rail({
   maxOnGrid?: number; // on the grid (desktop), show only this many
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useAutoScroll(ref, { enabled: auto, every });
+  // Auto rows loop endlessly: on phones, where they scroll, the cards are drawn
+  // twice (the grid on bigger screens never overflows, so it shows them once).
+  const { loop } = useAutoScroll(ref, { enabled: auto, every, count: auto ? children.length : 0 });
+  const items = loop ? [...children, ...children] : children;
   return (
     <div
       ref={ref}
@@ -31,10 +34,11 @@ export default function Rail({
       aria-label={label}
       className={`-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden md:mx-0 md:overflow-visible md:px-0 md:pb-0 ${gridClass}`}
     >
-      {children.map((child, i) => (
+      {items.map((child, i) => (
         <div
           key={i}
-          className={`flex shrink-0 snap-start md:w-auto [&>*]:w-full ${itemClass} ${maxOnGrid !== undefined && i >= maxOnGrid ? "md:hidden" : ""}`}
+          aria-hidden={i >= children.length || undefined}
+          className={`flex shrink-0 snap-start md:w-auto [&>*]:w-full ${itemClass} ${(maxOnGrid !== undefined && i >= maxOnGrid) || i >= children.length ? "md:hidden" : ""}`}
         >
           {child}
         </div>

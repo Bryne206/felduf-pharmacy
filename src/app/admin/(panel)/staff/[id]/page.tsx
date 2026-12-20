@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { activityTime, describeActivity } from "@/lib/activity";
 import { saveProfile } from "../../../actions";
 import Avatar from "@/components/staff/Avatar";
 import ProfileForm from "@/components/staff/ProfileForm";
@@ -27,6 +28,8 @@ export default async function StaffProfilePage({
     db.auditLog.count({ where: { userId: id, createdAt: { gte: since } } }),
   ]);
   if (!u) notFound();
+  const lines = await describeActivity(recent);
+  const now = new Date();
   const phoneDigits = u.phone?.replace(/\D/g, "").replace(/^0/, "233");
 
   return (
@@ -74,10 +77,12 @@ export default async function StaffProfilePage({
           <p className="card p-4 sm:p-5 text-sm text-muted">Nothing yet.</p>
         ) : (
           <ul className="card divide-y divide-line text-sm">
-            {recent.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5">
-                <span><span className="font-medium">{r.action}</span>{r.target && <span className="ml-2 font-mono text-xs text-muted">{r.target}</span>}</span>
-                <span className="text-xs text-muted">{when(r.createdAt)}</span>
+            {lines.map((l) => (
+              <li key={l.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
+                <span className="min-w-0 first-letter:uppercase">
+                  {l.href ? <Link href={l.href} className="hover:text-brand hover:underline">{l.text}</Link> : l.text}
+                </span>
+                <span className="shrink-0 whitespace-nowrap text-xs text-muted">{activityTime(l.createdAt, now)}</span>
               </li>
             ))}
           </ul>

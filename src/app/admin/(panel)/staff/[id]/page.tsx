@@ -33,25 +33,30 @@ export default async function StaffProfilePage({
     <div className="max-w-4xl space-y-5">
       <Link href="/admin/staff" className="text-sm text-muted hover:text-brand">Back to staff</Link>
 
-      <section className="card flex flex-col gap-4 p-4 sm:p-5 sm:flex-row sm:items-center">
-        <Avatar name={u.name} avatarKey={u.avatarKey} className="h-16 w-16 text-xl sm:h-20 sm:w-20 sm:text-2xl" />
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold">{u.name}</h1>
-            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">{u.role === "OWNER" ? "Owner" : "Staff"}</span>
-            {!u.active && <span className="rounded-full bg-line px-2.5 py-0.5 text-xs font-semibold text-muted">Inactive</span>}
-            {u.id === me.id && <span className="text-xs text-muted">(you)</span>}
-          </div>
-          {u.jobTitle && <p className="text-muted">{u.jobTitle}</p>}
-          <p className="text-sm"><a href={`mailto:${u.email}`} className="hover:text-brand">{u.email}</a>{u.phone && <> · <a href={`tel:${u.phone}`} className="hover:text-brand">{u.phone}</a></>}</p>
-          {u.bio && <p className="whitespace-pre-line pt-2 text-sm">{u.bio}</p>}
-          {phoneDigits && (
-            <div className="flex flex-wrap gap-2 pt-3">
-              <a href={`tel:${u.phone}`} className="btn btn-ghost !py-1.5">Call</a>
-              <a href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener" className="btn btn-ghost !py-1.5">WhatsApp</a>
+      <section className="card space-y-3 p-4 sm:p-5">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Avatar name={u.name} avatarKey={u.avatarKey} className="h-14 w-14 shrink-0 text-lg sm:h-20 sm:w-20 sm:text-2xl" />
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-xl font-semibold leading-tight sm:text-2xl">{u.name}</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">{u.role === "OWNER" ? "Owner" : "Staff"}</span>
+              {!u.active && <span className="rounded-full bg-line px-2 py-0.5 text-xs font-semibold text-muted">Inactive</span>}
+              {u.id === me.id && <span className="text-xs text-muted">(you)</span>}
+              {u.jobTitle && <span className="text-sm text-muted">{u.jobTitle}</span>}
             </div>
-          )}
+          </div>
         </div>
+        <p className="break-words text-sm">
+          <a href={`mailto:${u.email}`} className="hover:text-brand">{u.email}</a>
+          {u.phone && <> · <a href={`tel:${u.phone}`} className="hover:text-brand">{u.phone}</a></>}
+        </p>
+        {u.bio && <p className="whitespace-pre-line text-sm">{u.bio}</p>}
+        {phoneDigits && (
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <a href={`tel:${u.phone}`} className="btn btn-ghost !py-2">Call</a>
+            <a href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener" className="btn btn-whatsapp !py-2">WhatsApp</a>
+          </div>
+        )}
       </section>
 
       <p className="text-sm text-muted">

@@ -12,6 +12,7 @@ import {
   type AccountState,
 } from "@/app/account/actions";
 import Spinner from "../Spinner";
+import PasswordInput from "@/components/PasswordInput";
 
 function Notice({ state }: { state: AccountState }) {
   if (state.error) return <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{state.error}</p>;
@@ -43,7 +44,7 @@ export function SignInForm({ next }: { next?: string }) {
           <label className="label" htmlFor="password">Password</label>
           <Link href="/account/forgot" className="text-xs text-brand hover:underline">Forgot password?</Link>
         </div>
-        <input id="password" name="password" type="password" required autoComplete="current-password" className="input" />
+        <PasswordInput id="password" name="password" required autoComplete="current-password" className="input" />
       </div>
       <Notice state={state} />
       <Submit pending={pending}>{pending ? "Signing in…" : "Sign in"}</Submit>
@@ -71,7 +72,7 @@ export function RegisterForm({ next }: { next?: string }) {
       </div>
       <div>
         <label className="label" htmlFor="password">Password (10+ characters)</label>
-        <input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" className="input" />
+        <PasswordInput id="password" name="password" required minLength={10} autoComplete="new-password" className="input" />
       </div>
       <Notice state={state} />
       <Submit pending={pending}>{pending ? "Creating account…" : "Create account"}</Submit>
@@ -118,7 +119,7 @@ export function ForgotForm() {
         </div>
         <div>
           <label className="label" htmlFor="password">New password (10+ characters)</label>
-          <input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" className="input" />
+          <PasswordInput id="password" name="password" required minLength={10} autoComplete="new-password" className="input" />
         </div>
         <Notice state={reset} />
         <Submit pending={saving}>{saving ? "Saving…" : "Save new password"}</Submit>
@@ -184,11 +185,11 @@ export function PasswordForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="current">Current password</label>
-          <input id="current" name="current" type="password" required autoComplete="current-password" className="input" />
+          <PasswordInput id="current" name="current" required autoComplete="current-password" className="input" />
         </div>
         <div>
           <label className="label" htmlFor="next">New password</label>
-          <input id="next" name="next" type="password" required minLength={10} autoComplete="new-password" className="input" />
+          <PasswordInput id="next" name="next" required minLength={10} autoComplete="new-password" className="input" />
         </div>
       </div>
       <Notice state={state} />

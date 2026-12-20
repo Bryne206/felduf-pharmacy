@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   description:
     "Order genuine medicines and hospital equipment online. Pay with mobile money or card and we deliver.",
   applicationName: config.name,
+  // Google Search Console ownership check (HTML tag method).
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   appleWebApp: {
     capable: true,
     title: "Felduf",

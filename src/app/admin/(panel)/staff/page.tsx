@@ -4,6 +4,7 @@ import { createStaff, updateStaff } from "../../actions";
 import Link from "next/link";
 import SubmitButton from "@/components/SubmitButton";
 import Avatar from "@/components/staff/Avatar";
+import PasswordInput from "@/components/PasswordInput";
 
 export const metadata = { title: "Staff" };
 
@@ -69,7 +70,7 @@ export default async function StaffPage({
                 </label>
                 <label className="text-xs text-muted">
                   New password
-                  <input type="password" name="password" placeholder="Leave blank to keep" autoComplete="new-password" className="input mt-1 !py-1.5" />
+                  <PasswordInput name="password" placeholder="Leave blank to keep" autoComplete="new-password" wrapperClassName="mt-1" className="input !py-1.5" />
                 </label>
                 <label className="flex items-center gap-2 pb-2 text-sm">
                   <input type="checkbox" name="active" defaultChecked={u.active} className="h-4 w-4 accent-brand" /> Active
@@ -98,7 +99,7 @@ export default async function StaffPage({
             </div>
             <div>
               <label className="label" htmlFor="password">Temporary password</label>
-              <input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" className="input" />
+              <PasswordInput id="password" name="password" required minLength={10} autoComplete="new-password" className="input" />
             </div>
             <div>
               <label className="label" htmlFor="role">Role</label>

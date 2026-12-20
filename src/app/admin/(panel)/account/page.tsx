@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { changeOwnPassword, saveProfile, signOutEverywhere } from "../../actions";
 import ProfileForm from "@/components/staff/ProfileForm";
 import SubmitButton from "@/components/SubmitButton";
+import PasswordInput from "@/components/PasswordInput";
 
 export const metadata = { title: "My account" };
 
@@ -38,11 +39,11 @@ export default async function AccountPage({
         <h2 className="text-base font-semibold">Change password</h2>
         <div>
           <label className="label" htmlFor="current">Current password</label>
-          <input id="current" name="current" type="password" required autoComplete="current-password" className="input" />
+          <PasswordInput id="current" name="current" required autoComplete="current-password" className="input" />
         </div>
         <div>
           <label className="label" htmlFor="next">New password (10+ characters)</label>
-          <input id="next" name="next" type="password" required minLength={10} autoComplete="new-password" className="input" />
+          <PasswordInput id="next" name="next" required minLength={10} autoComplete="new-password" className="input" />
         </div>
         {error && (
           <p role="alert" className="text-sm text-red-600">

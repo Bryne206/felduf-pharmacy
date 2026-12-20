@@ -4,6 +4,7 @@ import LockedLogin from "@/components/LockedLogin";
 import { lockedSeconds } from "@/lib/ratelimit";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PasswordInput from "@/components/PasswordInput";
 
 function BackLink() {
   return (
@@ -66,11 +67,11 @@ export default async function LoginPage({
           </div>
           <div>
             <label className="label" htmlFor="password">New password (10+ characters)</label>
-            <input id="password" name="password" type="password" required minLength={10} autoComplete="new-password" className="input" />
+            <PasswordInput id="password" name="password" required minLength={10} autoComplete="new-password" className="input" />
           </div>
           <div>
             <label className="label" htmlFor="setupPassword">Current shared admin password</label>
-            <input id="setupPassword" name="setupPassword" type="password" required autoComplete="off" className="input" />
+            <PasswordInput id="setupPassword" name="setupPassword" required autoComplete="off" className="input" />
           </div>
           {message && <p role="alert" className="text-sm text-red-600">{message}</p>}
           <SubmitButton className="btn btn-primary w-full">Create account and sign in</SubmitButton>
@@ -94,7 +95,7 @@ export default async function LoginPage({
         </div>
         <div>
           <label className="label" htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" required autoComplete="current-password" className="input" />
+          <PasswordInput id="password" name="password" required autoComplete="current-password" className="input" />
         </div>
         {message && <p role="alert" className="text-sm text-red-600">{message}</p>}
         <SubmitButton className="btn btn-primary w-full">Sign in</SubmitButton>

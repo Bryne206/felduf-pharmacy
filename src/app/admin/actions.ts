@@ -405,7 +405,8 @@ export async function deleteProduct(productId: string) {
   // Products that appear on past orders must stay in the database (for order
   // history), so they are hidden from the shop instead of deleted.
   const used = await db.orderItem.count({ where: { productId } });
-  await audit(staff, used > 0 ? "product.hide" : "product.delete", productId);
+  const doomed = await db.product.findUnique({ where: { id: productId }, select: { name: true } });
+  await audit(staff, used > 0 ? "product.hide" : "product.delete", productId, { name: doomed?.name ?? null });
   if (used > 0) {
     await db.product.update({ where: { id: productId }, data: { published: false } });
     revalidatePath("/", "layout");
@@ -498,7 +499,8 @@ export async function deleteZone(zoneId: string) {
   const staff = await requireAdmin();
   // Zones used by past orders are deactivated instead of deleted.
   const used = await db.order.count({ where: { zoneId } });
-  await audit(staff, used > 0 ? "zone.deactivate" : "zone.delete", zoneId);
+  const z = await db.deliveryZone.findUnique({ where: { id: zoneId }, select: { name: true } });
+  await audit(staff, used > 0 ? "zone.deactivate" : "zone.delete", zoneId, { name: z?.name ?? null });
   if (used > 0) await db.deliveryZone.update({ where: { id: zoneId }, data: { active: false } });
   else await db.deliveryZone.delete({ where: { id: zoneId } });
   revalidatePath("/admin/zones");
@@ -510,8 +512,8 @@ export async function setQuoteStatus(quoteId: string, formData: FormData) {
   const staff = await requireAdmin();
   const status = String(formData.get("status")) as QuoteStatus;
   if (!["NEW", "CONTACTED", "CLOSED"].includes(status)) return;
-  await db.quoteRequest.update({ where: { id: quoteId }, data: { status } });
-  await audit(staff, "quote.status", quoteId, { status });
+  const q = await db.quoteRequest.update({ where: { id: quoteId }, data: { status } });
+  await audit(staff, "quote.status", quoteId, { status, name: q.name });
   revalidatePath("/admin/quotes");
 }
 

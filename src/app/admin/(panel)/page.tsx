@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AutoRefresh from "@/components/AutoRefresh";
+import ViewSelect from "@/components/admin/ViewSelect";
 import type { OrderStatus, Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth";
 import { maybeExpireStaleOrders } from "@/lib/orders";
@@ -24,7 +25,7 @@ const DOT: Record<OrderStatus, string> = {
   CANCELLED: "bg-slate-300",
 };
 
-// The tabs along the top. "Active" (the default) hides finished orders.
+// The views in the "Show" dropdown. "Active" (the default) hides finished orders.
 const VIEWS = {
   active: { label: "Active", statuses: ["PENDING_PAYMENT", "PAID", "PROCESSING", "OUT_FOR_DELIVERY"] },
   todo: { label: "To prepare", statuses: ["PAID", "PROCESSING"] },
@@ -143,74 +144,61 @@ export default async function AdminOrders({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AutoRefresh seconds={60} />
       {sp.welcome && (
-        <p role="status" className="rounded-xl bg-green-50 p-4 text-sm text-green-800">
+        <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-800">
           Your owner account is ready. Add your team under <Link href="/admin/staff" className="underline">Staff</Link>.
         </p>
       )}
       {sp.error === "owner-only" && (
-        <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">Only an owner can open that page.</p>
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Only an owner can open that page.</p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Orders</h1>
-          <p className="mt-0.5 text-sm text-muted">
-            <Link href="/admin?view=paid" className="hover:text-brand">
-              <span className="font-semibold text-ink">{formatMoney(paidSum)}</span> paid today
-            </Link>
-            {paidSub && <span> · {paidSub}</span>}
-          </p>
-        </div>
-        <form action="/admin" className="flex w-full gap-2 sm:w-auto">
-          <input
-            name="q"
-            type="search"
-            defaultValue={q}
-            placeholder="Reference, name, phone or email"
-            className="input sm:w-72"
-            aria-label="Search orders"
-          />
-          <button className="btn btn-ghost">Search</button>
-        </form>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="text-2xl font-semibold">Orders</h1>
+        <p className="text-sm text-muted">
+          <Link href="/admin?view=paid" className="hover:text-brand">
+            <span className="font-semibold text-ink">{formatMoney(paidSum)}</span> paid today
+          </Link>
+          {paidSub && <span className="hidden sm:inline"> · {paidSub}</span>}
+        </p>
       </div>
 
-      {/* Tabs */}
-      {q ? (
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span>
-            {total} result{total === 1 ? "" : "s"} for <b>&ldquo;{q}&rdquo;</b>
-          </span>
-          <Link href="/admin" className="text-brand underline">Clear search</Link>
-        </div>
-      ) : (
-        <nav className="-mx-1 flex gap-1 overflow-x-auto border-b border-line px-1 text-sm" aria-label="Order views">
-          {(Object.keys(VIEWS) as View[]).map((v) => {
-            const on = v === view;
-            return (
-              <Link
-                key={v}
-                href={v === "active" ? "/admin" : `/admin?view=${v}`}
-                aria-current={on ? "page" : undefined}
-                className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 font-medium transition ${
-                  on ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"
-                }`}
-              >
-                {VIEWS[v].label}
-                <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-xs ${on ? "bg-brand-soft" : "bg-line/60"}`}>
-                  {v === "paid" ? paidCount : viewCount(v)}
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
+      {/* One row: which orders to show, and search */}
+      <form action="/admin" className="flex gap-2">
+        <ViewSelect
+          name="view"
+          base="/admin"
+          label="Show orders"
+          value={q ? "all" : view === "active" ? "" : view}
+          options={(Object.keys(VIEWS) as View[]).map((v) => ({
+            value: v === "active" ? "" : v,
+            label: `${VIEWS[v].label} (${v === "paid" ? paidCount : viewCount(v)})`,
+          }))}
+        />
+        <input
+          name="q"
+          type="search"
+          defaultValue={q}
+          placeholder="Search orders"
+          className="input min-w-0 flex-1 !py-2 sm:max-w-xs"
+          aria-label="Search orders"
+        />
+        <button className="btn btn-ghost hidden !py-2 sm:inline-flex">Search</button>
+      </form>
+
+      {q && (
+        <p className="text-sm text-muted">
+          {total} result{total === 1 ? "" : "s"} for <b className="text-ink">&ldquo;{q}&rdquo;</b>
+          {" · "}
+          <Link href="/admin" className="text-brand hover:underline">Clear</Link>
+        </p>
       )}
 
       {/* List */}
       {orders.length === 0 ? (
-        <div className="card p-12 text-center text-muted">
+        <div className="card p-8 text-center text-sm text-muted">
           {q ? "No orders match that search." : view === "active" ? "Nothing waiting. All caught up." : "No orders here."}
         </div>
       ) : (
@@ -219,12 +207,18 @@ export default async function AdminOrders({
             <li key={o.id}>
               <Link
                 href={`/admin/orders/${o.id}`}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 px-4 py-3 transition hover:bg-brand-soft/40 sm:grid-cols-[minmax(0,1fr)_12rem_8rem_10rem]"
+                className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 px-4 py-2.5 transition hover:bg-brand-soft/40 sm:grid-cols-[minmax(0,1fr)_12rem_8rem_10rem]"
               >
                 <div className="min-w-0">
                   <div className="truncate font-semibold">{o.customerName}</div>
                   <div className="truncate text-xs text-muted">
-                    <span className="font-mono">{o.reference}</span> · {ago(o.createdAt, now)} · {o._count.items} item{o._count.items === 1 ? "" : "s"}
+                    {/* Phones show the status here, so each order stays two lines */}
+                    <span className="sm:hidden">
+                      <span className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${DOT[o.status]}`} aria-hidden />
+                      <span className="text-ink">{LABELS[o.status]}</span> ·{" "}
+                    </span>
+                    <span className="font-mono">{o.reference}</span> · {ago(o.createdAt, now)}
+                    <span className="hidden sm:inline"> · {o._count.items} item{o._count.items === 1 ? "" : "s"}</span>
                   </div>
                 </div>
                 <div className="hidden min-w-0 text-sm text-muted sm:block">
@@ -237,7 +231,7 @@ export default async function AdminOrders({
                     {o.paymentStatus === "PAID" ? "Paid" : "Unpaid"}
                   </div>
                 </div>
-                <div className="col-span-2 flex items-center gap-2 text-sm sm:col-span-1">
+                <div className="hidden items-center gap-2 text-sm sm:flex">
                   <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[o.status]}`} aria-hidden />
                   {LABELS[o.status]}
                 </div>
@@ -257,17 +251,17 @@ export default async function AdminOrders({
 
       {/* Stock alerts, folded away so they don't crowd the orders */}
       {(low.length > 0 || expiring.length > 0) && (
-        <details className="card group p-4">
+        <details className="card group px-4 py-3">
           <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium">
             <span>
               Stock alerts:{" "}
-              {low.length > 0 && <span className="text-red-700">{low.length} low or out of stock</span>}
+              {low.length > 0 && <span className="text-red-700">{low.length} low stock</span>}
               {low.length > 0 && expiring.length > 0 && " · "}
-              {expiring.length > 0 && <span className="text-amber-700">{expiring.length} batches expiring within 90 days</span>}
+              {expiring.length > 0 && <span className="text-amber-700">{expiring.length} expiring soon</span>}
             </span>
             <span className="text-muted transition group-open:rotate-180" aria-hidden>⌄</span>
           </summary>
-          <div className="mt-4 grid gap-6 text-sm md:grid-cols-2">
+          <div className="mt-4 grid gap-4 text-sm md:grid-cols-2">
             {low.length > 0 && (
               <ul className="space-y-1">
                 <li className="font-semibold">Low or out of stock</li>

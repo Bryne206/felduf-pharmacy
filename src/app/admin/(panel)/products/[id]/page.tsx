@@ -40,7 +40,7 @@ export default async function AdminProductPage({
   const save = saveProduct.bind(null, isNew ? null : id);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <Link href="/admin/products" className="text-sm text-muted hover:text-brand">Back to products</Link>
       <h1 className="text-2xl font-semibold">{isNew ? "Add product" : product!.name}</h1>
 
@@ -63,7 +63,7 @@ export default async function AdminProductPage({
         </p>
       )}
 
-      <form action={save} className="card grid gap-5 p-6 md:grid-cols-2">
+      <form action={save} className="card grid gap-5 p-4 sm:p-5 md:grid-cols-2">
         <div className="md:col-span-2">
           <label className="label" htmlFor="name">Name</label>
           <input id="name" name="name" required defaultValue={product?.name} className="input" />
@@ -123,7 +123,7 @@ export default async function AdminProductPage({
           <label className="label" htmlFor="specs">Specifications (one per line, “Name: value”)</label>
           <textarea id="specs" name="specs" rows={4} defaultValue={specsText} className="input font-mono" placeholder={"Power: 220V\nWeight: 45 kg"} />
         </div>
-        <div className="flex flex-wrap gap-6 md:col-span-2">
+        <div className="flex flex-wrap gap-4 md:col-span-2">
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="published" defaultChecked={product?.published ?? true} className="accent-brand" /> Published</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="requiresPrescription" defaultChecked={product?.requiresPrescription} className="accent-brand" /> Prescription required</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="quoteOnly" defaultChecked={product?.quoteOnly} className="accent-brand" /> Quote only (no cart)</label>
@@ -134,9 +134,9 @@ export default async function AdminProductPage({
       </form>
 
       {product && (
-        <section className="card space-y-5 p-6">
+        <section className="card space-y-5 p-4 sm:p-5">
           <div>
-            <h2 className="text-xl font-semibold">Stock: batches &amp; serials</h2>
+            <h2 className="text-base font-semibold">Stock: batches &amp; serials</h2>
             <p className="text-sm text-muted">
               Stock is the total of all non-expired batches. Orders use the batch that expires first.
               For equipment, add one batch per delivery and put the serial number(s) in the serial field.

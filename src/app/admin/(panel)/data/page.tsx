@@ -19,14 +19,14 @@ export default async function DataPage({
   ]);
 
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="max-w-3xl space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Data</h1>
         <p className="mt-1 text-sm text-muted">Download your records, or clear them out (for example test orders before launch).</p>
       </div>
 
-      <section className="card space-y-4 p-6">
-        <h2 className="text-xl font-semibold">Export</h2>
+      <section className="card space-y-4 p-4 sm:p-5">
+        <h2 className="text-base font-semibold">Export</h2>
         <p className="text-sm text-muted">Files open in Excel or Google Sheets. Leave the dates empty to get everything.</p>
         {[
           { kind: "orders", label: "Orders", note: `${orders} orders: one row per order with customer, payment and totals` },
@@ -51,8 +51,8 @@ export default async function DataPage({
         ))}
       </section>
 
-      <section className="card space-y-4 border-red-200 p-6">
-        <h2 className="text-xl font-semibold text-red-700">Wipe records</h2>
+      <section className="card space-y-4 border-red-200 p-4 sm:p-5">
+        <h2 className="text-base font-semibold text-red-700">Wipe records</h2>
         <p className="text-sm text-muted">
           This permanently deletes records. Download an export first if you might need them. Stock held by deleted
           orders goes back on the shelf. Products, categories, delivery areas, news and staff are not touched.

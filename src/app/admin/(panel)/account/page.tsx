@@ -15,15 +15,15 @@ export default async function AccountPage({
   const { error, saved, profile } = await searchParams;
   const user = await db.user.findUniqueOrThrow({ where: { id: me.id } });
   return (
-    <div className="max-w-xl space-y-8">
+    <div className="max-w-xl space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">My account</h1>
         <p className="mt-1 text-sm text-muted">{me.name} · {me.email} · {me.role === "OWNER" ? "Owner" : "Staff"}</p>
       </div>
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-4 p-4 sm:p-5">
         <div>
-          <h2 className="text-xl font-semibold">Profile</h2>
+          <h2 className="text-base font-semibold">Profile</h2>
           <p className="mt-1 text-sm text-muted">Only staff can see this. The owner sees it on the Staff page.</p>
         </div>
         {profile && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Profile saved.</p>}
@@ -34,8 +34,8 @@ export default async function AccountPage({
         />
       </section>
 
-      <form action={changeOwnPassword} className="card space-y-4 p-6">
-        <h2 className="text-xl font-semibold">Change password</h2>
+      <form action={changeOwnPassword} className="card space-y-4 p-4 sm:p-5">
+        <h2 className="text-base font-semibold">Change password</h2>
         <div>
           <label className="label" htmlFor="current">Current password</label>
           <input id="current" name="current" type="password" required autoComplete="current-password" className="input" />
@@ -53,8 +53,8 @@ export default async function AccountPage({
         <SubmitButton className="btn btn-primary">Change password</SubmitButton>
       </form>
 
-      <form action={signOutEverywhere} className="card space-y-3 p-6">
-        <h2 className="text-xl font-semibold">Sign out everywhere</h2>
+      <form action={signOutEverywhere} className="card space-y-3 p-4 sm:p-5">
+        <h2 className="text-base font-semibold">Sign out everywhere</h2>
         <p className="text-sm text-muted">Use this if you signed in on a shared computer or lost a phone.</p>
         <SubmitButton className="btn btn-ghost" confirm="Sign out on every device, including this one?">Sign out on all devices</SubmitButton>
       </form>

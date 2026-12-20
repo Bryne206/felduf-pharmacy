@@ -12,7 +12,7 @@ export default async function AdminAboutPage({ searchParams }: { searchParams: P
   const { saved, error } = await searchParams;
   const about = await getAbout();
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-4">
       <div>
         <h1 className="text-2xl font-semibold">About us</h1>
         <p className="mt-1 text-sm text-muted">
@@ -22,7 +22,7 @@ export default async function AdminAboutPage({ searchParams }: { searchParams: P
       {saved && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Saved. The website shows it now.</p>}
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Please fill in the title and short summary.</p>}
 
-      <form action={saveAbout} className="card space-y-5 p-6">
+      <form action={saveAbout} className="card space-y-5 p-4 sm:p-5">
         <div>
           <span className="label">Background photo</span>
           <p className="mb-2 text-xs text-muted">A wide photo works best, for example your shop front or your team. Text is placed over the left side.</p>

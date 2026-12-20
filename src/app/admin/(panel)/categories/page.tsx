@@ -58,69 +58,77 @@ export default async function AdminCategories({
   const notice = saved === "new" ? "Category added." : saved ? "Category saved." : deleted ? "Category deleted." : "";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-semibold">Categories</h1>
-        <p className="text-sm text-muted">
-          Every product belongs to one category. They show in this order on the home page, in the shop and in the menu.
-        </p>
+        <p className="text-sm text-muted">Shown in this order on the home page, in the shop and in the menu.</p>
       </div>
 
       {notice && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{errors[error] ?? "Something went wrong."}</p>}
 
-      <div className="space-y-2">
+      <ul className="card divide-y divide-line">
         {categories.map((c, i) => (
-          <div key={c.id} className="card p-3 sm:p-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-line">
+          <li key={c.id} className="px-3 py-2 sm:px-4">
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-line">
                 {c.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={c.imageUrl} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <CategoryIcon slug={c.slug} kind={c.kind} className="h-6 w-6 text-brand/70" />
+                  <CategoryIcon slug={c.slug} kind={c.kind} className="h-5 w-5 text-brand/70" />
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">{c.name}</p>
-                <p className="text-xs text-muted">
-                  {c.kind === "MEDICINE" ? "Medicine and wellness" : "Equipment"}, {c._count.products} product{c._count.products === 1 ? "" : "s"}
-                  {!c.imageUrl && ", no picture yet"}
+                <p className="truncate text-sm font-semibold">{c.name}</p>
+                <p className="truncate text-xs text-muted">
+                  {c._count.products} product{c._count.products === 1 ? "" : "s"}
+                  <span className="hidden sm:inline">, {c.kind === "MEDICINE" ? "medicine and wellness" : "equipment"}</span>
+                  {!c.imageUrl && <span className="text-amber-700"> · no picture</span>}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <form action={moveCategory.bind(null, c.id, -1)}>
-                  <button className="btn btn-ghost !px-2.5 !py-2" disabled={i === 0} aria-label={`Move ${c.name} up`} title="Move up">
+                  <button className="btn btn-ghost !px-2 !py-1.5" disabled={i === 0} aria-label={`Move ${c.name} up`} title="Move up">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden><path d="m6 15 6-6 6 6" /></svg>
                   </button>
                 </form>
                 <form action={moveCategory.bind(null, c.id, 1)}>
-                  <button className="btn btn-ghost !px-2.5 !py-2" disabled={i === categories.length - 1} aria-label={`Move ${c.name} down`} title="Move down">
+                  <button className="btn btn-ghost !px-2 !py-1.5" disabled={i === categories.length - 1} aria-label={`Move ${c.name} down`} title="Move down">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
                   </button>
                 </form>
-                <Link href={edit === c.id ? "/admin/categories" : `/admin/categories?edit=${c.id}`} className="btn btn-ghost !py-2">
+                <Link href={edit === c.id ? "/admin/categories" : `/admin/categories?edit=${c.id}`} className="btn btn-ghost !px-3 !py-1.5 text-sm">
                   {edit === c.id ? "Close" : "Edit"}
                 </Link>
-                <form action={deleteCategory.bind(null, c.id)}>
-                  <SubmitButton className="btn btn-danger !py-2" confirm={`Delete ${c.name}?`}>Delete</SubmitButton>
+                <form action={deleteCategory.bind(null, c.id)} className="hidden sm:block">
+                  <SubmitButton className="btn btn-danger !px-3 !py-1.5 text-sm" confirm={`Delete ${c.name}?`}>Delete</SubmitButton>
                 </form>
               </div>
             </div>
             {edit === c.id && (
-              <div className="mt-4 border-t border-line pt-4">
+              <div className="mt-3 border-t border-line pt-3">
                 <CategoryForm cat={c} cancel />
+                {/* On phones Delete lives here, so the row has room for the name */}
+                <form action={deleteCategory.bind(null, c.id)} className="mt-3 sm:hidden">
+                  <SubmitButton className="btn btn-danger !py-2" confirm={`Delete ${c.name}?`}>Delete category</SubmitButton>
+                </form>
               </div>
             )}
-          </div>
+          </li>
         ))}
-        {categories.length === 0 && <p className="text-muted">No categories yet. Add one below.</p>}
-      </div>
+        {categories.length === 0 && <li className="p-8 text-center text-sm text-muted">No categories yet. Add one below.</li>}
+      </ul>
 
-      <div className="card p-4">
-        <h2 className="mb-3 font-semibold">Add a category</h2>
-        <CategoryForm />
-      </div>
+      <details className="card group" open={!!error && !edit}>
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          Add a category
+          <span className="text-muted transition group-open:rotate-180" aria-hidden>⌄</span>
+        </summary>
+        <div className="border-t border-line p-4">
+          <CategoryForm />
+        </div>
+      </details>
     </div>
   );
 }

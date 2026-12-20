@@ -72,7 +72,7 @@ export default async function CustomersPage({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Customers</h1>
@@ -82,7 +82,7 @@ export default async function CustomersPage({
         </div>
         <form action="/admin/customers" className="flex w-full gap-2 sm:w-auto">
           <input name="q" type="search" defaultValue={q} placeholder="Name, email or phone" className="input sm:w-72" aria-label="Search customers" />
-          <button className="btn btn-primary">Search</button>
+          <button className="btn btn-ghost hidden sm:inline-flex">Search</button>
         </form>
       </div>
       {q && (

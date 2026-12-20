@@ -25,7 +25,7 @@ export default async function AdminPostPage({
   const save = savePost.bind(null, isNew ? null : id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Link href="/admin/news" className="text-sm text-muted hover:text-brand">Back to posts</Link>
       <h1 className="text-2xl font-semibold">{isNew ? "New post" : post!.title}</h1>
 
@@ -43,7 +43,7 @@ export default async function AdminPostPage({
         </p>
       )}
 
-      <form action={save} className="card grid gap-5 p-6 md:grid-cols-2">
+      <form action={save} className="card grid gap-5 p-4 sm:p-5 md:grid-cols-2">
         <div>
           <label className="label" htmlFor="kind">Type</label>
           <select id="kind" name="kind" defaultValue={post?.kind ?? "NEWS"} className="input">
@@ -87,7 +87,7 @@ export default async function AdminPostPage({
           <label className="label" htmlFor="endsAt">Show until (optional, promos)</label>
           <input id="endsAt" name="endsAt" type="date" defaultValue={dateValue(post?.endsAt)} className="input" />
         </div>
-        <div className="flex flex-wrap gap-6 md:col-span-2">
+        <div className="flex flex-wrap gap-4 md:col-span-2">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="published" defaultChecked={post?.published ?? false} className="accent-brand" /> Published (visible on the website)
           </label>

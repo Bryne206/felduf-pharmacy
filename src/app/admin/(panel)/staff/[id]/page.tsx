@@ -30,11 +30,11 @@ export default async function StaffProfilePage({
   const phoneDigits = u.phone?.replace(/\D/g, "").replace(/^0/, "233");
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="max-w-4xl space-y-5">
       <Link href="/admin/staff" className="text-sm text-muted hover:text-brand">Back to staff</Link>
 
-      <section className="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-        <Avatar name={u.name} avatarKey={u.avatarKey} className="h-28 w-28 text-3xl" />
+      <section className="card flex flex-col gap-4 p-4 sm:p-5 sm:flex-row sm:items-center">
+        <Avatar name={u.name} avatarKey={u.avatarKey} className="h-16 w-16 text-xl sm:h-20 sm:w-20 sm:text-2xl" />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold">{u.name}</h1>
@@ -42,7 +42,7 @@ export default async function StaffProfilePage({
             {!u.active && <span className="rounded-full bg-line px-2.5 py-0.5 text-xs font-semibold text-muted">Inactive</span>}
             {u.id === me.id && <span className="text-xs text-muted">(you)</span>}
           </div>
-          {u.jobTitle && <p className="text-lg text-muted">{u.jobTitle}</p>}
+          {u.jobTitle && <p className="text-muted">{u.jobTitle}</p>}
           <p className="text-sm"><a href={`mailto:${u.email}`} className="hover:text-brand">{u.email}</a>{u.phone && <> · <a href={`tel:${u.phone}`} className="hover:text-brand">{u.phone}</a></>}</p>
           {u.bio && <p className="whitespace-pre-line pt-2 text-sm">{u.bio}</p>}
           {phoneDigits && (
@@ -54,19 +54,19 @@ export default async function StaffProfilePage({
         </div>
       </section>
 
-      <dl className="grid gap-4 sm:grid-cols-3">
-        <div className="card p-4"><dt className="text-xs text-muted">Joined</dt><dd className="mt-1 font-semibold">{u.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</dd></div>
-        <div className="card p-4"><dt className="text-xs text-muted">Last sign-in</dt><dd className="mt-1 font-semibold">{u.lastLoginAt ? when(u.lastLoginAt) : "Never"}</dd></div>
-        <div className="card p-4"><dt className="text-xs text-muted">Changes in the last 30 days</dt><dd className="mt-1 font-semibold">{monthCount}</dd></div>
-      </dl>
+      <p className="text-sm text-muted">
+        Joined <span className="text-ink">{u.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+        {" · "}Last sign-in <span className="text-ink">{u.lastLoginAt ? when(u.lastLoginAt) : "never"}</span>
+        {" · "}<span className="text-ink">{monthCount}</span> change{monthCount === 1 ? "" : "s"} in 30 days
+      </p>
 
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-xl font-semibold">Recent activity</h2>
+          <h2 className="text-base font-semibold">Recent activity</h2>
           <Link href="/admin/activity" className="text-sm text-brand hover:underline">All activity</Link>
         </div>
         {recent.length === 0 ? (
-          <p className="card p-6 text-sm text-muted">Nothing yet.</p>
+          <p className="card p-4 sm:p-5 text-sm text-muted">Nothing yet.</p>
         ) : (
           <ul className="card divide-y divide-line text-sm">
             {recent.map((r) => (
@@ -79,8 +79,8 @@ export default async function StaffProfilePage({
         )}
       </section>
 
-      <section className="card space-y-4 p-6">
-        <h2 className="text-xl font-semibold">Edit profile</h2>
+      <section className="card space-y-4 p-4 sm:p-5">
+        <h2 className="text-base font-semibold">Edit profile</h2>
         {profile && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-800">Profile saved.</p>}
         {error === "name" && <p role="alert" className="text-sm text-red-600">Please enter a name.</p>}
         <ProfileForm

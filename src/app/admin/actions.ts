@@ -363,6 +363,7 @@ export async function saveProduct(productId: string | null, formData: FormData) 
       priceMinor: saved.priceMinor,
       published: saved.published,
     });
+    revalidateTag("categories");
     revalidatePath("/", "layout");
     redirect(`/admin/products/${saved.id}?saved=1`);
   } catch (err) {
@@ -417,21 +418,47 @@ export async function deleteProduct(productId: string) {
 
 /* ---------- Categories ---------- */
 
-export async function saveCategory(formData: FormData) {
+// Adds a category (categoryId null) or changes one: name, type and picture.
+// Renaming changes the web address too, so old shared links fall back to the whole shop.
+export async function saveCategory(categoryId: string | null, formData: FormData) {
   const staff = await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const kind = formData.get("kind") === "EQUIPMENT" ? "EQUIPMENT" : "MEDICINE";
-  if (!name) redirect("/admin/categories?error=empty");
+  const imageUrl = safeImageUrl(String(formData.get("imageUrl") ?? "")) || null;
+  if (!name) redirect(`/admin/categories?error=empty${categoryId ? `&edit=${categoryId}` : ""}`);
   let failed = false;
   try {
-    await db.category.create({ data: { name, slug: slugify(name), kind } });
-    await audit(staff, "category.create", name);
+    if (categoryId) {
+      await db.category.update({ where: { id: categoryId }, data: { name, slug: slugify(name), kind, imageUrl } });
+      await audit(staff, "category.update", name);
+    } else {
+      const last = await db.category.aggregate({ _max: { sortOrder: true } });
+      await db.category.create({
+        data: { name, slug: slugify(name), kind, imageUrl, sortOrder: (last._max.sortOrder ?? -1) + 1 },
+      });
+      await audit(staff, "category.create", name);
+    }
   } catch {
     failed = true;
   }
-  if (failed) redirect("/admin/categories?error=duplicate");
+  if (failed) redirect(`/admin/categories?error=duplicate${categoryId ? `&edit=${categoryId}` : ""}`);
+  revalidateTag("categories");
   revalidatePath("/", "layout");
-  redirect("/admin/categories?saved=1");
+  redirect(`/admin/categories?saved=${categoryId ? "edit" : "new"}`);
+}
+
+// Moves a category one place earlier (-1) or later (1) in the shop's order.
+export async function moveCategory(categoryId: string, dir: -1 | 1) {
+  await requireAdmin();
+  const all = await db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true } });
+  const i = all.findIndex((c) => c.id === categoryId);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= all.length) redirect("/admin/categories");
+  [all[i], all[j]] = [all[j], all[i]];
+  await db.$transaction(all.map((c, n) => db.category.update({ where: { id: c.id }, data: { sortOrder: n } })));
+  revalidateTag("categories");
+  revalidatePath("/", "layout");
+  redirect("/admin/categories");
 }
 
 export async function deleteCategory(categoryId: string) {
@@ -440,6 +467,7 @@ export async function deleteCategory(categoryId: string) {
   if (count > 0) redirect("/admin/categories?error=used");
   const cat = await db.category.delete({ where: { id: categoryId } });
   await audit(staff, "category.delete", cat.name);
+  revalidateTag("categories");
   revalidatePath("/", "layout");
   redirect("/admin/categories?deleted=1");
 }

@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { stockOf } from "@/lib/stock";
 import ProductCard from "@/components/ProductCard";
 import FilterToggle from "@/components/FilterToggle";
+import CategoryPills from "@/components/shop/CategoryPills";
+import { getNavCategories } from "@/lib/nav";
 
 export const metadata = { title: "Shop" };
 export const dynamic = "force-dynamic";
@@ -77,7 +79,7 @@ export default async function ShopPage({
         take: PAGE_SIZE,
       }),
       db.product.count({ where }),
-      db.category.findMany({ where: kind ? { kind } : {}, orderBy: { name: "asc" } }),
+      getNavCategories().then((all) => (kind ? all.filter((c) => c.kind === kind) : all)),
       db.product.findMany({ where: { ...facetWhere, brand: { not: null } }, select: { brand: true }, distinct: ["brand"], orderBy: { brand: "asc" } }),
     ])
   );
@@ -117,19 +119,18 @@ export default async function ShopPage({
   };
   const chips = [
     sp.q && { label: `“${sp.q}”`, href: link({ q: undefined, page: undefined }) },
-    categoryName && { label: categoryName, href: link({ category: undefined, page: undefined }) },
     sp.brand && { label: sp.brand, href: link({ brand: undefined, page: undefined }) },
     sp.strength && { label: sp.strength, href: link({ strength: undefined, page: undefined }) },
     sp.pack && { label: sp.pack, href: link({ pack: undefined, page: undefined }) },
     sp.sort && sortLabel[sp.sort] && { label: sortLabel[sp.sort], href: link({ sort: undefined, page: undefined }) },
   ].filter(Boolean) as { label: string; href: string }[];
-  const filterCount = [sp.category, sp.brand, sp.sort].filter(Boolean).length;
+  const filterCount = [sp.brand, sp.sort].filter(Boolean).length;
 
   return (
     <div className="container-page py-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <h1 className="text-3xl font-semibold sm:text-4xl">{heading}</h1>
+          <h1 className="text-3xl font-semibold sm:text-4xl">{categoryName ?? heading}</h1>
           <p className="mt-1 text-sm text-muted">
             {total} {total === 1 ? "product" : "products"}
           </p>
@@ -151,19 +152,11 @@ export default async function ShopPage({
       {/* Search and filters: a plain GET form, so it works without JavaScript */}
       <form action="/shop" className="mt-6 flex gap-2">
         {kind && <input type="hidden" name="kind" value={kind} />}
+        {sp.category && <input type="hidden" name="category" value={sp.category} />}
         <label htmlFor="q" className="sr-only">Search products</label>
         <input id="q" name="q" type="search" defaultValue={sp.q} placeholder="Search products" className="input min-w-0 flex-1" />
         <FilterToggle activeCount={filterCount}>
           <div className="space-y-4">
-            <div>
-              <label className="label" htmlFor="category">Category</label>
-              <select id="category" name="category" defaultValue={sp.category ?? ""} className="input">
-                <option value="">All categories</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.slug}>{c.name}</option>
-                ))}
-              </select>
-            </div>
             {brands.length > 0 && (
               <div>
                 <label className="label" htmlFor="brand">Brand</label>
@@ -192,6 +185,14 @@ export default async function ShopPage({
         </FilterToggle>
         <button className="btn btn-primary shrink-0 !px-4 max-sm:hidden">Search</button>
       </form>
+
+      <div className="mt-4">
+        <CategoryPills
+          active={categoryName ? sp.category : undefined}
+          allHref={link({ category: undefined, page: undefined })}
+          pills={categories.map((c) => ({ ...c, href: link({ category: c.slug, page: undefined }) }))}
+        />
+      </div>
 
       {chips.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2 text-sm">

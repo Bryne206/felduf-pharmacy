@@ -5,21 +5,14 @@ import StaffDoor from "./StaffDoor";
 
 const linkCls = "transition hover:text-white";
 
-// Link row along the bottom, the same pages as the header.
-const pages = [
-  { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/news", label: "News & offers" },
-  { href: "/quote", label: "Request a quote" },
-  { href: "/about", label: "About us" },
-  { href: "/track", label: "Track order" },
-];
-
-function Column({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
+// Kept short on purpose: the header already links to Shop, News, quotes,
+// prescriptions and the pharmacist, so the footer only has what people
+// look for at the bottom of a page: help with an order and how to reach us.
+function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className={className}>
+    <div>
       <p className="text-base font-semibold text-white">{title}</p>
-      <ul className="mt-4 space-y-3 sm:mt-5 sm:space-y-4">{children}</ul>
+      <ul className="mt-4 space-y-3">{children}</ul>
     </div>
   );
 }
@@ -27,7 +20,6 @@ function Column({ title, children, className = "" }: { title: string; children: 
 export default function Footer() {
   const town = config.address.split(",")[0];
   const socials = [
-    { label: "WhatsApp", href: whatsappLink("Hello, I have a question.") },
     { label: "Facebook", href: config.social.facebook },
     { label: "Instagram", href: config.social.instagram },
     { label: "TikTok", href: config.social.tiktok },
@@ -43,58 +35,36 @@ export default function Footer() {
         FELDUF
       </p>
 
-      <div className="container-page relative grid grid-cols-2 gap-x-6 gap-y-10 pt-12 md:pt-16 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-8">
-        <div className="col-span-2 lg:col-span-1">
+      <div className="container-page relative grid grid-cols-2 gap-x-6 gap-y-10 pt-12 md:grid-cols-[1.6fr_1fr_1.2fr] md:pt-14">
+        <div className="col-span-2 md:col-span-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/felduf-logo-sm.webp" alt={config.name} width={275} height={240} loading="lazy" className="h-20 w-auto" />
-          <p className="mt-5 max-w-xs font-display text-2xl leading-snug text-white sm:text-3xl">
-            Your pharmacy in {town}.
+          <img src="/brand/felduf-logo-sm.webp" alt={config.name} width={275} height={240} loading="lazy" className="h-16 w-auto" />
+          <p className="mt-4 max-w-xs font-display text-2xl leading-snug text-white">
+            Your pharmacy in <span className="whitespace-nowrap">{town}.</span>
           </p>
         </div>
 
-        <Column title="Shop">
-          <li><Link href="/shop" className={linkCls}>All products</Link></li>
-          <li><Link href="/quote" className={linkCls}>Bulk &amp; hospital orders</Link></li>
-          <li><Link href="/news" className={linkCls}>News &amp; offers</Link></li>
-          <li>
-            <a href={whatsappLink("Hello, I'd like to send a prescription.")} target="_blank" rel="noopener" className={linkCls}>
-              Send a prescription
-            </a>
-          </li>
-        </Column>
-
         <Column title="Help">
           <li><Link href="/track" className={linkCls}>Track your order</Link></li>
-          <li><Link href="/account" className={linkCls}>My account</Link></li>
-          <li>
-            <a href={whatsappLink("Hello, I'd like to speak to a pharmacist.")} target="_blank" rel="noopener" className={linkCls}>
-              Talk to a pharmacist
-            </a>
-          </li>
+          <li><Link href="/about" className={linkCls}>About us</Link></li>
           <InstallLink className={linkCls} />
         </Column>
 
-        <Column title="Contact" className="col-span-2 sm:col-span-1">
+        <Column title="Contact">
           <li><a href={`tel:${config.phone.replace(/\s/g, "")}`} className={linkCls}>{config.phone}</a></li>
           <li><a href={`mailto:${config.email}`} className={`${linkCls} break-all`}>{config.email}</a></li>
           <li>{config.address}</li>
-        </Column>
-      </div>
-
-      <div className="container-page relative mt-12 border-t border-white/10 md:mt-16">
-        <div className="flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between">
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-            {pages.map((p) => (
-              <Link key={p.href} href={p.href} className={linkCls}>{p.label}</Link>
-            ))}
-          </nav>
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <li className="flex flex-wrap gap-x-4 gap-y-1">
+            <a href={whatsappLink("Hello, I have a question.")} target="_blank" rel="noopener" className={linkCls}>WhatsApp</a>
             {socials.map((s) => (
               <a key={s.label} href={s.href} target="_blank" rel="noopener" className={linkCls}>{s.label}</a>
             ))}
-          </div>
-        </div>
-        <StaffDoor className="select-none pb-28 text-sm text-white/45 md:pb-14">
+          </li>
+        </Column>
+      </div>
+
+      <div className="container-page relative mt-10 border-t border-white/10 md:mt-12">
+        <StaffDoor className="select-none pb-28 pt-5 text-sm text-white/45 md:pb-10">
           © {new Date().getFullYear()} {config.name}. Prescription-only medicines are
           dispensed against a valid prescription.
         </StaffDoor>

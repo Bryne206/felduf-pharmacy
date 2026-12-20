@@ -13,9 +13,9 @@ import CategoryIcon from "./CategoryIcon";
 // would otherwise only start loading as the row scrolls to them, and pop in late.
 export default function CategoryRail({ categories }: { categories: NavCategory[] }) {
   const rail = useRef<HTMLDivElement>(null);
-  useAutoScroll(rail, { every: 3000 });
-  const move = (dir: 1 | -1) =>
-    rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: "smooth" });
+  // Loops endlessly: the tiles are drawn twice once they don't all fit.
+  const { loop, step: move } = useAutoScroll(rail, { every: 3000, count: categories.length });
+  const tiles = loop ? [...categories, ...categories] : categories;
 
   const arrow =
     "absolute top-[3.25rem] sm:top-[4.25rem] z-10 hidden h-10 w-10 place-items-center rounded-full border border-line bg-card text-ink shadow-md transition hover:text-brand sm:grid";
@@ -27,12 +27,15 @@ export default function CategoryRail({ categories }: { categories: NavCategory[]
       </button>
       <div
         ref={rail}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2 [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden"
       >
-        {categories.map((c) => (
+        {tiles.map((c, i) => (
           <Link
-            key={c.id}
+            key={`${c.id}-${i}`}
             href={`/shop?category=${c.slug}`}
+            // The second copy is only there for the loop: hidden from screen readers and Tab.
+            aria-hidden={i >= categories.length || undefined}
+            tabIndex={i >= categories.length ? -1 : undefined}
             className="group flex w-24 shrink-0 snap-start flex-col items-center text-center sm:w-36"
           >
             <span

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { stockOf } from "@/lib/stock";
 import ProductCard from "@/components/ProductCard";
 import FilterToggle from "@/components/FilterToggle";
-import CategoryPills from "@/components/shop/CategoryPills";
+import CategoryPicker from "@/components/shop/CategoryPicker";
 import { getNavCategories } from "@/lib/nav";
 
 export const metadata = { title: "Shop" };
@@ -79,7 +79,7 @@ export default async function ShopPage({
         take: PAGE_SIZE,
       }),
       db.product.count({ where }),
-      getNavCategories().then((all) => (kind ? all.filter((c) => c.kind === kind) : all)),
+      getNavCategories(),
       db.product.findMany({ where: { ...facetWhere, brand: { not: null } }, select: { brand: true }, distinct: ["brand"], orderBy: { brand: "asc" } }),
     ])
   );
@@ -92,24 +92,10 @@ export default async function ShopPage({
     return `/shop?${next.toString()}`;
   };
 
-  const heading =
-    kind === "MEDICINE" ? "Medicines" : kind === "EQUIPMENT" ? "Equipment" : "Shop";
+  const heading = kind === "MEDICINE" ? "Medicines" : kind === "EQUIPMENT" ? "Equipment" : "Shop";
 
-  // Type tabs keep the search and sort, but drop category and brand,
-  // since those differ between medicines and equipment.
-  const tab = (k?: "MEDICINE" | "EQUIPMENT") => {
-    const next = new URLSearchParams();
-    if (k) next.set("kind", k);
-    if (sp.q) next.set("q", sp.q);
-    if (sp.sort) next.set("sort", sp.sort);
-    const qs = next.toString();
-    return qs ? `/shop?${qs}` : "/shop";
-  };
-  const tabs = [
-    { label: "All", k: undefined, active: !kind },
-    { label: "Medicines", k: "MEDICINE" as const, active: kind === "MEDICINE" },
-    { label: "Equipment", k: "EQUIPMENT" as const, active: kind === "EQUIPMENT" },
-  ];
+  // "Clear" in the filters keeps the search and the category.
+  const clear = link({ brand: undefined, sort: undefined, strength: undefined, pack: undefined, page: undefined });
 
   const categoryName = categories.find((c) => c.slug === sp.category)?.name;
   const sortLabel: Record<string, string> = {
@@ -119,6 +105,7 @@ export default async function ShopPage({
   };
   const chips = [
     sp.q && { label: `“${sp.q}”`, href: link({ q: undefined, page: undefined }) },
+    kind && { label: heading, href: link({ kind: undefined, page: undefined }) },
     sp.brand && { label: sp.brand, href: link({ brand: undefined, page: undefined }) },
     sp.strength && { label: sp.strength, href: link({ strength: undefined, page: undefined }) },
     sp.pack && { label: sp.pack, href: link({ pack: undefined, page: undefined }) },
@@ -128,33 +115,22 @@ export default async function ShopPage({
 
   return (
     <div className="container-page py-10">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <h1 className="text-3xl font-semibold sm:text-4xl">{categoryName ?? heading}</h1>
-          <p className="mt-1 text-sm text-muted">
-            {total} {total === 1 ? "product" : "products"}
-          </p>
-        </div>
-        <nav className="flex gap-1 rounded-full border border-line bg-card p-1 text-sm font-medium" aria-label="Product type">
-          {tabs.map((t) => (
-            <Link
-              key={t.label}
-              href={tab(t.k)}
-              aria-current={t.active ? "page" : undefined}
-              className={`rounded-full px-4 py-1.5 transition ${t.active ? "bg-brand text-white" : "text-muted hover:text-brand"}`}
-            >
-              {t.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      <h1 className="text-3xl font-semibold sm:text-4xl">{categoryName ?? heading}</h1>
+      <p className="mt-1 text-sm text-muted">
+        {total} {total === 1 ? "product" : "products"}
+      </p>
 
       {/* Search and filters: a plain GET form, so it works without JavaScript */}
-      <form action="/shop" className="mt-6 flex gap-2">
+      <form action="/shop" className="mt-6 flex flex-wrap gap-2 sm:flex-nowrap">
         {kind && <input type="hidden" name="kind" value={kind} />}
         {sp.category && <input type="hidden" name="category" value={sp.category} />}
         <label htmlFor="q" className="sr-only">Search products</label>
-        <input id="q" name="q" type="search" defaultValue={sp.q} placeholder="Search products" className="input min-w-0 flex-1" />
+        <input id="q" name="q" type="search" defaultValue={sp.q} placeholder="Search products" className="input min-w-0 basis-full sm:flex-1 sm:basis-auto" />
+        <CategoryPicker
+          active={categoryName ? sp.category : undefined}
+          allHref={link({ category: undefined, page: undefined })}
+          choices={categories.map((c) => ({ ...c, href: link({ category: c.slug, page: undefined }) }))}
+        />
         <FilterToggle activeCount={filterCount}>
           <div className="space-y-4">
             {brands.length > 0 && (
@@ -179,20 +155,12 @@ export default async function ShopPage({
             </div>
             <div className="flex gap-2">
               <button className="btn btn-primary flex-1">Show results</button>
-              <Link href={tab(kind)} className="btn btn-ghost">Clear</Link>
+              <Link href={clear} className="btn btn-ghost">Clear</Link>
             </div>
           </div>
         </FilterToggle>
         <button className="btn btn-primary shrink-0 !px-4 max-sm:hidden">Search</button>
       </form>
-
-      <div className="mt-4">
-        <CategoryPills
-          active={categoryName ? sp.category : undefined}
-          allHref={link({ category: undefined, page: undefined })}
-          pills={categories.map((c) => ({ ...c, href: link({ category: c.slug, page: undefined }) }))}
-        />
-      </div>
 
       {chips.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2 text-sm">

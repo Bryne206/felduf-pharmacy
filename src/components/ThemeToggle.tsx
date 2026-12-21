@@ -23,7 +23,7 @@ export default function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "
     const next = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", next);
     try {
-      localStorage.setItem("theme", next ? "dark" : "light");
+      localStorage.setItem("felduf-theme", next ? "dark" : "light");
     } catch {
       /* private mode: just skip saving */
     }

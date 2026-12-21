@@ -3,7 +3,7 @@
 // orders must be live), and only the offline page plus static files that never
 // change are kept on the phone. Admin, checkout, account, order, Paystack and
 // API traffic is never touched.
-const VERSION = "v4";
+const VERSION = "v5";
 const STATIC_CACHE = `felduf-static-${VERSION}`;
 // Product photos live in their own cache, kept across app updates.
 const IMAGE_CACHE = "felduf-images-v1";

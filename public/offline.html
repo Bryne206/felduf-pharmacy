@@ -19,13 +19,12 @@
     border-radius: 999px; padding: 12px 28px; cursor: pointer; }
   a { color: #1F6AD2; }
   .small { font-size: .875rem; margin-top: 20px; }
-  @media (prefers-color-scheme: dark) {
-    body { background: #22262D; color: #E2E6EC; }
-    p { color: #AAB2C0; }
-    button { background: #4F86C6; }
-    a { color: #6EA5E2; }
-  }
+  html.dark body { background: #22262D; color: #E2E6EC; }
+  html.dark p { color: #AAB2C0; }
+  html.dark button { background: #4F86C6; }
+  html.dark a { color: #6EA5E2; }
 </style>
+<script>try{if(localStorage.getItem('felduf-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
 <body>
   <main class="card">

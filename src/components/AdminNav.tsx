@@ -10,6 +10,7 @@ export type AdminGroup = { title: string; links: AdminLink[] };
 // Small line icons, drawn here so the sidebar needs no icon library.
 const ICONS: Record<string, React.ReactNode> = {
   orders: <path d="M6 3h12l1 4H5zM5 7h14v13H5zM9 11h6" />,
+  analytics: <path d="M4 20h16M7 16v-5M12 16V5M17 16V9" />,
   quotes: <path d="M5 4h14v12H8l-3 3zM9 9h6M9 12h4" />,
   products: <path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10" />,
   categories: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,

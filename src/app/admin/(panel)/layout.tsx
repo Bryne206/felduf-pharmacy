@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { IDLE_SECONDS } from "@/lib/session";
 import { leaveAdmin, logout } from "../actions";
 import SubmitButton from "@/components/SubmitButton";
+import AdminSession from "@/components/AdminSession";
 import AdminNav, { AdminMobileNav, type AdminGroup } from "@/components/AdminNav";
 import ThemeToggle from "@/components/ThemeToggle";
 import Avatar from "@/components/staff/Avatar";
@@ -80,6 +82,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="admin-shell min-h-screen lg:grid lg:grid-cols-[15rem_1fr]">
+      <AdminSession idleSeconds={IDLE_SECONDS} />
       {/* Sidebar (desktop) */}
       <aside className="sticky top-0 hidden h-screen flex-col border-r border-line bg-card lg:flex">
         <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-4">

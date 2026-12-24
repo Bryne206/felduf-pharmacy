@@ -4,7 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import { db } from "./db";
 import {
   SESSION_COOKIE,
-  SESSION_HOURS,
+  SESSION_COOKIE_OPTIONS,
   signSession,
   verifySession,
 } from "./session";
@@ -27,14 +27,18 @@ export function checkSetupPassword(input: string) {
 }
 
 export async function createSession(user: { id: string; role: "OWNER" | "STAFF"; sessionVersion: number }) {
-  const token = await signSession({ sub: user.id, v: user.sessionVersion, role: user.role });
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * SESSION_HOURS,
-  });
+  const start = Math.floor(Date.now() / 1000);
+  const token = await signSession({ sub: user.id, v: user.sessionVersion, role: user.role, start });
+  (await cookies()).set(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS);
+}
+
+// Gives the current session `seconds` more from now. False if there is none.
+export async function renewSession(seconds: number) {
+  const jar = await cookies();
+  const claims = await verifySession(jar.get(SESSION_COOKIE)?.value);
+  if (!claims || !(await currentStaff())) return false;
+  jar.set(SESSION_COOKIE, await signSession(claims, seconds), SESSION_COOKIE_OPTIONS);
+  return true;
 }
 
 export async function destroySession() {

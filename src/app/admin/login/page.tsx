@@ -20,6 +20,7 @@ export const dynamic = "force-dynamic";
 const ERRORS: Record<string, string> = {
   "1": "Incorrect email or password.",
   locked: "Too many attempts. Please wait 15 minutes and try again.",
+  away: "You were signed out to keep the admin safe. Please sign in again.",
   setup: "The setup password is wrong. It is the ADMIN_PASSWORD in your Vercel environment variables.",
   details: "Please enter your name and a valid email address.",
   weak: "Please choose a password of at least 10 characters.",

@@ -64,6 +64,8 @@ Payments are confirmed twice (return page + webhook) and the amount is checked, 
   Busy pages also run the same clean-up every few minutes.
 * Product photos and prescriptions are stored in the R2 bucket (`R2_*` variables).
   Prescriptions are only served to signed-in staff.
+* Staff are signed out of the admin about 30 seconds after closing it, after 5 minutes
+  without touching it, and always after 12 hours. The times are at the top of `src/lib/session.ts`.
 
 ## Before you go live
 

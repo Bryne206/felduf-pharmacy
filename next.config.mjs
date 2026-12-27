@@ -11,8 +11,29 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           { key: "Permissions-Policy", value: "geolocation=(), microphone=(), payment=()" },
-          // Only the safe parts of a CSP, so nothing on the site can break
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          // Locks everything down to this site by default. script-src keeps
+          // 'unsafe-inline' because Next.js and the theme/splash scripts in
+          // layout.tsx are inline; img-src allows https/data so admin-set
+          // product photos and external image URLs still load. form-action 'self'
+          // and frame-src 'none' stop a page here from posting elsewhere or being
+          // embedded. (A fully strict script-src needs per-request nonces, which
+          // would force every page to render on demand; left for later.)
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: https:",
+              "font-src 'self' data:",
+              "connect-src 'self'",
+              "form-action 'self'",
+              "frame-src 'none'",
+              "frame-ancestors 'none'",
+              "base-uri 'self'",
+              "object-src 'none'",
+            ].join("; "),
+          },
         ],
       },
       {

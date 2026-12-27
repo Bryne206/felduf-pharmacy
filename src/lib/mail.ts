@@ -3,7 +3,8 @@ import type { Order, OrderItem } from "@prisma/client";
 import { config } from "./config";
 import { formatMoney } from "./money";
 
-let transporter: nodemailer.Transporter | null = null;
+type Transporter = ReturnType<typeof nodemailer.createTransport>;
+let transporter: Transporter | null = null;
 
 function getTransporter() {
   if (!process.env.SMTP_HOST) return null;

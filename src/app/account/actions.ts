@@ -60,9 +60,14 @@ export async function register(prev: AccountState, fd: FormData): Promise<Accoun
   if (!parsed.success) return { error: parsed.error.issues[0].message, values, attempt };
   const problem = passwordProblem(parsed.data.password);
   if (problem) return { error: `Password: ${problem}`, values, attempt };
-  if (await phoneTaken(parsed.data.phone)) {
-    return { error: "There's already an account with that phone number. Try signing in, or reset your password.", values, attempt };
-  }
+  // One generic message whether the email or the phone is already taken, so
+  // the sign-up form can't be used to check which emails or numbers exist.
+  const taken: AccountState = {
+    error: "We couldn't create that account. If you already have one, please sign in or reset your password.",
+    values,
+    attempt,
+  };
+  if (await phoneTaken(parsed.data.phone)) return taken;
 
   let customer;
   try {
@@ -75,7 +80,7 @@ export async function register(prev: AccountState, fd: FormData): Promise<Accoun
       },
     });
   } catch {
-    return { error: "There's already an account with that email. Try signing in instead.", values, attempt };
+    return taken;
   }
   await createCustomerSession(customer);
   redirect(safeNext(fd.get("next")));

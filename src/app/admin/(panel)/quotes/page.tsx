@@ -31,7 +31,7 @@ export default async function AdminQuotes() {
                 </div>
                 <div className="flex items-center gap-2">
                   <form action={setQuoteStatus.bind(null, q.id)} className="flex gap-1.5">
-                    <select name="status" defaultValue={q.status} className="input !w-auto !py-1 text-sm" aria-label="Quote status">
+                    <select name="status" defaultValue={q.status} className="input !w-auto !py-1" aria-label="Quote status">
                       <option value="NEW">New</option>
                       <option value="CONTACTED">Contacted</option>
                       <option value="CLOSED">Closed</option>

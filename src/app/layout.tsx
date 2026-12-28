@@ -43,6 +43,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Phones stay at one size: no pinch, double-tap or tap-a-field zoom.
+  // iPhones ignore these two for pinching, so globals.css (touch-action) and
+  // the gesturestart script below cover them.
+  maximumScale: 1,
+  userScalable: false,
   themeColor: "#1F6AD2",
 };
 
@@ -55,6 +62,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('felduf-theme');if(t==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})();`,
+          }}
+        />
+        {/* iPhone Safari: block pinch zoom (gesturestart only exists there). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(navigator.maxTouchPoints>0){document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false})}`,
           }}
         />
         {/* Show the white launch screen when opened from the home-screen icon. */}

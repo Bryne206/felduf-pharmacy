@@ -37,6 +37,19 @@
 
   html {
     scroll-behavior: smooth;
+    /* Fingers can scroll in any direction but not zoom. Mouse and trackpad are unaffected. */
+    touch-action: pan-x pan-y;
+    /* Phones must not enlarge text by themselves when turned sideways. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* No visible scroll bars anywhere; everything still scrolls as normal. */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
   }
 
   body {
